@@ -14,11 +14,12 @@ export type Table = {
 	size: () => number;
 };
 
-/** Gives equal substrings equal integer IDs, without slicing the ones it has already seen. */
-export function table(): Table {
+/** Gives equal substrings equal integer IDs, without slicing the ones it has already seen. `hint` is the expected token count. */
+export function table(hint: number): Table {
 	let texts: string[] = [];
 	let hashes: number[] = [];
 	let mask = 63;
+	while (mask < 2 * hint) mask = mask * 2 + 1;
 	let slots = new Int32Array(mask + 1);
 	let samples = SAMPLES;
 	let misses = 0;
@@ -44,11 +45,12 @@ export function table(): Table {
 	let id = (s: string, start: number, end: number): number => {
 		let len = end - start;
 		let h = hash(s, start, end);
+		let token = "";
 		for (let i = h & mask; ; i = (i + 1) & mask) {
 			let slot = slots[i]!;
 			if (slot === 0) {
 				let next = texts.length;
-				texts.push(s.slice(start, end));
+				texts.push(token || s.slice(start, end));
 				hashes.push(h);
 				slots[i] = next + 1;
 				if (texts.length * 2 > mask) {
@@ -59,7 +61,7 @@ export function table(): Table {
 			}
 			if (hashes[slot - 1] !== h) continue;
 			let text = texts[slot - 1]!;
-			if (text.length === len && s.startsWith(text, start)) return slot - 1;
+			if (text.length === len && text === (token ||= s.slice(start, end))) return slot - 1;
 			if (++misses > 64 + (texts.length >> 3) && samples !== Infinity) {
 				samples = Infinity;
 				for (let k = 0; k < texts.length; k++) hashes[k] = hash(texts[k]!, 0, texts[k]!.length);

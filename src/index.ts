@@ -170,7 +170,7 @@ export function words(a: string, b: string, options?: Options): Change[] {
 	while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
 	let hiB = m - (n - hiA);
 
-	let ids = tokens.table();
+	let ids = tokens.table((hiA - lo + hiB - lo) >> 3);
 	let [xa, ta] = tokens.words(a, lo, hiA, ids);
 	let [xb, tb] = tokens.words(b, lo, hiB, ids);
 	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
@@ -201,7 +201,7 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 	let hiA = nl < 0 ? n : nl + 1;
 	let hiB = m - (n - hiA);
 
-	let ids = tokens.table();
+	let ids = tokens.table((hiA - lo + hiB - lo) >> 6);
 	let [xa, ta] = tokens.lines(a, lo, hiA, ids);
 	let [xb, tb] = tokens.lines(b, lo, hiB, ids);
 	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
