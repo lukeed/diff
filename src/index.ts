@@ -131,6 +131,32 @@ export function chars(a: string, b: string, options?: Options): Change[] {
 
 	let n = a.length - tail - lo;
 	let m = b.length - tail - lo;
+
+	let long = n < m ? b.slice(lo, lo + m) : a.slice(lo, lo + n);
+	let short = n < m ? a.slice(lo, lo + n) : b.slice(lo, lo + m);
+	let at = n === m ? -1 : long.indexOf(short);
+	if (at >= 0 || n === 1 || m === 1) {
+		let out: Change[] = [];
+		let push = (op: Op, text: string) => {
+			let last = out[out.length - 1];
+			if (!text) return;
+			if (last && last[0] === op) last[1] += text;
+			else out.push([op, text]);
+		};
+		let op: Op = n < m ? INSERT : DELETE;
+		push(EQUAL, a.slice(0, lo));
+		if (at < 0) {
+			push(DELETE, a.slice(lo, lo + n));
+			push(INSERT, b.slice(lo, lo + m));
+		} else {
+			push(op, long.slice(0, at));
+			push(EQUAL, short);
+			push(op, long.slice(at + short.length));
+		}
+		push(EQUAL, a.slice(a.length - tail));
+		return out;
+	}
+
 	let xa = new Int32Array(n);
 	let xb = new Int32Array(m);
 	for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
