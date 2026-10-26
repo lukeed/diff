@@ -11,6 +11,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./patch": {
+      "types": "./dist/patch.d.ts",
+      "default": "./dist/patch.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -24,9 +28,12 @@
     "patch"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts --outdir dist --splitting && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && bun build src/index.ts src/patch.ts --outdir dist --splitting && tsc -p tsconfig.build.json",
     "test": "bun test",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "bench": "bun build bench/index.ts --outdir bench/.out --target node --packages external && bun bench/.out/index.js && node bench/.out/index.js",
+    "bench:verify": "bun bench/verify.ts",
+    "bench:size": "bun run build && bun bench/size.ts"
   },
   "devDependencies": {
     "@jest/diff-sequences": "^30.5.0",
