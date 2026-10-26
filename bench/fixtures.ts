@@ -1,0 +1,125 @@
+import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+export type Kind = "chars" | "words" | "lines";
+
+export type Case = {
+	name: string;
+	a: string;
+	b: string;
+};
+
+const CACHE = join(process.cwd(), "bench", ".cache");
+
+const SOURCES = {
+	"book.txt": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+	"checker-5.8.3.ts": "https://raw.githubusercontent.com/microsoft/TypeScript/v5.8.3/src/compiler/checker.ts",
+	"checker-5.9.2.ts": "https://raw.githubusercontent.com/microsoft/TypeScript/v5.9.2/src/compiler/checker.ts",
+};
+
+async function load(file: keyof typeof SOURCES): Promise<string> {
+	let path = join(CACHE, file);
+	if (!existsSync(path)) {
+		let res = await fetch(SOURCES[file]);
+		if (!res.ok) throw new Error(`Failed to fetch ${SOURCES[file]}: ${res.status}`);
+		await mkdir(CACHE, { recursive: true });
+		await writeFile(path, await res.text());
+	}
+	let text = await readFile(path, "utf8");
+	return text.replace(/\r\n/g, "\n");
+}
+
+function rng(seed: number): () => number {
+	return () => {
+		seed = (seed + 0x6d2b79f5) | 0;
+		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}
+
+function edit(text: string, edits: number, seed: number): string {
+	let rand = rng(seed);
+	let out = text;
+	for (let i = 0; i < edits; i++) {
+		let at = Math.floor(rand() * out.length);
+		let len = 1 + Math.floor(rand() * 8);
+		let word = Array.from({ length: len }, () => String.fromCharCode(97 + Math.floor(rand() * 26))).join("");
+		let kind = rand();
+		if (kind < 0.33) out = out.slice(0, at) + out.slice(at + len);
+		else if (kind < 0.66) out = out.slice(0, at) + word + out.slice(at);
+		else out = out.slice(0, at) + word + out.slice(at + len);
+	}
+	return out;
+}
+
+function editLines(text: string, edits: number, seed: number): string {
+	let rand = rng(seed);
+	let rows = text.split("\n");
+	for (let i = 0; i < edits; i++) {
+		let at = Math.floor(rand() * rows.length);
+		let kind = rand();
+		let donor = rows[Math.floor(rand() * rows.length)]!;
+		if (kind < 0.33) rows.splice(at, 1 + Math.floor(rand() * 3));
+		else if (kind < 0.66) rows.splice(at, 0, donor);
+		else rows[at] = edit(rows[at]!, 1, seed + i);
+	}
+	return rows.join("\n");
+}
+
+function slice(text: string, start: number, bytes: number): string {
+	return text.slice(start, start + bytes);
+}
+
+function sliceLines(text: string, start: number, count: number): string {
+	return text.split("\n").slice(start, start + count).join("\n") + "\n";
+}
+
+/** Builds every benchmark case. Deterministic, so all runtimes diff the same inputs. */
+export async function cases(): Promise<Record<Kind, Case[]>> {
+	let book = await load("book.txt");
+	let older = await load("checker-5.8.3.ts");
+	let newer = await load("checker-5.9.2.ts");
+
+	let prose = (bytes: number, edits: number, seed: number): Case => {
+		let a = slice(book, 20_000, bytes);
+		return { name: `${label(bytes)}, ${edits} edits`, a, b: edit(a, edits, seed) };
+	};
+	let unrelated: Case = {
+		name: "2KB unrelated",
+		a: slice(book, 20_000, 2048),
+		b: slice(book, 400_000, 2048),
+	};
+
+	let code = (count: number, edits: number, seed: number): Case => {
+		let a = sliceLines(older, 1000, count);
+		return { name: `${count} lines, ${edits} edits`, a, b: editLines(a, edits, seed) };
+	};
+
+	return {
+		chars: [
+			{ name: "64B, 1 edit", a: slice(book, 20_000, 64), b: edit(slice(book, 20_000, 64), 1, 1) },
+			prose(1024, 5, 2),
+			prose(16 * 1024, 20, 3),
+			prose(256 * 1024, 50, 4),
+			unrelated,
+		],
+		words: [
+			prose(1024, 5, 5),
+			prose(16 * 1024, 20, 6),
+			prose(256 * 1024, 50, 7),
+			unrelated,
+		],
+		lines: [
+			code(100, 3, 8),
+			code(2000, 30, 9),
+			{ name: "2000 lines unrelated", a: sliceLines(older, 1000, 2000), b: sliceLines(older, 30_000, 2000) },
+			{ name: "checker.ts 5.8→5.9 (53k lines)", a: older, b: newer },
+		],
+	};
+}
+
+function label(bytes: number): string {
+	return bytes >= 1024 ? `${bytes / 1024}KB` : `${bytes}B`;
+}

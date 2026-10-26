@@ -31,9 +31,10 @@
     "build": "rm -rf dist && bun build src/index.ts src/patch.ts --outdir dist --splitting && tsc -p tsconfig.build.json",
     "test": "bun test",
     "typecheck": "tsc",
-    "bench": "bun build bench/index.ts --outdir bench/.out --target node --packages external && bun bench/.out/index.js && node bench/.out/index.js",
+    "bench": "bun bench/verify.ts && bun build bench/index.ts --outdir bench/.out --target node --packages external && bun bench/.out/index.js && node bench/.out/index.js",
     "bench:verify": "bun bench/verify.ts",
-    "bench:size": "bun run build && bun bench/size.ts"
+    "bench:size": "bun run build && bun bench/size.ts",
+    "bench:report": "bun bench/report.ts"
   },
   "devDependencies": {
     "@jest/diff-sequences": "^30.5.0",
