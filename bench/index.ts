@@ -57,7 +57,7 @@ for (let kind of only.length ? only : KINDS) {
 					let { run: fn } = impl;
 					let { a, b } = c;
 					for (let i = 0, until = performance.now() + WARMUP_MS; i < 1000 && performance.now() < until; i++) fn(a, b);
-					bench(lib.name, () => do_not_optimize(fn(a, b))).gc("inner");
+					bench(lib.name, () => do_not_optimize(fn(a, b)));
 					order.push({ kind, case: c.name, lib: lib.name });
 				}
 			});
