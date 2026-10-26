@@ -18,7 +18,7 @@ bun run bench:size    # bundle sizes
 - **`@vscode/diff`:** it refines changed lines down to characters, so its line cost is lower by design. Its WASM backend panics with "capacity overflow" on every case above 100 lines.
 - **`myers-diff`:** it gives an invalid script on unrelated chars. Applied with its own positions, the result is not `b`.
 
-Each time cell shows the mean time per call, and in brackets how many times slower it is than `textdiff` (default `auto` mode).
+Each speed cell shows operations per second (1 / mean time per call). The number in brackets is the speed relative to `textdiff (auto)`: above 1× is faster, below 1× is slower. `textdiff` appears once for each mode.
 
 ## Size
 
@@ -45,48 +45,51 @@ Each time cell shows the mean time per call, and in brackets how many times slow
 
 ## Results
 
-### chars: bun 1.4.4
+### chars: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| textdiff | **130ns** | **11.4µs** | **157.2µs** | **2.02ms** | **5.17ms** |
-| textdiff (fast) | 134ns (1.0×) | 11.3µs (1.0×) | 154.0µs (1.0×) | 2.00ms (1.0×) | 1.63ms (0.3×) |
-| diff | 2.54µs (20×) | 82.2µs (7.2×) | 1.21ms (7.7×) | 12.6ms (6.2×) | 327.9ms (63×) |
-| fast-diff | 542ns (4.2×) | 19.7µs (1.7×) | 744.2µs (4.7×) | 15.6ms (7.7×) | 57.1ms (11×) |
-| diff-match-patch | 494ns (3.8×) | 21.4µs (1.9×) | 235.5µs (1.5×) | 3.74ms (1.9×) | 104.5ms (20×) |
-| @sanity/diff-match-patch | 648ns (5.0×) | 23.2µs (2.0×) | 241.8µs (1.5×) | 3.69ms (1.8×) | 103.3ms (20×) |
-| diff-match-patch-es | 531ns (4.1×) | 20.3µs (1.8×) | 218.1µs (1.4×) | 3.41ms (1.7×) | 101.3ms (20×) |
-| fast-myers-diff | 726ns (5.6×) | 23.1µs (2.0×) | 594.3µs (3.8×) | 9.51ms (4.7×) | 53.7ms (10×) |
-| @jest/diff-sequences | 189ns (1.5×) | 17.8µs (1.6×) | 493.6µs (3.1×) | 6.84ms (3.4×) | 38.1ms (7.4×) |
-| fast-array-diff | 110.5µs (851×) | 18.3ms (1610×) | skipped | timeout | skipped |
-| myers-diff | 306.5µs (2360×) | 95.5ms (8375×) | timeout | timeout | skipped |
-| mdiff | 2.01µs (15×) | 75.3µs (6.6×) | 1.46ms (9.3×) | 23.6ms (12×) | 60.1ms (12×) |
-| @jsonjoy.com/diff | 553ns (4.3×) | 62.4µs (5.5×) | 1.89ms (12×) | 31.4ms (16×) | 95.4ms (18×) |
+| textdiff (auto) | **7.55M** | **87.3K** | **6.4K** | **498** | **176** |
+| textdiff (fast) | 7.50M (0.99×) | 87.5K (1.00×) | 6.5K (1.01×) | 497 (1.00×) | 562 (3.20×) |
+| textdiff (minimal) | 7.49M (0.99×) | 87.2K (1.00×) | 6.6K (1.03×) | 499 (1.00×) | 54 (0.31×) |
+| diff | 391K (0.05×) | 12.2K (0.14×) | 834 (0.13×) | 80 (0.16×) | 3.12 (0.02×) |
+| fast-diff | 1.84M (0.24×) | 50.5K (0.58×) | 1.4K (0.21×) | 64 (0.13×) | 18 (0.10×) |
+| diff-match-patch | 2.01M (0.27×) | 47.4K (0.54×) | 4.2K (0.66×) | 267 (0.54×) | 9.58 (0.05×) |
+| @sanity/diff-match-patch | 1.54M (0.20×) | 43.0K (0.49×) | 4.2K (0.66×) | 275 (0.55×) | 9.76 (0.06×) |
+| diff-match-patch-es | 1.87M (0.25×) | 48.5K (0.56×) | 4.6K (0.72×) | 298 (0.60×) | 9.87 (0.06×) |
+| fast-myers-diff | 1.37M (0.18×) | 43.3K (0.50×) | 1.7K (0.26×) | 105 (0.21×) | 19 (0.11×) |
+| @jest/diff-sequences | 5.48M (0.73×) | 56.5K (0.65×) | 2.1K (0.32×) | 146 (0.29×) | 26 (0.15×) |
+| fast-array-diff | 9.3K (0.00×) | 56 (0.00×) | skipped | timeout | skipped |
+| myers-diff | 3.2K (0.00×) | 11 (0.00×) | timeout | timeout | skipped |
+| mdiff | 500K (0.07×) | 13.3K (0.15×) | 689 (0.11×) | 42 (0.09×) | 17 (0.09×) |
+| @jsonjoy.com/diff | 1.78M (0.24×) | 15.5K (0.18×) | 549 (0.09×) | 33 (0.07×) | 10 (0.06×) |
 
-### chars: node v26.12.1
+### chars: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| textdiff | **395ns** | **19.2µs** | **291.9µs** | **4.04ms** | **7.60ms** |
-| textdiff (fast) | 395ns (1.0×) | 19.3µs (1.0×) | 289.5µs (1.0×) | 4.08ms (1.0×) | 2.32ms (0.3×) |
-| diff | 3.97µs (10×) | 103.6µs (5.4×) | 1.52ms (5.2×) | 18.4ms (4.5×) | 243.9ms (32×) |
-| fast-diff | 590ns (1.5×) | 13.4µs (0.7×) | 533.1µs (1.8×) | 13.6ms (3.4×) | 40.5ms (5.3×) |
-| diff-match-patch | 776ns (2.0×) | 19.9µs (1.0×) | 234.8µs (0.8×) | 3.00ms (0.7×) | 43.7ms (5.8×) |
-| @sanity/diff-match-patch | 1.01µs (2.6×) | 20.4µs (1.1×) | 238.7µs (0.8×) | 3.04ms (0.8×) | 41.8ms (5.5×) |
-| diff-match-patch-es | 903ns (2.3×) | 18.9µs (1.0×) | 218.1µs (0.7×) | 2.79ms (0.7×) | 41.9ms (5.5×) |
-| fast-myers-diff | 1.57µs (4.0×) | 74.7µs (3.9×) | 2.04ms (7.0×) | 36.8ms (9.1×) | 86.6ms (11×) |
-| @jest/diff-sequences | 348ns (0.9×) | 48.1µs (2.5×) | 1.15ms (3.9×) | 20.3ms (5.0×) | 51.5ms (6.8×) |
-| fast-array-diff | 138.2µs (350×) | 21.3ms (1106×) | skipped | timeout | skipped |
-| myers-diff | 90.2µs (228×) | 21.6ms (1123×) | timeout | timeout | skipped |
-| mdiff | 2.94µs (7.4×) | 108.5µs (5.6×) | 2.17ms (7.4×) | 40.7ms (10×) | 81.2ms (11×) |
-| @jsonjoy.com/diff | 700ns (1.8×) | 27.8µs (1.4×) | 808.0µs (2.8×) | 16.4ms (4.1×) | 50.4ms (6.6×) |
+| textdiff (auto) | **2.60M** | **51.0K** | **3.5K** | **244** | **131** |
+| textdiff (fast) | 2.60M (1.00×) | 51.0K (1.00×) | 3.5K (1.00×) | 243 (1.00×) | 427 (3.27×) |
+| textdiff (minimal) | 2.60M (1.00×) | 51.2K (1.00×) | 3.5K (1.00×) | 245 (1.00×) | 42 (0.32×) |
+| diff | 261K (0.10×) | 9.2K (0.18×) | 640 (0.19×) | 53 (0.22×) | 4.22 (0.03×) |
+| fast-diff | 1.84M (0.71×) | 76.1K (1.49×) | 1.9K (0.54×) | 73 (0.30×) | 25 (0.19×) |
+| diff-match-patch | 1.41M (0.54×) | 53.7K (1.05×) | 4.5K (1.29×) | 341 (1.40×) | 23 (0.18×) |
+| @sanity/diff-match-patch | 1.09M (0.42×) | 53.0K (1.04×) | 4.4K (1.28×) | 339 (1.39×) | 24 (0.18×) |
+| diff-match-patch-es | 1.21M (0.47×) | 56.9K (1.12×) | 4.9K (1.41×) | 368 (1.50×) | 24 (0.18×) |
+| fast-myers-diff | 646K (0.25×) | 13.5K (0.27×) | 487 (0.14×) | 27 (0.11×) | 12 (0.09×) |
+| @jest/diff-sequences | 2.86M (1.10×) | 20.9K (0.41×) | 875 (0.25×) | 50 (0.20×) | 19 (0.15×) |
+| fast-array-diff | 7.5K (0.00×) | 48 (0.00×) | skipped | timeout | skipped |
+| myers-diff | 11.0K (0.00×) | 46 (0.00×) | timeout | timeout | skipped |
+| mdiff | 347K (0.13×) | 9.2K (0.18×) | 458 (0.13×) | 25 (0.10×) | 12 (0.09×) |
+| @jsonjoy.com/diff | 1.53M (0.59×) | 36.4K (0.71×) | 1.2K (0.36×) | 61 (0.25×) | 20 (0.15×) |
 
 ### chars: edit cost (UTF-16 units marked changed; lower is better)
 
 | library | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| textdiff | 2 | 29 | 120 | 307 | 2,408 |
+| textdiff (auto) | 2 | 29 | 120 | 307 | 2,408 |
 | textdiff (fast) | 2 | 29 | 120 | 307 | 2,482 |
+| textdiff (minimal) | 2 | 29 | 120 | 307 | 2,390 |
 | diff | 2 | 29 | 120 | 307 | 2,390 |
 | fast-diff | 2 | 29 | 120 | 307 | 2,390 |
 | diff-match-patch | 2 | 29 | 120 | 307 | 2,390 |
@@ -99,42 +102,45 @@ Each time cell shows the mean time per call, and in brackets how many times slow
 | mdiff | 2 | 29 | 120 | 307 | 2,390 |
 | @jsonjoy.com/diff | 2 | 29 | 120 | 307 | 2,390 |
 
-### words: bun 1.4.4
+### words: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | **26.8µs** | **439.9µs** | **8.80ms** | **772.8µs** |
-| textdiff (fast) | 26.6µs (1.0×) | 440.6µs (1.0×) | 8.70ms (1.0×) | 377.8µs (0.5×) |
-| diff | 89.1µs (3.3×) | 1.12ms (2.5×) | 21.0ms (2.4×) | 23.7ms (31×) |
-| diff (diffWordsWithSpace) | 52.9µs (2.0×) | 675.2µs (1.5×) | 9.89ms (1.1×) | 40.5ms (52×) |
-| fast-myers-diff | 31.3µs (1.2×) | 571.8µs (1.3×) | 12.6ms (1.4×) | 7.89ms (10×) |
-| @jest/diff-sequences | 29.0µs (1.1×) | 570.5µs (1.3×) | 13.3ms (1.5×) | 5.89ms (7.6×) |
-| fast-array-diff | 4.85ms (181×) | 204.7ms (465×) | skipped | 478.8ms (620×) |
-| myers-diff | 2.11ms (79×) | skipped | timeout | 17.3ms (22×) |
-| mdiff | 51.5µs (1.9×) | 853.5µs (1.9×) | 18.3ms (2.1×) | 8.99ms (12×) |
-| @jsonjoy.com/diff | 47.6µs (1.8×) | 683.1µs (1.6×) | 13.7ms (1.6×) | 7.72ms (10.0×) |
+| textdiff (auto) | **36.4K** | **2.3K** | **114** | **1.2K** |
+| textdiff (fast) | 37.4K (1.03×) | 2.2K (1.00×) | 114 (1.00×) | 2.4K (2.03×) |
+| textdiff (minimal) | 37.4K (1.03×) | 2.3K (1.00×) | 114 (1.00×) | 1.2K (1.00×) |
+| diff | 11.4K (0.31×) | 909 (0.40×) | 48 (0.42×) | 42 (0.04×) |
+| diff (diffWordsWithSpace) | 18.9K (0.52×) | 1.5K (0.66×) | 101 (0.88×) | 25 (0.02×) |
+| fast-myers-diff | 31.8K (0.87×) | 1.7K (0.77×) | 79 (0.69×) | 126 (0.10×) |
+| @jest/diff-sequences | 34.5K (0.95×) | 1.7K (0.77×) | 75 (0.65×) | 170 (0.14×) |
+| fast-array-diff | 214 (0.01×) | 5.02 (0.00×) | skipped | 2.12 (0.00×) |
+| myers-diff | 473 (0.01×) | skipped | timeout | 58 (0.05×) |
+| mdiff | 19.4K (0.53×) | 1.2K (0.51×) | 54 (0.47×) | 111 (0.09×) |
+| @jsonjoy.com/diff | 20.8K (0.57×) | 1.5K (0.65×) | 73 (0.64×) | 131 (0.11×) |
 
-### words: node v26.12.1
+### words: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | **41.8µs** | **676.6µs** | **13.0ms** | **1.12ms** |
-| textdiff (fast) | 41.9µs (1.0×) | 660.6µs (1.0×) | 13.1ms (1.0×) | 567.9µs (0.5×) |
-| diff | 88.3µs (2.1×) | 1.13ms (1.7×) | 23.1ms (1.8×) | 21.8ms (20×) |
-| diff (diffWordsWithSpace) | 56.6µs (1.4×) | 713.0µs (1.1×) | 10.9ms (0.8×) | 32.6ms (29×) |
-| fast-myers-diff | 47.8µs (1.1×) | 838.5µs (1.2×) | 18.2ms (1.4×) | 9.75ms (8.7×) |
-| @jest/diff-sequences | 37.7µs (0.9×) | 674.3µs (1.0×) | 16.1ms (1.2×) | 6.74ms (6.0×) |
-| fast-array-diff | 5.63ms (135×) | 228.3ms (337×) | skipped | 451.7ms (405×) |
-| myers-diff | 603.4µs (14×) | skipped | timeout | 5.72ms (5.1×) |
-| mdiff | 59.4µs (1.4×) | 950.0µs (1.4×) | 21.6ms (1.7×) | 9.29ms (8.3×) |
-| @jsonjoy.com/diff | 71.3µs (1.7×) | 998.7µs (1.5×) | 20.0ms (1.5×) | 4.55ms (4.1×) |
+| textdiff (auto) | **23.6K** | **1.5K** | **77** | **894** |
+| textdiff (fast) | 23.5K (1.00×) | 1.5K (1.02×) | 77 (1.00×) | 1.8K (1.96×) |
+| textdiff (minimal) | 23.5K (1.00×) | 1.5K (1.02×) | 78 (1.01×) | 899 (1.01×) |
+| diff | 11.6K (0.49×) | 897 (0.61×) | 43 (0.56×) | 46 (0.05×) |
+| diff (diffWordsWithSpace) | 17.6K (0.75×) | 1.4K (0.95×) | 93 (1.21×) | 31 (0.03×) |
+| fast-myers-diff | 21.1K (0.89×) | 1.2K (0.81×) | 55 (0.72×) | 103 (0.12×) |
+| @jest/diff-sequences | 26.5K (1.12×) | 1.5K (1.01×) | 63 (0.82×) | 150 (0.17×) |
+| fast-array-diff | 181 (0.01×) | 4.45 (0.00×) | skipped | 2.25 (0.00×) |
+| myers-diff | 1.7K (0.07×) | skipped | timeout | 175 (0.20×) |
+| mdiff | 17.2K (0.73×) | 1.1K (0.72×) | 46 (0.60×) | 109 (0.12×) |
+| @jsonjoy.com/diff | 14.0K (0.59×) | 980 (0.67×) | 50 (0.65×) | 220 (0.25×) |
 
 ### words: edit cost (UTF-16 units marked changed; lower is better)
 
 | library | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 2KB unrelated |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | 78 | 734 | 738 | 3,374 |
+| textdiff (auto) | 78 | 734 | 738 | 3,374 |
 | textdiff (fast) | 78 | 734 | 738 | 3,354 |
+| textdiff (minimal) | 78 | 734 | 738 | 3,374 |
 | diff | unverified | unverified | unverified | unverified |
 | diff (diffWordsWithSpace) | 78 | 732 | 738 | 3,364 |
 | fast-myers-diff | 78 | 734 | 738 | 3,358 |
@@ -144,50 +150,53 @@ Each time cell shows the mean time per call, and in brackets how many times slow
 | mdiff | 78 | 734 | 738 | 3,362 |
 | @jsonjoy.com/diff | 78 | 734 | 722 | 3,344 |
 
-### lines: bun 1.4.4
+### lines: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | **10.3µs** | **264.1µs** | **923.8µs** | **9.09ms** |
-| textdiff (fast) | 10.3µs (1.0×) | 265.1µs (1.0×) | 518.8µs (0.6×) | 8.79ms (1.0×) |
-| diff | 19.8µs (1.9×) | 662.1µs (2.5×) | 575.8ms (623×) | 190.0ms (21×) |
-| diff-match-patch | 18.9µs (1.8×) | 1.11ms (4.2×) | 343.2ms (371×) | 100.6ms (11×) |
-| diff-match-patch-es | 18.1µs (1.8×) | 994.3µs (3.8×) | 336.0ms (364×) | 94.9ms (10×) |
-| fast-myers-diff | 5.96µs (0.6×) | 319.7µs (1.2×) | 96.0ms (104×) | 31.5ms (3.5×) |
-| @jest/diff-sequences | 4.69µs (0.5×) | 311.2µs (1.2×) | 68.9ms (75×) | 25.2ms (2.8×) |
-| fast-array-diff | 265.1µs (26×) | 63.1ms (239×) | skipped | timeout |
-| myers-diff | 950.3µs (92×) | 549.1ms (2079×) | skipped | timeout |
-| mdiff | 8.67µs (0.8×) | 445.6µs (1.7×) | 103.3ms (112×) | 37.2ms (4.1×) |
-| @jsonjoy.com/diff | 214.6µs (21×) | 49.6ms (188×) | timeout | timeout |
-| difflib | 26.3µs (2.5×) | 3.51ms (13×) | 1.03ms (1.1×) | 190.9ms (21×) |
-| @vscode/diff | 116.3µs (11×) | 2.62ms (9.9×) | timeout | 514.9ms (57×) |
-| @vscode/diff (wasm) | 162.7µs (16×) | error | error | error |
+| textdiff (auto) | **96.9K** | **3.8K** | **1.0K** | **110** |
+| textdiff (fast) | 98.0K (1.01×) | 3.8K (1.00×) | 1.8K (1.81×) | 115 (1.05×) |
+| textdiff (minimal) | 98.3K (1.01×) | 3.8K (1.00×) | 1.0K (1.00×) | 110 (1.00×) |
+| diff | 51.0K (0.53×) | 1.5K (0.40×) | 1.74 (0.00×) | 5.15 (0.05×) |
+| diff-match-patch | 53.8K (0.56×) | 892 (0.24×) | 2.71 (0.00×) | 9.55 (0.09×) |
+| diff-match-patch-es | 55.6K (0.57×) | 1.0K (0.27×) | 2.97 (0.00×) | 10 (0.10×) |
+| fast-myers-diff | 168K (1.73×) | 3.1K (0.83×) | 10 (0.01×) | 32 (0.29×) |
+| @jest/diff-sequences | 213K (2.20×) | 3.2K (0.85×) | 15 (0.01×) | 39 (0.36×) |
+| fast-array-diff | 3.8K (0.04×) | 16 (0.00×) | skipped | timeout |
+| myers-diff | 1.1K (0.01×) | 1.87 (0.00×) | skipped | timeout |
+| mdiff | 116K (1.19×) | 2.2K (0.59×) | 9.58 (0.01×) | 27 (0.24×) |
+| @jsonjoy.com/diff | 4.7K (0.05×) | 20 (0.01×) | timeout | timeout |
+| difflib | 37.4K (0.39×) | 284 (0.08×) | 975 (0.97×) | 5.09 (0.05×) |
+| @vscode/diff | 8.7K (0.09×) | 388 (0.10×) | timeout | 1.95 (0.02×) |
+| @vscode/diff (wasm) | 6.2K (0.06×) | error | error | error |
 
-### lines: node v26.12.1
+### lines: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))
 
 | library | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | **17.9µs** | **351.5µs** | **1.30ms** | **12.8ms** |
-| textdiff (fast) | 17.7µs (1.0×) | 350.5µs (1.0×) | 741.8µs (0.6×) | 12.3ms (1.0×) |
-| diff | 23.3µs (1.3×) | 672.9µs (1.9×) | 400.7ms (308×) | 145.2ms (11×) |
-| diff-match-patch | 27.1µs (1.5×) | 735.4µs (2.1×) | 71.2ms (55×) | 36.9ms (2.9×) |
-| diff-match-patch-es | 23.6µs (1.3×) | 657.4µs (1.9×) | 68.4ms (53×) | 34.9ms (2.7×) |
-| fast-myers-diff | 13.2µs (0.7×) | 581.9µs (1.7×) | 130.6ms (101×) | 50.1ms (3.9×) |
-| @jest/diff-sequences | 9.72µs (0.5×) | 498.3µs (1.4×) | 79.3ms (61×) | 34.8ms (2.7×) |
-| fast-array-diff | 337.3µs (19×) | 72.6ms (207×) | skipped | timeout |
-| myers-diff | 231.6µs (13×) | 89.5ms (255×) | skipped | timeout |
-| mdiff | 15.4µs (0.9×) | 622.8µs (1.8×) | 123.0ms (95×) | 49.1ms (3.8×) |
-| @jsonjoy.com/diff | 113.8µs (6.4×) | 24.6ms (70×) | timeout | timeout |
-| difflib | 36.5µs (2.0×) | 4.72ms (13×) | 986.2µs (0.8×) | 425.7ms (33×) |
-| @vscode/diff | 120.6µs (6.7×) | 2.23ms (6.4×) | timeout | 350.8ms (27×) |
-| @vscode/diff (wasm) | 184.5µs (10×) | error | error | error |
+| textdiff (auto) | **55.2K** | **2.8K** | **765** | **78** |
+| textdiff (fast) | 56.4K (1.02×) | 2.8K (0.99×) | 1.3K (1.75×) | 82 (1.05×) |
+| textdiff (minimal) | 55.1K (1.00×) | 2.8K (0.99×) | 766 (1.00×) | 79 (1.00×) |
+| diff | 43.6K (0.79×) | 1.5K (0.53×) | 2.48 (0.00×) | 6.92 (0.09×) |
+| diff-match-patch | 40.4K (0.73×) | 1.4K (0.49×) | 14 (0.02×) | 28 (0.35×) |
+| diff-match-patch-es | 45.3K (0.82×) | 1.5K (0.55×) | 15 (0.02×) | 30 (0.38×) |
+| fast-myers-diff | 74.6K (1.35×) | 1.7K (0.61×) | 7.55 (0.01×) | 20 (0.25×) |
+| @jest/diff-sequences | 102K (1.84×) | 2.0K (0.71×) | 13 (0.02×) | 29 (0.37×) |
+| fast-array-diff | 3.1K (0.06×) | 14 (0.01×) | skipped | timeout |
+| myers-diff | 4.2K (0.08×) | 11 (0.00×) | skipped | timeout |
+| mdiff | 65.1K (1.18×) | 1.6K (0.57×) | 8.08 (0.01×) | 20 (0.26×) |
+| @jsonjoy.com/diff | 8.8K (0.16×) | 41 (0.01×) | timeout | timeout |
+| difflib | 28.0K (0.51×) | 210 (0.07×) | 1.0K (1.34×) | 2.41 (0.03×) |
+| @vscode/diff | 8.5K (0.15×) | 446 (0.16×) | timeout | 2.86 (0.04×) |
+| @vscode/diff (wasm) | 5.4K (0.10×) | error | error | error |
 
 ### lines: edit cost (UTF-16 units marked changed; lower is better)
 
 | library | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) |
 | --- | ---: | ---: | ---: | ---: |
-| textdiff | 62 | 2,753 | 213,541 | 115,503 |
+| textdiff (auto) | 62 | 2,753 | 213,541 | 115,503 |
 | textdiff (fast) | 62 | 2,753 | 213,493 | 115,503 |
+| textdiff (minimal) | 62 | 2,753 | 213,541 | 115,503 |
 | diff | 62 | 2,753 | 213,579 | 115,503 |
 | diff-match-patch | 62 | 2,753 | 213,515 | 115,399 |
 | diff-match-patch-es | 62 | 2,753 | 213,515 | 115,399 |
