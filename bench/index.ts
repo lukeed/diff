@@ -19,6 +19,7 @@ export type Result = {
 };
 
 const BUDGET_MS = 1000;
+const WARMUP_MS = 250;
 const KINDS: Kind[] = ["chars", "words", "lines"];
 
 let runtime = typeof Bun === "undefined" ? `node ${process.version}` : `bun ${Bun.version}`;
@@ -55,6 +56,7 @@ for (let kind of only.length ? only : KINDS) {
 					}
 					let { run: fn } = impl;
 					let { a, b } = c;
+					for (let i = 0, until = performance.now() + WARMUP_MS; i < 1000 && performance.now() < until; i++) fn(a, b);
 					bench(lib.name, () => do_not_optimize(fn(a, b))).gc("inner");
 					order.push({ kind, case: c.name, lib: lib.name });
 				}

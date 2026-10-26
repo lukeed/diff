@@ -40,8 +40,11 @@ let libs = await registry.libs();
 if (lib && kind && index) {
 	let impl = libs.find((l) => l.name === lib)?.impls[kind as Kind];
 	let c = cases[kind as Kind][Number(index)]!;
-	if (!impl?.edits) {
-		console.log(JSON.stringify({ failure: "unverified" }));
+	if (!impl) throw new Error(`Unknown ${lib} / ${kind}`);
+	if (!impl.edits) {
+		let start = performance.now();
+		impl.run(c.a, c.b);
+		console.log(JSON.stringify({ ms: performance.now() - start, failure: "unverified" }));
 		process.exit(0);
 	}
 	let start = performance.now();

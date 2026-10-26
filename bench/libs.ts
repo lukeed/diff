@@ -10,7 +10,7 @@ import { getPatch } from "fast-array-diff";
 import * as myers from "myers-diff";
 import { line, str, word } from "@jsonjoy.com/diff";
 import { SequenceMatcher } from "difflib";
-import mdiff from "mdiff";
+import { Diff as MDiff } from "mdiff";
 import { createDiffComputer } from "@vscode/diff";
 
 import * as textdiff from "../src";
@@ -137,8 +137,8 @@ function arrayPatch<T>(xs: T[], ys: T[]): [number, number, number, number][] {
 
 function mdiffScan<T>(xs: T[] | string, ys: T[] | string): [number, number, number, number][] {
 	let out: [number, number, number, number][] = [];
-	if (typeof xs === "string" && typeof ys === "string") mdiff(xs, ys).scanDiff((as, ae, bs, be) => void out.push([as, ae, bs, be]));
-	else if (typeof xs !== "string" && typeof ys !== "string") mdiff(xs, ys).scanDiff((as, ae, bs, be) => void out.push([as, ae, bs, be]));
+	if (typeof xs === "string" && typeof ys === "string") new MDiff(xs, ys).scanDiff((as, ae, bs, be) => void out.push([as, ae, bs, be]));
+	else if (typeof xs !== "string" && typeof ys !== "string") new MDiff(xs, ys).scanDiff((as, ae, bs, be) => void out.push([as, ae, bs, be]));
 	return out;
 }
 
@@ -342,7 +342,7 @@ export async function libs(): Promise<Lib[]> {
 		},
 		{
 			name: "mdiff",
-			entry: `export { default } from "mdiff";`,
+			entry: `export { Diff } from "mdiff";`,
 			impls: {
 				chars: { run: mdiffScan, edits: mdiffScan },
 				words: {
