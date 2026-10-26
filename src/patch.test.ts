@@ -93,3 +93,17 @@ describe("apply", () => {
 		expect(patch.apply(OLD.replace("five", "5"), diff)).toBeUndefined();
 	});
 });
+
+describe("parse edge cases", () => {
+	test("ignores trailing blank lines", () => {
+		let diff = patch.create("a\n", "b\n") + "\n\n";
+		expect(patch.apply("a\n", diff)).toBe("b\n");
+	});
+
+	test("strips CRLF from names", () => {
+		let parsed = patch.parse("--- old\r\n+++ new\r\n@@ -1 +1 @@\r\n-a\r\n+b\r\n");
+		expect(parsed?.from).toBe("old");
+		expect(parsed?.to).toBe("new");
+		expect(parsed?.hunks[0]?.lines).toEqual(["-a\r\n", "+b\r\n"]);
+	});
+});

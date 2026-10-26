@@ -199,6 +199,7 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 	let tail = suffix(a, b, Math.min(n, m) - lo);
 	let nl = tail > 0 ? a.indexOf("\n", n - tail) : -1;
 	let hiA = nl < 0 ? n : nl + 1;
+	if (tail > 0 && n - tail > lo && a.charCodeAt(n - tail - 1) === 10 && b.charCodeAt(m - tail - 1) === 10) hiA = n - tail;
 	let hiB = m - (n - hiA);
 
 	let ids = tokens.table((hiA - lo + hiB - lo) >> 6);

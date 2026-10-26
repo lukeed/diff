@@ -120,12 +120,12 @@ export function parse(text: string): Patch | undefined {
 	let i = 0;
 	while (i < rows.length && !rows[i]!.startsWith("--- ")) i++;
 	if (!rows[i + 1]?.startsWith("+++ ")) return;
-	let name = (row: string) => row.slice(4).replace(/\n$/, "").split("\t")[0]!;
+	let name = (row: string) => row.slice(4).replace(/\r?\n$/, "").split("\t")[0]!;
 	let patch: Patch = { from: name(rows[i]!), to: name(rows[i + 1]!), hunks: [] };
 
 	for (i += 2; i < rows.length; ) {
 		let header = HEADER.exec(rows[i]!);
-		if (!header) return;
+		if (!header) return rows.slice(i).every((row) => !row.trim()) ? patch : undefined;
 		let hunk: Patch.Hunk = {
 			oldStart: Number(header[1]),
 			oldLines: header[2] === undefined ? 1 : Number(header[2]),

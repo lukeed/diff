@@ -219,3 +219,10 @@ describe("lines", () => {
 		}
 	});
 });
+
+describe("lines trimming", () => {
+	test("keeps a common suffix that starts on a line", () => {
+		expect(textdiff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([[-1, "x\n"], [1, "y\n"], [0, "a\nb\n"]]);
+		expect(textdiff.lines("x\n", "y\nx\n")).toEqual([[1, "y\n"], [0, "x\n"]]);
+	});
+});
