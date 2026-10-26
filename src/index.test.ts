@@ -120,6 +120,24 @@ describe("chars", () => {
 		}
 	});
 
+	test("many edits stay minimal", () => {
+		let rand = rng(6);
+		let alphabet = "abcd".split("");
+		for (let round = 0; round < 20; round++) {
+			let a = sample(rand, alphabet, 200 + Math.floor(rand() * 300));
+			let b = mutate(rand, a, alphabet, 100 + Math.floor(rand() * 200));
+			let best = a.length + b.length - 2 * lcs(a, b);
+			expect(best).toBeGreaterThan(64);
+			for (let mode of MODES) {
+				let out = textdiff.chars(a.join(""), b.join(""), { mode });
+				wellFormed(out);
+				expect(source(out)).toBe(a.join(""));
+				expect(target(out)).toBe(b.join(""));
+				if (mode === "minimal") expect(cost(out, charsOf)).toBe(best);
+			}
+		}
+	});
+
 	test("unrelated inputs stay valid", () => {
 		let rand = rng(2);
 		let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");

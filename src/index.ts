@@ -136,7 +136,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
 	for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
 	for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
 
-	let [ca, cb] = core.compare(xa, xb, 0x10000, options?.mode ?? "auto");
+	let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto");
 
 	for (let i = 0, j = 0; i < n && j < m; ) {
 		if (ca[i]) i++;

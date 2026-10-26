@@ -217,8 +217,66 @@ function environment(mode: Mode, ndiags: number): Env {
 }
 
 /**
- * Marks every changed token of `a` and `b`.
- * Tokens are integer IDs in [0, size). Unmarked tokens form a common subsequence, in order.
+ * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
+ * linear-space search when D is small. Gives up, leaving `rc1` and `rc2` untouched, past `dmax`.
+ */
+function greedy(a: Int32Array, b: Int32Array, rc1: Uint8Array, rc2: Uint8Array, dmax: number): boolean {
+	let n = a.length, m = b.length;
+	let off = dmax + 1;
+	let v = new Int32Array(2 * dmax + 3).fill(-1);
+	let trace = new Int32Array((dmax + 1) * (dmax + 1));
+	v[off + 1] = 0;
+
+	for (let d = 0; d <= dmax; d++) {
+		let kmin = Math.max(-d, -m), kmax = Math.min(d, n);
+		if ((kmin + d) & 1) kmin++;
+		if ((kmax + d) & 1) kmax--;
+		for (let k = kmin; k <= kmax; k += 2) {
+			let down = v[off + k + 1]!, right = v[off + k - 1]!;
+			if (down >= 0 && down - k > m) down = -1;
+			if (right >= 0) right = right + 1 > n ? -1 : right + 1;
+			let x = d === 0 ? 0 : down >= right ? down : right;
+			if (x < 0) {
+				v[off + k] = -1;
+				continue;
+			}
+			let y = x - k;
+			while (x < n && y < m && a[x] === b[y]) x++, y++;
+			v[off + k] = x;
+			if (x === n && y === m) {
+				backtrack(trace, d, n, m, rc1, rc2);
+				return true;
+			}
+		}
+		trace.set(v.subarray(off - d, off + d + 1), d * d);
+	}
+	return false;
+}
+
+function backtrack(trace: Int32Array, dmax: number, x: number, y: number, rc1: Uint8Array, rc2: Uint8Array): void {
+	let n = rc1.length, m = rc2.length;
+	for (let d = dmax; d > 0; d--) {
+		let k = x - y;
+		let base = (d - 1) * (d - 1) + (d - 1);
+		let prev = (kk: number) => (kk < 1 - d || kk > d - 1 ? -1 : trace[base + kk]!);
+		let down = prev(k + 1), right = prev(k - 1);
+		if (down >= 0 && down - k > m) down = -1;
+		if (right >= 0) right = right + 1 > n ? -1 : right + 1;
+		if (down >= right) {
+			x = down;
+			y = down - k - 1;
+			rc2[y] = 1;
+		} else {
+			x = right - 1;
+			y = right - k;
+			rc1[x] = 1;
+		}
+	}
+}
+
+/**
+ * Marks every changed token of `a` and `b`. Unmarked tokens form a common subsequence, in order.
+ * Tokens are integer IDs in [0, size). A zero `size` skips the pass that drops tokens unique to one side.
  */
 export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode): [Uint8Array, Uint8Array] {
 	let n = a.length, m = b.length;
@@ -244,31 +302,29 @@ export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode):
 	let ix1: Int32Array | undefined;
 	let ix2: Int32Array | undefined;
 
-	if (size <= 4 * (ha1.length + ha2.length)) {
+	if (size > 0) {
 		let seen1 = new Uint8Array(size);
 		let seen2 = new Uint8Array(size);
 		for (let i = 0; i < ha1.length; i++) seen1[ha1[i]!] = 1;
 		for (let i = 0; i < ha2.length; i++) seen2[ha2[i]!] = 1;
 
-		let r1 = new Int32Array(ha1.length);
-		let x1 = new Int32Array(ha1.length);
-		let n1 = 0;
-		for (let i = 0; i < ha1.length; i++) {
-			if (seen2[ha1[i]!]) r1[n1] = ha1[i]!, x1[n1++] = off + i;
-			else ca[off + i] = 1;
-		}
-
-		let r2 = new Int32Array(ha2.length);
-		let x2 = new Int32Array(ha2.length);
-		let n2 = 0;
-		for (let i = 0; i < ha2.length; i++) {
-			if (seen1[ha2[i]!]) r2[n2] = ha2[i]!, x2[n2++] = off + i;
-			else cb[off + i] = 1;
-		}
+		let n1 = 0, n2 = 0;
+		for (let i = 0; i < ha1.length; i++) if (seen2[ha1[i]!]) n1++;
+		for (let i = 0; i < ha2.length; i++) if (seen1[ha2[i]!]) n2++;
 
 		if (n1 < ha1.length || n2 < ha2.length) {
-			ha1 = r1.subarray(0, n1);
-			ha2 = r2.subarray(0, n2);
+			let r1 = new Int32Array(n1), x1 = new Int32Array(n1);
+			let r2 = new Int32Array(n2), x2 = new Int32Array(n2);
+			for (let i = 0, j = 0; i < ha1.length; i++) {
+				if (seen2[ha1[i]!]) r1[j] = ha1[i]!, x1[j++] = off + i;
+				else ca[off + i] = 1;
+			}
+			for (let i = 0, j = 0; i < ha2.length; i++) {
+				if (seen1[ha2[i]!]) r2[j] = ha2[i]!, x2[j++] = off + i;
+				else cb[off + i] = 1;
+			}
+			ha1 = r1;
+			ha2 = r2;
 			ix1 = x1;
 			ix2 = x2;
 		}
@@ -278,15 +334,15 @@ export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode):
 	let rc1 = ix1 ? new Uint8Array(n1) : ca.subarray(off, off + n1);
 	let rc2 = ix2 ? new Uint8Array(n2) : cb.subarray(off, off + n2);
 
-	if (n1 > 0 && n2 > 0) {
+	if (n1 === 0 || n2 === 0) {
+		rc1.fill(1);
+		rc2.fill(1);
+	} else if (!greedy(ha1, ha2, rc1, rc2, Math.min(n1 + n2, Math.max(64, Math.ceil(Math.sqrt(n1 + n2)))))) {
 		let ndiags = n1 + n2 + 3;
 		let kvdf = new Int32Array(ndiags);
 		let kvdb = new Int32Array(ndiags);
 		let env = environment(mode, ndiags);
 		recurse(ha1, rc1, 0, n1, ha2, rc2, 0, n2, kvdf, kvdb, n2 + 1, env.needMin, env);
-	} else {
-		rc1.fill(1);
-		rc2.fill(1);
 	}
 
 	if (ix1) for (let i = 0; i < n1; i++) if (rc1[i]) ca[ix1[i]!] = 1;
