@@ -220,11 +220,11 @@ function environment(mode: Mode, ndiags: number): Env {
  * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
  * linear-space search when D is small. Gives up, leaving `rc1` and `rc2` untouched, past `dmax`.
  */
-function greedy(a: Int32Array, b: Int32Array, rc1: Uint8Array, rc2: Uint8Array, dmax: number): boolean {
+export function greedy(a: Int32Array, b: Int32Array, rc1: Uint8Array, rc2: Uint8Array, dmax: number): boolean {
 	let n = a.length, m = b.length;
 	let off = dmax + 1;
 	let v = new Int32Array(2 * dmax + 3).fill(-1);
-	let trace = new Int32Array((dmax + 1) * (dmax + 1));
+	let trace = new Int32Array(64);
 	v[off + 1] = 0;
 
 	for (let d = 0; d <= dmax; d++) {
@@ -247,6 +247,50 @@ function greedy(a: Int32Array, b: Int32Array, rc1: Uint8Array, rc2: Uint8Array, 
 				backtrack(trace, d, n, m, rc1, rc2);
 				return true;
 			}
+		}
+		if ((d + 1) * (d + 1) > trace.length) {
+			let next = new Int32Array(Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)));
+			next.set(trace);
+			trace = next;
+		}
+		trace.set(v.subarray(off - d, off + d + 1), d * d);
+	}
+	return false;
+}
+
+/** `greedy` for strings. A separate copy keeps each one monomorphic, which engines run far faster. */
+export function greedyText(a: string[], b: string[], rc1: Uint8Array, rc2: Uint8Array, dmax: number): boolean {
+	let n = a.length, m = b.length;
+	let off = dmax + 1;
+	let v = new Int32Array(2 * dmax + 3).fill(-1);
+	let trace = new Int32Array(64);
+	v[off + 1] = 0;
+
+	for (let d = 0; d <= dmax; d++) {
+		let kmin = Math.max(-d, -m), kmax = Math.min(d, n);
+		if ((kmin + d) & 1) kmin++;
+		if ((kmax + d) & 1) kmax--;
+		for (let k = kmin; k <= kmax; k += 2) {
+			let down = v[off + k + 1]!, right = v[off + k - 1]!;
+			if (down >= 0 && down - k > m) down = -1;
+			if (right >= 0) right = right + 1 > n ? -1 : right + 1;
+			let x = d === 0 ? 0 : down >= right ? down : right;
+			if (x < 0) {
+				v[off + k] = -1;
+				continue;
+			}
+			let y = x - k;
+			while (x < n && y < m && a[x] === b[y]) x++, y++;
+			v[off + k] = x;
+			if (x === n && y === m) {
+				backtrack(trace, d, n, m, rc1, rc2);
+				return true;
+			}
+		}
+		if ((d + 1) * (d + 1) > trace.length) {
+			let next = new Int32Array(Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)));
+			next.set(trace);
+			trace = next;
 		}
 		trace.set(v.subarray(off - d, off + d + 1), d * d);
 	}
@@ -272,6 +316,11 @@ function backtrack(trace: Int32Array, dmax: number, x: number, y: number, rc1: U
 			rc1[x] = 1;
 		}
 	}
+}
+
+/** The largest D the greedy pass tries before it hands over to the linear-space search. */
+export function limit(tokens: number): number {
+	return Math.min(tokens, Math.max(64, Math.ceil(Math.sqrt(tokens))));
 }
 
 /**
@@ -337,7 +386,7 @@ export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode):
 	if (n1 === 0 || n2 === 0) {
 		rc1.fill(1);
 		rc2.fill(1);
-	} else if (!greedy(ha1, ha2, rc1, rc2, Math.min(n1 + n2, Math.max(64, Math.ceil(Math.sqrt(n1 + n2)))))) {
+	} else if (!greedy(ha1, ha2, rc1, rc2, limit(n1 + n2))) {
 		let ndiags = n1 + n2 + 3;
 		let kvdf = new Int32Array(ndiags);
 		let kvdb = new Int32Array(ndiags);
