@@ -226,3 +226,28 @@ describe("lines trimming", () => {
 		expect(textdiff.lines("x\n", "y\nx\n")).toEqual([[1, "y\n"], [0, "x\n"]]);
 	});
 });
+
+describe("fallback past the greedy limit", () => {
+	test("words and lines stay valid and minimal", () => {
+		let rand = rng(8);
+		let cases = [
+			[textdiff.words, wordsOf, ["foo", "bar", " ", ".", "baz"]],
+			[textdiff.lines, linesOf, ["a\n", "b\n", "c\n", "d\n"]],
+		] as const;
+		for (let [fn, split, alphabet] of cases) {
+			for (let round = 0; round < 10; round++) {
+				let a = sample(rand, [...alphabet], 300 + Math.floor(rand() * 200)).join("");
+				let b = mutate(rand, split(a), [...alphabet], 150 + Math.floor(rand() * 100)).join("");
+				let best = split(a).length + split(b).length - 2 * lcs(split(a), split(b));
+				expect(best).toBeGreaterThan(64);
+				for (let mode of MODES) {
+					let out = fn(a, b, { mode });
+					wellFormed(out);
+					expect(source(out)).toBe(a);
+					expect(target(out)).toBe(b);
+					if (mode === "minimal") expect(cost(out, split)).toBe(best);
+				}
+			}
+		}
+	});
+});

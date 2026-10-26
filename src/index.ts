@@ -67,6 +67,23 @@ function emit(
 	return out;
 }
 
+/** Diffs token lists. Compares the strings directly while D is small, then interns them. */
+function sequence(
+	a: string, sa: string[], ta: Int32Array,
+	b: string, sb: string[], tb: Int32Array,
+	mode: Mode,
+): [Uint8Array, Uint8Array] {
+	let ca = new Uint8Array(sa.length);
+	let cb = new Uint8Array(sb.length);
+	if (core.greedyText(sa, sb, ca, cb, core.limit(sa.length + sb.length))) return [ca, cb];
+	let ids = tokens.table(sa.length + sb.length);
+	let xa = new Int32Array(sa.length);
+	let xb = new Int32Array(sb.length);
+	for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
+	for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
+	return core.compare(xa, xb, ids.size(), mode);
+}
+
 function trivial(a: string, b: string): Change[] | undefined {
 	if (a === b) return a ? [[EQUAL, a]] : [];
 	if (!a) return [[INSERT, b]];
@@ -170,11 +187,9 @@ export function words(a: string, b: string, options?: Options): Change[] {
 	while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
 	let hiB = m - (n - hiA);
 
-	let ids = tokens.table((hiA - lo + hiB - lo) >> 3);
-	let [xa, ta] = tokens.words(a, lo, hiA, ids);
-	let [xb, tb] = tokens.words(b, lo, hiB, ids);
-	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
-	return emit(a, b, ta, tb, lo, lo, ca, cb);
+	let [sa, ta] = tokens.words(a, lo, hiA);
+	let [sb, tb] = tokens.words(b, lo, hiB);
+	return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"));
 }
 
 /**
@@ -202,9 +217,7 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 	if (tail > 0 && n - tail > lo && a.charCodeAt(n - tail - 1) === 10 && b.charCodeAt(m - tail - 1) === 10) hiA = n - tail;
 	let hiB = m - (n - hiA);
 
-	let ids = tokens.table((hiA - lo + hiB - lo) >> 6);
-	let [xa, ta] = tokens.lines(a, lo, hiA, ids);
-	let [xb, tb] = tokens.lines(b, lo, hiB, ids);
-	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
-	return emit(a, b, ta, tb, lo, lo, ca, cb);
+	let [sa, ta] = tokens.lines(a, lo, hiA);
+	let [sb, tb] = tokens.lines(b, lo, hiB);
+	return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"));
 }

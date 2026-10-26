@@ -9,12 +9,12 @@ const SPACE_RE = /\s/u;
 const SAMPLES = 8;
 
 export type Table = {
-	/** Returns the ID of `s[start..end)`, adding it when new. IDs are dense, from 0. */
-	id: (s: string, start: number, end: number) => number;
+	/** Returns the ID of `text`, which is `s[start..end)`, adding it when new. IDs are dense, from 0. */
+	id: (text: string, s: string, start: number) => number;
 	size: () => number;
 };
 
-/** Gives equal substrings equal integer IDs, without slicing the ones it has already seen. `hint` is the expected token count. */
+/** Gives equal strings equal integer IDs. Hashes from the flat source string, which is faster than reading a slice. `hint` is the expected token count. */
 export function table(hint: number): Table {
 	let texts: string[] = [];
 	let hashes: number[] = [];
@@ -24,12 +24,11 @@ export function table(hint: number): Table {
 	let samples = SAMPLES;
 	let misses = 0;
 
-	let hash = (s: string, start: number, end: number): number => {
-		let len = end - start;
+	let hash = (s: string, start: number, len: number): number => {
 		let step = len > samples ? (len / samples) | 0 : 1;
 		let h = len;
-		for (let k = start; k < end; k += step) h = Math.imul(h ^ s.charCodeAt(k), 0x9e3779b1);
-		h = Math.imul(h ^ s.charCodeAt(end - 1), 0x85ebca6b);
+		for (let k = start, end = start + len; k < end; k += step) h = Math.imul(h ^ s.charCodeAt(k), 0x9e3779b1);
+		h = Math.imul(h ^ s.charCodeAt(start + len - 1), 0x85ebca6b);
 		return h ^ (h >>> 15);
 	};
 
@@ -42,15 +41,13 @@ export function table(hint: number): Table {
 		}
 	};
 
-	let id = (s: string, start: number, end: number): number => {
-		let len = end - start;
-		let h = hash(s, start, end);
-		let token = "";
+	let id = (text: string, s: string, start: number): number => {
+		let h = hash(s, start, text.length);
 		for (let i = h & mask; ; i = (i + 1) & mask) {
 			let slot = slots[i]!;
 			if (slot === 0) {
 				let next = texts.length;
-				texts.push(token || s.slice(start, end));
+				texts.push(text);
 				hashes.push(h);
 				slots[i] = next + 1;
 				if (texts.length * 2 > mask) {
@@ -60,13 +57,12 @@ export function table(hint: number): Table {
 				return next;
 			}
 			if (hashes[slot - 1] !== h) continue;
-			let text = texts[slot - 1]!;
-			if (text.length === len && text === (token ||= s.slice(start, end))) return slot - 1;
+			if (texts[slot - 1] === text) return slot - 1;
 			if (++misses > 64 + (texts.length >> 3) && samples !== Infinity) {
 				samples = Infinity;
 				for (let k = 0; k < texts.length; k++) hashes[k] = hash(texts[k]!, 0, texts[k]!.length);
 				rebuild();
-				return id(s, start, end);
+				return id(text, s, start);
 			}
 		}
 	};
@@ -110,32 +106,29 @@ function grow(arr: Int32Array<ArrayBuffer>, used: number): Int32Array<ArrayBuffe
 	return next;
 }
 
-/** Splits `s[start..end)` into lines, each with its `\n`. Returns token IDs and start offsets, plus the end. */
-export function lines(s: string, start: number, end: number, ids: Table): [Int32Array, Int32Array] {
-	let tokens = new Int32Array(64 + ((end - start) >> 5));
-	let starts = new Int32Array(tokens.length + 1);
-	let n = 0;
-	for (let pos = start; pos < end; n++) {
+/** Splits `s[start..end)` into lines, each with its `\n`. Returns the lines and their start offsets, plus the end. */
+export function lines(s: string, start: number, end: number): [string[], Int32Array] {
+	let out: string[] = [];
+	let starts = new Int32Array(64 + ((end - start) >> 5));
+	for (let pos = start; pos < end; ) {
 		let next = s.indexOf("\n", pos) + 1;
 		if (next === 0 || next > end) next = end;
-		tokens = grow(tokens, n);
-		starts = grow(starts, n + 1);
-		tokens[n] = ids.id(s, pos, next);
-		starts[n] = pos;
+		starts = grow(starts, out.length + 1);
+		starts[out.length] = pos;
+		out.push(s.slice(pos, next));
 		pos = next;
 	}
-	starts[n] = end;
-	return [tokens.subarray(0, n), starts.subarray(0, n + 1)];
+	starts[out.length] = end;
+	return [out, starts.subarray(0, out.length + 1)];
 }
 
 /**
  * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of whitespace,
- * or one other code point. Returns token IDs and start offsets, plus the end.
+ * or one other code point. Returns the words and their start offsets, plus the end.
  */
-export function words(s: string, start: number, end: number, ids: Table): [Int32Array, Int32Array] {
-	let tokens = new Int32Array(64 + ((end - start) >> 2));
-	let starts = new Int32Array(tokens.length + 1);
-	let n = 0;
+export function words(s: string, start: number, end: number): [string[], Int32Array] {
+	let out: string[] = [];
+	let starts = new Int32Array(64 + ((end - start) >> 2));
 	let pos = start;
 	while (pos < end) {
 		let cp = s.codePointAt(pos)!;
@@ -149,12 +142,11 @@ export function words(s: string, start: number, end: number, ids: Table): [Int32
 			}
 		}
 		if (next > end) next = end;
-		tokens = grow(tokens, n);
-		starts = grow(starts, n + 1);
-		tokens[n] = ids.id(s, pos, next);
-		starts[n++] = pos;
+		starts = grow(starts, out.length + 1);
+		starts[out.length] = pos;
+		out.push(s.slice(pos, next));
 		pos = next;
 	}
-	starts[n] = end;
-	return [tokens.subarray(0, n), starts.subarray(0, n + 1)];
+	starts[out.length] = end;
+	return [out, starts.subarray(0, out.length + 1)];
 }
