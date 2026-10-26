@@ -326,8 +326,9 @@ export function limit(tokens: number): number {
 /**
  * Marks every changed token of `a` and `b`. Unmarked tokens form a common subsequence, in order.
  * Tokens are integer IDs in [0, size). A zero `size` skips the pass that drops tokens unique to one side.
+ * `tried` says the caller's greedy pass already failed, so it is skipped unless that pass dropped tokens.
  */
-export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode): [Uint8Array, Uint8Array] {
+export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode, tried = false): [Uint8Array, Uint8Array] {
 	let n = a.length, m = b.length;
 	let ca = new Uint8Array(n);
 	let cb = new Uint8Array(m);
@@ -386,7 +387,7 @@ export function compare(a: Int32Array, b: Int32Array, size: number, mode: Mode):
 	if (n1 === 0 || n2 === 0) {
 		rc1.fill(1);
 		rc2.fill(1);
-	} else if (!greedy(ha1, ha2, rc1, rc2, limit(n1 + n2))) {
+	} else if ((tried && !ix1) || !greedy(ha1, ha2, rc1, rc2, limit(n1 + n2))) {
 		let ndiags = n1 + n2 + 3;
 		let kvdf = new Int32Array(ndiags);
 		let kvdb = new Int32Array(ndiags);

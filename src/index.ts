@@ -81,7 +81,7 @@ function sequence(
 	let xb = new Int32Array(sb.length);
 	for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
 	for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
-	return core.compare(xa, xb, ids.size(), mode);
+	return core.compare(xa, xb, ids.size(), mode, true);
 }
 
 function trivial(a: string, b: string): Change[] | undefined {
