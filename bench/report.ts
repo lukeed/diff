@@ -9,17 +9,17 @@ type Run = { runtime: string; rows: Result[] };
 
 const DIR = join(process.cwd(), "bench", "results");
 const KINDS: Kind[] = ["chars", "words", "lines"];
-const BASE = "textdiff";
+const BASE = "textdiff (auto)";
 
 async function json<T>(file: string): Promise<T> {
 	return JSON.parse(await readFile(join(DIR, file), "utf8"));
 }
 
-function duration(ns: number): string {
-	if (ns < 1e3) return `${ns.toFixed(0)}ns`;
-	if (ns < 1e6) return `${(ns / 1e3).toFixed(ns < 1e4 ? 2 : 1)}µs`;
-	if (ns < 1e9) return `${(ns / 1e6).toFixed(ns < 1e7 ? 2 : 1)}ms`;
-	return `${(ns / 1e9).toFixed(2)}s`;
+function rate(ns: number): string {
+	let ops = 1e9 / ns;
+	if (ops >= 1e6) return `${(ops / 1e6).toFixed(2)}M`;
+	if (ops >= 1e3) return `${(ops / 1e3).toFixed(ops >= 1e5 ? 0 : 1)}K`;
+	return ops >= 10 ? ops.toFixed(0) : ops.toFixed(2);
 }
 
 function cell(run: Run, kind: Kind, name: string, lib: string): string {
@@ -27,9 +27,9 @@ function cell(run: Run, kind: Kind, name: string, lib: string): string {
 	if (!row) return "–";
 	if (row.avg === undefined) return row.skipped?.startsWith("timeout") ? "timeout" : row.skipped?.startsWith("error") ? "error" : "skipped";
 	let base = run.rows.find((r) => r.kind === kind && r.case === name && r.lib === BASE)?.avg;
-	if (!base || lib === BASE) return `**${duration(row.avg)}**`;
-	let ratio = row.avg / base;
-	return `${duration(row.avg)} (${ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(1)}×)`;
+	if (!base || lib === BASE) return `**${rate(row.avg)}**`;
+	let ratio = base / row.avg;
+	return `${rate(row.avg)} (${ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(2)}×)`;
 }
 
 let checks = await json<Check[]>("verify.json");
@@ -40,7 +40,7 @@ for (let kind of KINDS) {
 	let libs = [...new Set(checks.filter((c) => c.kind === kind).map((c) => c.lib))];
 
 	for (let run of runs) {
-		console.log(`\n### ${kind}: ${run.runtime}\n`);
+		console.log(`\n### ${kind}: ${run.runtime} (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))\n`);
 		console.log(`| library | ${cases.join(" | ")} |`);
 		console.log(`| --- | ${cases.map(() => "---:").join(" | ")} |`);
 		for (let lib of libs) console.log(`| ${lib} | ${cases.map((c) => cell(run, kind, c, lib)).join(" | ")} |`);

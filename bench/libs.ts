@@ -207,24 +207,15 @@ export async function libs(): Promise<Lib[]> {
 	};
 
 	return [
-		{
-			name: "textdiff",
+		...(["auto", "fast", "minimal"] as const).map((mode): Lib => ({
+			name: `textdiff (${mode})`,
 			entry: `export { chars, words, lines } from "textdiff";`,
 			impls: {
-				chars: { run: textdiff.chars, edits: (a, b) => fromTuples(a, b, textdiff.chars(a, b)) },
-				words: { run: textdiff.words, edits: (a, b) => fromTuples(a, b, textdiff.words(a, b)) },
-				lines: { run: textdiff.lines, edits: (a, b) => fromTuples(a, b, textdiff.lines(a, b)) },
+				chars: { run: (a, b) => textdiff.chars(a, b, { mode }), edits: (a, b) => fromTuples(a, b, textdiff.chars(a, b, { mode })) },
+				words: { run: (a, b) => textdiff.words(a, b, { mode }), edits: (a, b) => fromTuples(a, b, textdiff.words(a, b, { mode })) },
+				lines: { run: (a, b) => textdiff.lines(a, b, { mode }), edits: (a, b) => fromTuples(a, b, textdiff.lines(a, b, { mode })) },
 			},
-		},
-		{
-			name: "textdiff (fast)",
-			entry: `export { chars, words, lines } from "textdiff";`,
-			impls: {
-				chars: { run: (a, b) => textdiff.chars(a, b, { mode: "fast" }), edits: (a, b) => fromTuples(a, b, textdiff.chars(a, b, { mode: "fast" })) },
-				words: { run: (a, b) => textdiff.words(a, b, { mode: "fast" }), edits: (a, b) => fromTuples(a, b, textdiff.words(a, b, { mode: "fast" })) },
-				lines: { run: (a, b) => textdiff.lines(a, b, { mode: "fast" }), edits: (a, b) => fromTuples(a, b, textdiff.lines(a, b, { mode: "fast" })) },
-			},
-		},
+		})),
 		{
 			name: "diff",
 			entry: `export { diffChars, diffWords, diffLines } from "diff";`,
