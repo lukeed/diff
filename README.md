@@ -104,6 +104,7 @@ Where `textdiff` is not fastest:
 
 - Small line diffs. Array libraries compare strings directly, but `textdiff` hashes every line first. That hashing makes large and very different inputs 3–600× faster.
 - Mid-size `chars` on Node. `diff-match-patch` is up to 1.4× faster there, because it splits the text with a heuristic that is not always minimal.
+- `words` on Node. `@jest/diff-sequences` is 1.1× faster at 1KB, and `diffWordsWithSpace` is 1.2× faster at 256KB.
 
 **Size** (min+gz, measured with `bun build --minify`): `textdiff` 3.5KB for all three modes, or 2.5KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
 
