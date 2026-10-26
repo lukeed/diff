@@ -103,19 +103,23 @@ export async function cases(): Promise<Record<Kind, Case[]>> {
 			prose(1024, 5, 2),
 			prose(16 * 1024, 20, 3),
 			prose(256 * 1024, 50, 4),
+			prose(32 * 1024, 2000, 11),
 			unrelated,
 		],
 		words: [
 			prose(1024, 5, 5),
 			prose(16 * 1024, 20, 6),
 			prose(256 * 1024, 50, 7),
+			prose(64 * 1024, 3000, 12),
 			unrelated,
 		],
 		lines: [
 			code(100, 3, 8),
 			code(2000, 30, 9),
+			code(2000, 400, 13),
 			{ name: "2000 lines unrelated", a: sliceLines(older, 1000, 2000), b: sliceLines(older, 30_000, 2000) },
 			{ name: "checker.ts 5.8→5.9 (53k lines)", a: older, b: newer },
+			{ name: "checker.ts, 8000 edits", a: older, b: editLines(older, 8000, 14) },
 		],
 	};
 }
