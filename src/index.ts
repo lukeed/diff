@@ -1,4 +1,5 @@
 import * as core from "./core";
+import * as tokens from "./tokens";
 
 /** Text only in the old string. */
 export const DELETE = -1;
@@ -24,14 +25,6 @@ export type Options = {
 	mode?: Mode;
 };
 
-const WORD = 0;
-const SPACE = 1;
-const PUNCT = 2;
-
-const WORD_RE = /[\p{L}\p{M}\p{N}_]/u;
-const SPACE_RE = /\s/u;
-const TOKEN_RE = /[\p{L}\p{M}\p{N}_]+|\s+|[^]/uy;
-
 function prefix(a: string, b: string): number {
 	let max = Math.min(a.length, b.length);
 	let i = 0;
@@ -44,35 +37,6 @@ function suffix(a: string, b: string, max: number): number {
 	let i = 0;
 	while (i < max && a.charCodeAt(n - 1 - i) === b.charCodeAt(m - 1 - i)) i++;
 	return i;
-}
-
-function isHigh(c: number): boolean {
-	return c >= 0xd800 && c <= 0xdbff;
-}
-
-function isLow(c: number): boolean {
-	return c >= 0xdc00 && c <= 0xdfff;
-}
-
-function classify(cp: number): number {
-	if (cp < 128) {
-		if ((cp >= 48 && cp <= 57) || (cp >= 65 && cp <= 90) || (cp >= 97 && cp <= 122) || cp === 95) return WORD;
-		if (cp === 32 || (cp >= 9 && cp <= 13)) return SPACE;
-		return PUNCT;
-	}
-	let ch = String.fromCodePoint(cp);
-	if (WORD_RE.test(ch)) return WORD;
-	if (SPACE_RE.test(ch)) return SPACE;
-	return PUNCT;
-}
-
-/** Whether a word token starts at `q`; decided by the code points around `q` only. */
-function boundary(s: string, q: number): boolean {
-	if (q <= 0 || q >= s.length) return true;
-	if (isLow(s.charCodeAt(q))) return false;
-	let before = isLow(s.charCodeAt(q - 1)) && q > 1 ? s.codePointAt(q - 2)! : s.charCodeAt(q - 1);
-	let left = classify(before);
-	return left === PUNCT || left !== classify(s.codePointAt(q)!);
 }
 
 function emit(
@@ -125,9 +89,9 @@ export function chars(a: string, b: string, options?: Options): Change[] {
 	if (early) return early;
 
 	let lo = prefix(a, b);
-	if (lo > 0 && isHigh(a.charCodeAt(lo - 1))) lo--;
+	if (lo > 0 && tokens.isHigh(a.charCodeAt(lo - 1))) lo--;
 	let tail = suffix(a, b, Math.min(a.length, b.length) - lo);
-	if (tail > 0 && isLow(a.charCodeAt(a.length - tail))) tail--;
+	if (tail > 0 && tokens.isLow(a.charCodeAt(a.length - tail))) tail--;
 
 	let n = a.length - tail - lo;
 	let m = b.length - tail - lo;
@@ -170,8 +134,8 @@ export function chars(a: string, b: string, options?: Options): Change[] {
 		else {
 			let c = xa[i]!;
 			if (
-				(isLow(c) && (i === 0 || j === 0 || ca[i - 1] || cb[j - 1])) ||
-				(isHigh(c) && (i + 1 === n || j + 1 === m || ca[i + 1] || cb[j + 1]))
+				(tokens.isLow(c) && (i === 0 || j === 0 || ca[i - 1] || cb[j - 1])) ||
+				(tokens.isHigh(c) && (i + 1 === n || j + 1 === m || ca[i + 1] || cb[j + 1]))
 			) ca[i] = cb[j] = 1;
 			i++, j++;
 		}
@@ -198,38 +162,19 @@ export function words(a: string, b: string, options?: Options): Change[] {
 
 	let lo = prefix(a, b);
 	if (lo > 0) lo--;
-	while (lo > 0 && !boundary(a, lo)) lo--;
+	while (lo > 0 && !tokens.boundary(a, lo)) lo--;
 
 	let n = a.length, m = b.length;
 	let tail = suffix(a, b, Math.min(n, m) - lo);
 	let hiA = tail > 0 ? n - tail + 1 : n;
-	while (hiA < n && !boundary(a, hiA)) hiA++;
+	while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
 	let hiB = m - (n - hiA);
 
-	let ids = new Map<string, number>();
-	let [xa, ta] = tokenize(a, lo, hiA, ids);
-	let [xb, tb] = tokenize(b, lo, hiB, ids);
-	let [ca, cb] = core.compare(xa, xb, ids.size, options?.mode ?? "auto");
+	let ids = tokens.table();
+	let [xa, ta] = tokens.words(a, lo, hiA, ids);
+	let [xb, tb] = tokens.words(b, lo, hiB, ids);
+	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
 	return emit(a, b, ta, tb, lo, lo, ca, cb);
-
-	function tokenize(s: string, start: number, end: number, ids: Map<string, number>): [Int32Array, Int32Array] {
-		let tokens: number[] = [];
-		let starts: number[] = [];
-		let pos = start;
-		while (pos < end) {
-			TOKEN_RE.lastIndex = pos;
-			TOKEN_RE.test(s);
-			let next = Math.min(TOKEN_RE.lastIndex, end);
-			let token = s.slice(pos, next);
-			let id = ids.get(token);
-			if (id === undefined) ids.set(token, (id = ids.size));
-			tokens.push(id);
-			starts.push(pos);
-			pos = next;
-		}
-		starts.push(end);
-		return [Int32Array.from(tokens), Int32Array.from(starts)];
-	}
 }
 
 /**
@@ -256,27 +201,9 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 	let hiA = nl < 0 ? n : nl + 1;
 	let hiB = m - (n - hiA);
 
-	let ids = new Map<string, number>();
-	let [xa, ta] = tokenize(a, lo, hiA, ids);
-	let [xb, tb] = tokenize(b, lo, hiB, ids);
-	let [ca, cb] = core.compare(xa, xb, ids.size, options?.mode ?? "auto");
+	let ids = tokens.table();
+	let [xa, ta] = tokens.lines(a, lo, hiA, ids);
+	let [xb, tb] = tokens.lines(b, lo, hiB, ids);
+	let [ca, cb] = core.compare(xa, xb, ids.size(), options?.mode ?? "auto");
 	return emit(a, b, ta, tb, lo, lo, ca, cb);
-
-	function tokenize(s: string, start: number, end: number, ids: Map<string, number>): [Int32Array, Int32Array] {
-		let tokens: number[] = [];
-		let starts: number[] = [];
-		let pos = start;
-		while (pos < end) {
-			let next = s.indexOf("\n", pos) + 1;
-			if (next === 0 || next > end) next = end;
-			let line = s.slice(pos, next);
-			let id = ids.get(line);
-			if (id === undefined) ids.set(line, (id = ids.size));
-			tokens.push(id);
-			starts.push(pos);
-			pos = next;
-		}
-		starts.push(end);
-		return [Int32Array.from(tokens), Int32Array.from(starts)];
-	}
 }
