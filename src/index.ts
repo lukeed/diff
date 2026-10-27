@@ -21,73 +21,90 @@ export type Change = [op: Op, text: string];
 export type Mode = "auto" | "minimal" | "fast";
 
 export type Options = {
-	/** @default "auto" */
-	mode?: Mode;
+  /** @default "auto" */
+  mode?: Mode;
 };
 
 function prefix(a: string, b: string): number {
-	let max = Math.min(a.length, b.length);
-	let i = 0;
-	while (i < max && a.charCodeAt(i) === b.charCodeAt(i)) i++;
-	return i;
+  let max = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < max && a.charCodeAt(i) === b.charCodeAt(i)) i++;
+  return i;
 }
 
 function suffix(a: string, b: string, max: number): number {
-	let n = a.length, m = b.length;
-	let i = 0;
-	while (i < max && a.charCodeAt(n - 1 - i) === b.charCodeAt(m - 1 - i)) i++;
-	return i;
+  let n = a.length,
+    m = b.length;
+  let i = 0;
+  while (i < max && a.charCodeAt(n - 1 - i) === b.charCodeAt(m - 1 - i)) i++;
+  return i;
 }
 
 function emit(
-	a: string, b: string,
-	ta: Int32Array | undefined, tb: Int32Array | undefined,
-	loA: number, loB: number,
-	ca: Uint8Array, cb: Uint8Array,
+  a: string,
+  b: string,
+  ta: Int32Array | undefined,
+  tb: Int32Array | undefined,
+  loA: number,
+  loB: number,
+  ca: Uint8Array,
+  cb: Uint8Array,
 ): Change[] {
-	let n = ca.length, m = cb.length;
-	let out: Change[] = [];
-	let eq = 0;
-	let i = 0, j = 0;
-	while (i < n || j < m) {
-		if (i < n && j < m && !ca[i] && !cb[j]) {
-			i++, j++;
-			continue;
-		}
-		let start = ta ? ta[i]! : loA + i;
-		if (start > eq) out.push([EQUAL, a.slice(eq, start)]);
-		let si = i, sj = j;
-		while (i < n && ca[i]) i++;
-		while (j < m && cb[j]) j++;
-		eq = ta ? ta[i]! : loA + i;
-		if (i > si) out.push([DELETE, a.slice(start, eq)]);
-		if (j > sj) out.push([INSERT, b.slice(tb ? tb[sj]! : loB + sj, tb ? tb[j]! : loB + j)]);
-	}
-	if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
-	return out;
+  let n = ca.length,
+    m = cb.length;
+  let out: Change[] = [];
+  let eq = 0;
+  let i = 0,
+    j = 0;
+  while (i < n || j < m) {
+    if (i < n && j < m && !ca[i] && !cb[j]) {
+      (i++, j++);
+      continue;
+    }
+    let start = ta ? ta[i]! : loA + i;
+    if (start > eq) out.push([EQUAL, a.slice(eq, start)]);
+    let si = i,
+      sj = j;
+    while (i < n && ca[i]) i++;
+    while (j < m && cb[j]) j++;
+    eq = ta ? ta[i]! : loA + i;
+    if (i > si) out.push([DELETE, a.slice(start, eq)]);
+    if (j > sj)
+      out.push([
+        INSERT,
+        b.slice(tb ? tb[sj]! : loB + sj, tb ? tb[j]! : loB + j),
+      ]);
+  }
+  if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
+  return out;
 }
 
 /** Diffs token lists. Compares the strings directly while D is small, then interns them. */
 function sequence(
-	a: string, sa: string[], ta: Int32Array,
-	b: string, sb: string[], tb: Int32Array,
-	mode: Mode,
+  a: string,
+  sa: string[],
+  ta: Int32Array,
+  b: string,
+  sb: string[],
+  tb: Int32Array,
+  mode: Mode,
 ): [Uint8Array, Uint8Array] {
-	let ca = new Uint8Array(sa.length);
-	let cb = new Uint8Array(sb.length);
-	if (core.greedyText(sa, sb, ca, cb, core.limit(sa.length + sb.length))) return [ca, cb];
-	let ids = tokens.table(sa.length + sb.length);
-	let xa = new Int32Array(sa.length);
-	let xb = new Int32Array(sb.length);
-	for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
-	for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
-	return core.compare(xa, xb, ids.size(), mode, true);
+  let ca = new Uint8Array(sa.length);
+  let cb = new Uint8Array(sb.length);
+  if (core.greedyText(sa, sb, ca, cb, core.limit(sa.length + sb.length)))
+    return [ca, cb];
+  let ids = tokens.table(sa.length + sb.length);
+  let xa = new Int32Array(sa.length);
+  let xb = new Int32Array(sb.length);
+  for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
+  for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
+  return core.compare(xa, xb, ids.size(), mode, true);
 }
 
 function trivial(a: string, b: string): Change[] | undefined {
-	if (a === b) return a ? [[EQUAL, a]] : [];
-	if (!a) return [[INSERT, b]];
-	if (!b) return [[DELETE, a]];
+  if (a === b) return a ? [[EQUAL, a]] : [];
+  if (!a) return [[INSERT, b]];
+  if (!b) return [[DELETE, a]];
 }
 
 /**
@@ -102,63 +119,65 @@ function trivial(a: string, b: string): Change[] | undefined {
  * ```
  */
 export function chars(a: string, b: string, options?: Options): Change[] {
-	let early = trivial(a, b);
-	if (early) return early;
+  let early = trivial(a, b);
+  if (early) return early;
 
-	let lo = prefix(a, b);
-	if (lo > 0 && tokens.isHigh(a.charCodeAt(lo - 1))) lo--;
-	let tail = suffix(a, b, Math.min(a.length, b.length) - lo);
-	if (tail > 0 && tokens.isLow(a.charCodeAt(a.length - tail))) tail--;
+  let lo = prefix(a, b);
+  if (lo > 0 && tokens.isHigh(a.charCodeAt(lo - 1))) lo--;
+  let tail = suffix(a, b, Math.min(a.length, b.length) - lo);
+  if (tail > 0 && tokens.isLow(a.charCodeAt(a.length - tail))) tail--;
 
-	let n = a.length - tail - lo;
-	let m = b.length - tail - lo;
+  let n = a.length - tail - lo;
+  let m = b.length - tail - lo;
 
-	let long = n < m ? b.slice(lo, lo + m) : a.slice(lo, lo + n);
-	let short = n < m ? a.slice(lo, lo + n) : b.slice(lo, lo + m);
-	let at = n === m ? -1 : long.indexOf(short);
-	if (at >= 0 || n === 1 || m === 1) {
-		let out: Change[] = [];
-		let push = (op: Op, text: string) => {
-			let last = out[out.length - 1];
-			if (!text) return;
-			if (last && last[0] === op) last[1] += text;
-			else out.push([op, text]);
-		};
-		let op: Op = n < m ? INSERT : DELETE;
-		push(EQUAL, a.slice(0, lo));
-		if (at < 0) {
-			push(DELETE, a.slice(lo, lo + n));
-			push(INSERT, b.slice(lo, lo + m));
-		} else {
-			push(op, long.slice(0, at));
-			push(EQUAL, short);
-			push(op, long.slice(at + short.length));
-		}
-		push(EQUAL, a.slice(a.length - tail));
-		return out;
-	}
+  let long = n < m ? b.slice(lo, lo + m) : a.slice(lo, lo + n);
+  let short = n < m ? a.slice(lo, lo + n) : b.slice(lo, lo + m);
+  let at = n === m ? -1 : long.indexOf(short);
+  if (at >= 0 || n === 1 || m === 1) {
+    let out: Change[] = [];
+    let push = (op: Op, text: string) => {
+      let last = out[out.length - 1];
+      if (!text) return;
+      if (last && last[0] === op) last[1] += text;
+      else out.push([op, text]);
+    };
+    let op: Op = n < m ? INSERT : DELETE;
+    push(EQUAL, a.slice(0, lo));
+    if (at < 0) {
+      push(DELETE, a.slice(lo, lo + n));
+      push(INSERT, b.slice(lo, lo + m));
+    } else {
+      push(op, long.slice(0, at));
+      push(EQUAL, short);
+      push(op, long.slice(at + short.length));
+    }
+    push(EQUAL, a.slice(a.length - tail));
+    return out;
+  }
 
-	let xa = new Int32Array(n);
-	let xb = new Int32Array(m);
-	for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
-	for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
+  let xa = new Int32Array(n);
+  let xb = new Int32Array(m);
+  for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
+  for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
 
-	let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto");
+  let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto");
 
-	for (let i = 0, j = 0; i < n && j < m; ) {
-		if (ca[i]) i++;
-		else if (cb[j]) j++;
-		else {
-			let c = xa[i]!;
-			if (
-				(tokens.isLow(c) && (i === 0 || j === 0 || ca[i - 1] || cb[j - 1])) ||
-				(tokens.isHigh(c) && (i + 1 === n || j + 1 === m || ca[i + 1] || cb[j + 1]))
-			) ca[i] = cb[j] = 1;
-			i++, j++;
-		}
-	}
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (ca[i]) i++;
+    else if (cb[j]) j++;
+    else {
+      let c = xa[i]!;
+      if (
+        (tokens.isLow(c) && (i === 0 || j === 0 || ca[i - 1] || cb[j - 1])) ||
+        (tokens.isHigh(c) &&
+          (i + 1 === n || j + 1 === m || ca[i + 1] || cb[j + 1]))
+      )
+        ca[i] = cb[j] = 1;
+      (i++, j++);
+    }
+  }
 
-	return emit(a, b, undefined, undefined, lo, lo, ca, cb);
+  return emit(a, b, undefined, undefined, lo, lo, ca, cb);
 }
 
 /**
@@ -174,22 +193,31 @@ export function chars(a: string, b: string, options?: Options): Change[] {
  * ```
  */
 export function words(a: string, b: string, options?: Options): Change[] {
-	let early = trivial(a, b);
-	if (early) return early;
+  let early = trivial(a, b);
+  if (early) return early;
 
-	let lo = prefix(a, b);
-	if (lo > 0) lo--;
-	while (lo > 0 && !tokens.boundary(a, lo)) lo--;
+  let lo = prefix(a, b);
+  if (lo > 0) lo--;
+  while (lo > 0 && !tokens.boundary(a, lo)) lo--;
 
-	let n = a.length, m = b.length;
-	let tail = suffix(a, b, Math.min(n, m) - lo);
-	let hiA = tail > 0 ? n - tail + 1 : n;
-	while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
-	let hiB = m - (n - hiA);
+  let n = a.length,
+    m = b.length;
+  let tail = suffix(a, b, Math.min(n, m) - lo);
+  let hiA = tail > 0 ? n - tail + 1 : n;
+  while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
+  let hiB = m - (n - hiA);
 
-	let [sa, ta] = tokens.words(a, lo, hiA);
-	let [sb, tb] = tokens.words(b, lo, hiB);
-	return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"));
+  let [sa, ta] = tokens.words(a, lo, hiA);
+  let [sb, tb] = tokens.words(b, lo, hiB);
+  return emit(
+    a,
+    b,
+    ta,
+    tb,
+    lo,
+    lo,
+    ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
+  );
 }
 
 /**
@@ -204,20 +232,35 @@ export function words(a: string, b: string, options?: Options): Change[] {
  * ```
  */
 export function lines(a: string, b: string, options?: Options): Change[] {
-	let early = trivial(a, b);
-	if (early) return early;
+  let early = trivial(a, b);
+  if (early) return early;
 
-	let lo = prefix(a, b);
-	lo = lo > 0 ? a.lastIndexOf("\n", lo - 1) + 1 : 0;
+  let lo = prefix(a, b);
+  lo = lo > 0 ? a.lastIndexOf("\n", lo - 1) + 1 : 0;
 
-	let n = a.length, m = b.length;
-	let tail = suffix(a, b, Math.min(n, m) - lo);
-	let nl = tail > 0 ? a.indexOf("\n", n - tail) : -1;
-	let hiA = nl < 0 ? n : nl + 1;
-	if (tail > 0 && n - tail > lo && a.charCodeAt(n - tail - 1) === 10 && b.charCodeAt(m - tail - 1) === 10) hiA = n - tail;
-	let hiB = m - (n - hiA);
+  let n = a.length,
+    m = b.length;
+  let tail = suffix(a, b, Math.min(n, m) - lo);
+  let nl = tail > 0 ? a.indexOf("\n", n - tail) : -1;
+  let hiA = nl < 0 ? n : nl + 1;
+  if (
+    tail > 0 &&
+    n - tail > lo &&
+    a.charCodeAt(n - tail - 1) === 10 &&
+    b.charCodeAt(m - tail - 1) === 10
+  )
+    hiA = n - tail;
+  let hiB = m - (n - hiA);
 
-	let [sa, ta] = tokens.lines(a, lo, hiA);
-	let [sb, tb] = tokens.lines(b, lo, hiB);
-	return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"));
+  let [sa, ta] = tokens.lines(a, lo, hiA);
+  let [sb, tb] = tokens.lines(b, lo, hiB);
+  return emit(
+    a,
+    b,
+    ta,
+    tb,
+    lo,
+    lo,
+    ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
+  );
 }

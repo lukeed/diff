@@ -1,11 +1,11 @@
 {
   "name": "textdiff",
   "version": "0.0.0",
-  "description": "Fast, tiny text diff: chars, words, and lines",
-  "type": "module",
-  "license": "MIT",
+  "description": "Fast, tiny text diff for chars, words, and lines",
   "author": "Luke Edwards",
   "sideEffects": false,
+  "license": "MIT",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

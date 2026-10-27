@@ -7,66 +7,88 @@ import type { Change, Mode } from ".";
 const MODES: Mode[] = ["auto", "minimal", "fast"];
 
 function source(changes: Change[]): string {
-	return changes.filter((c) => c[0] <= 0).map((c) => c[1]).join("");
+  return changes
+    .filter((c) => c[0] <= 0)
+    .map((c) => c[1])
+    .join("");
 }
 
 function target(changes: Change[]): string {
-	return changes.filter((c) => c[0] >= 0).map((c) => c[1]).join("");
+  return changes
+    .filter((c) => c[0] >= 0)
+    .map((c) => c[1])
+    .join("");
 }
 
 function wellFormed(changes: Change[]): void {
-	for (let i = 0; i < changes.length; i++) {
-		let [op, text] = changes[i]!;
-		expect(text.length).toBeGreaterThan(0);
-		let next = changes[i + 1];
-		if (!next) continue;
-		expect(next[0]).not.toBe(op);
-		if (op === textdiff.INSERT) expect(next[0]).toBe(textdiff.EQUAL);
-	}
+  for (let i = 0; i < changes.length; i++) {
+    let [op, text] = changes[i]!;
+    expect(text.length).toBeGreaterThan(0);
+    let next = changes[i + 1];
+    if (!next) continue;
+    expect(next[0]).not.toBe(op);
+    if (op === textdiff.INSERT) expect(next[0]).toBe(textdiff.EQUAL);
+  }
 }
 
 function lcs(a: string[], b: string[]): number {
-	let prev = new Int32Array(b.length + 1);
-	let curr = new Int32Array(b.length + 1);
-	for (let i = 1; i <= a.length; i++) {
-		for (let j = 1; j <= b.length; j++) {
-			curr[j] = a[i - 1] === b[j - 1] ? prev[j - 1]! + 1 : Math.max(prev[j]!, curr[j - 1]!);
-		}
-		[prev, curr] = [curr, prev];
-	}
-	return prev[b.length]!;
+  let prev = new Int32Array(b.length + 1);
+  let curr = new Int32Array(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      curr[j] =
+        a[i - 1] === b[j - 1]
+          ? prev[j - 1]! + 1
+          : Math.max(prev[j]!, curr[j - 1]!);
+    }
+    [prev, curr] = [curr, prev];
+  }
+  return prev[b.length]!;
 }
 
 function cost(changes: Change[], split: (s: string) => string[]): number {
-	let total = 0;
-	for (let [op, text] of changes) if (op !== textdiff.EQUAL) total += split(text).length;
-	return total;
+  let total = 0;
+  for (let [op, text] of changes)
+    if (op !== textdiff.EQUAL) total += split(text).length;
+  return total;
 }
 
 function rng(seed: number): () => number {
-	return () => {
-		seed = (seed + 0x6d2b79f5) | 0;
-		let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function mutate(rand: () => number, input: string[], alphabet: string[], edits: number): string[] {
-	let out = input.slice();
-	for (let i = 0; i < edits; i++) {
-		let at = Math.floor(rand() * (out.length + 1));
-		let kind = rand();
-		let token = alphabet[Math.floor(rand() * alphabet.length)]!;
-		if (kind < 0.33) out.splice(at, 1);
-		else if (kind < 0.66) out.splice(at, 0, token);
-		else out.splice(at, 1, token);
-	}
-	return out;
+function mutate(
+  rand: () => number,
+  input: string[],
+  alphabet: string[],
+  edits: number,
+): string[] {
+  let out = input.slice();
+  for (let i = 0; i < edits; i++) {
+    let at = Math.floor(rand() * (out.length + 1));
+    let kind = rand();
+    let token = alphabet[Math.floor(rand() * alphabet.length)]!;
+    if (kind < 0.33) out.splice(at, 1);
+    else if (kind < 0.66) out.splice(at, 0, token);
+    else out.splice(at, 1, token);
+  }
+  return out;
 }
 
-function sample(rand: () => number, alphabet: string[], length: number): string[] {
-	return Array.from({ length }, () => alphabet[Math.floor(rand() * alphabet.length)]!);
+function sample(
+  rand: () => number,
+  alphabet: string[],
+  length: number,
+): string[] {
+  return Array.from(
+    { length },
+    () => alphabet[Math.floor(rand() * alphabet.length)]!,
+  );
 }
 
 const charsOf = (s: string) => s.split("");
@@ -74,180 +96,246 @@ const linesOf = (s: string) => s.match(/[^\n]*\n|[^\n]+/g) ?? [];
 const wordsOf = (s: string) => s.match(/[\p{L}\p{M}\p{N}_]+|\s+|[^]/gu) ?? [];
 
 describe("chars", () => {
-	test("examples", () => {
-		expect(textdiff.chars("abc", "abd")).toEqual([[0, "ab"], [-1, "c"], [1, "d"]]);
-		expect(textdiff.chars("", "")).toEqual([]);
-		expect(textdiff.chars("same", "same")).toEqual([[0, "same"]]);
-		expect(textdiff.chars("", "new")).toEqual([[1, "new"]]);
-		expect(textdiff.chars("old", "")).toEqual([[-1, "old"]]);
-		expect(textdiff.chars("kitten", "sitting")).toEqual([
-			[-1, "k"], [1, "s"], [0, "itt"], [-1, "e"], [1, "i"], [0, "n"], [1, "g"],
-		]);
-	});
+  test("examples", () => {
+    expect(textdiff.chars("abc", "abd")).toEqual([
+      [0, "ab"],
+      [-1, "c"],
+      [1, "d"],
+    ]);
+    expect(textdiff.chars("", "")).toEqual([]);
+    expect(textdiff.chars("same", "same")).toEqual([[0, "same"]]);
+    expect(textdiff.chars("", "new")).toEqual([[1, "new"]]);
+    expect(textdiff.chars("old", "")).toEqual([[-1, "old"]]);
+    expect(textdiff.chars("kitten", "sitting")).toEqual([
+      [-1, "k"],
+      [1, "s"],
+      [0, "itt"],
+      [-1, "e"],
+      [1, "i"],
+      [0, "n"],
+      [1, "g"],
+    ]);
+  });
 
-	test("keeps surrogate pairs whole", () => {
-		let pairs = [
-			["\u{1F600}", "\u{1F601}"],
-			["a\u{1F600}b", "a\u{1F680}b"],
-			["\u{1F600}\u{1F601}", "\u{1F601}\u{1F600}"],
-			["x\u{1F600}", "x\u{1F600}\u{1F601}"],
-			["\u{20000}\u{20001}\u{20002}", "\u{20001}\u{21000}\u{20002}"],
-		] as const;
-		for (let [a, b] of pairs) {
-			for (let mode of MODES) {
-				let out = textdiff.chars(a, b, { mode });
-				expect(source(out)).toBe(a);
-				expect(target(out)).toBe(b);
-				for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
-			}
-		}
-	});
+  test("keeps surrogate pairs whole", () => {
+    let pairs = [
+      ["\u{1F600}", "\u{1F601}"],
+      ["a\u{1F600}b", "a\u{1F680}b"],
+      ["\u{1F600}\u{1F601}", "\u{1F601}\u{1F600}"],
+      ["x\u{1F600}", "x\u{1F600}\u{1F601}"],
+      ["\u{20000}\u{20001}\u{20002}", "\u{20001}\u{21000}\u{20002}"],
+    ] as const;
+    for (let [a, b] of pairs) {
+      for (let mode of MODES) {
+        let out = textdiff.chars(a, b, { mode });
+        expect(source(out)).toBe(a);
+        expect(target(out)).toBe(b);
+        for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
+      }
+    }
+  });
 
-	test("random edits are valid and minimal", () => {
-		let rand = rng(1);
-		let alphabet = "abcdefgh".split("");
-		for (let round = 0; round < 300; round++) {
-			let a = sample(rand, alphabet, Math.floor(rand() * 80));
-			let b = mutate(rand, a, alphabet, Math.floor(rand() * 20));
-			let best = a.length + b.length - 2 * lcs(a, b);
-			for (let mode of MODES) {
-				let out = textdiff.chars(a.join(""), b.join(""), { mode });
-				wellFormed(out);
-				expect(source(out)).toBe(a.join(""));
-				expect(target(out)).toBe(b.join(""));
-				if (mode !== "fast") expect(cost(out, charsOf)).toBe(best);
-			}
-		}
-	});
+  test("random edits are valid and minimal", () => {
+    let rand = rng(1);
+    let alphabet = "abcdefgh".split("");
+    for (let round = 0; round < 300; round++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 80));
+      let b = mutate(rand, a, alphabet, Math.floor(rand() * 20));
+      let best = a.length + b.length - 2 * lcs(a, b);
+      for (let mode of MODES) {
+        let out = textdiff.chars(a.join(""), b.join(""), { mode });
+        wellFormed(out);
+        expect(source(out)).toBe(a.join(""));
+        expect(target(out)).toBe(b.join(""));
+        if (mode !== "fast") expect(cost(out, charsOf)).toBe(best);
+      }
+    }
+  });
 
-	test("many edits stay minimal", () => {
-		let rand = rng(6);
-		let alphabet = "abcd".split("");
-		for (let round = 0; round < 20; round++) {
-			let a = sample(rand, alphabet, 200 + Math.floor(rand() * 300));
-			let b = mutate(rand, a, alphabet, 100 + Math.floor(rand() * 200));
-			let best = a.length + b.length - 2 * lcs(a, b);
-			expect(best).toBeGreaterThan(64);
-			for (let mode of MODES) {
-				let out = textdiff.chars(a.join(""), b.join(""), { mode });
-				wellFormed(out);
-				expect(source(out)).toBe(a.join(""));
-				expect(target(out)).toBe(b.join(""));
-				if (mode === "minimal") expect(cost(out, charsOf)).toBe(best);
-			}
-		}
-	});
+  test("many edits stay minimal", () => {
+    let rand = rng(6);
+    let alphabet = "abcd".split("");
+    for (let round = 0; round < 20; round++) {
+      let a = sample(rand, alphabet, 200 + Math.floor(rand() * 300));
+      let b = mutate(rand, a, alphabet, 100 + Math.floor(rand() * 200));
+      let best = a.length + b.length - 2 * lcs(a, b);
+      expect(best).toBeGreaterThan(64);
+      for (let mode of MODES) {
+        let out = textdiff.chars(a.join(""), b.join(""), { mode });
+        wellFormed(out);
+        expect(source(out)).toBe(a.join(""));
+        expect(target(out)).toBe(b.join(""));
+        if (mode === "minimal") expect(cost(out, charsOf)).toBe(best);
+      }
+    }
+  });
 
-	test("unrelated inputs stay valid", () => {
-		let rand = rng(2);
-		let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
-		let b = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
-		for (let mode of MODES) {
-			let out = textdiff.chars(a, b, { mode });
-			wellFormed(out);
-			expect(source(out)).toBe(a);
-			expect(target(out)).toBe(b);
-		}
-	});
+  test("unrelated inputs stay valid", () => {
+    let rand = rng(2);
+    let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
+    let b = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
+    for (let mode of MODES) {
+      let out = textdiff.chars(a, b, { mode });
+      wellFormed(out);
+      expect(source(out)).toBe(a);
+      expect(target(out)).toBe(b);
+    }
+  });
 });
 
 describe("words", () => {
-	test("examples", () => {
-		expect(textdiff.words("the quick fox", "the slow fox")).toEqual([
-			[0, "the "], [-1, "quick"], [1, "slow"], [0, " fox"],
-		]);
-		expect(textdiff.words("foo(bar)", "foo(baz)")).toEqual([[0, "foo("], [-1, "bar"], [1, "baz"], [0, ")"]]);
-		expect(textdiff.words("café au lait", "café olé lait")).toEqual([
-			[0, "café "], [-1, "au"], [1, "olé"], [0, " lait"],
-		]);
-		expect(textdiff.words("ab", "abc")).toEqual([[-1, "ab"], [1, "abc"]]);
-	});
+  test("examples", () => {
+    expect(textdiff.words("the quick fox", "the slow fox")).toEqual([
+      [0, "the "],
+      [-1, "quick"],
+      [1, "slow"],
+      [0, " fox"],
+    ]);
+    expect(textdiff.words("foo(bar)", "foo(baz)")).toEqual([
+      [0, "foo("],
+      [-1, "bar"],
+      [1, "baz"],
+      [0, ")"],
+    ]);
+    expect(textdiff.words("café au lait", "café olé lait")).toEqual([
+      [0, "café "],
+      [-1, "au"],
+      [1, "olé"],
+      [0, " lait"],
+    ]);
+    expect(textdiff.words("ab", "abc")).toEqual([
+      [-1, "ab"],
+      [1, "abc"],
+    ]);
+  });
 
-	test("random edits are valid and minimal", () => {
-		let rand = rng(3);
-		let alphabet = ["foo", "bar", "baz", " ", "  ", "\n", ".", ",", "qux", "é"];
-		for (let round = 0; round < 300; round++) {
-			let a = sample(rand, alphabet, Math.floor(rand() * 60)).join("");
-			let b = mutate(rand, wordsOf(a), alphabet, Math.floor(rand() * 15)).join("");
-			let best = wordsOf(a).length + wordsOf(b).length - 2 * lcs(wordsOf(a), wordsOf(b));
-			for (let mode of MODES) {
-				let out = textdiff.words(a, b, { mode });
-				wellFormed(out);
-				expect(source(out)).toBe(a);
-				expect(target(out)).toBe(b);
-				if (mode !== "fast") expect(cost(out, wordsOf)).toBe(best);
-			}
-		}
-	});
+  test("random edits are valid and minimal", () => {
+    let rand = rng(3);
+    let alphabet = ["foo", "bar", "baz", " ", "  ", "\n", ".", ",", "qux", "é"];
+    for (let round = 0; round < 300; round++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 60)).join("");
+      let b = mutate(rand, wordsOf(a), alphabet, Math.floor(rand() * 15)).join(
+        "",
+      );
+      let best =
+        wordsOf(a).length + wordsOf(b).length - 2 * lcs(wordsOf(a), wordsOf(b));
+      for (let mode of MODES) {
+        let out = textdiff.words(a, b, { mode });
+        wellFormed(out);
+        expect(source(out)).toBe(a);
+        expect(target(out)).toBe(b);
+        if (mode !== "fast") expect(cost(out, wordsOf)).toBe(best);
+      }
+    }
+  });
 });
 
 describe("lines", () => {
-	test("examples", () => {
-		expect(textdiff.lines("a\nb\nc\n", "a\nx\nc\n")).toEqual([[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]);
-		expect(textdiff.lines("a\nb", "a\nb\n")).toEqual([[0, "a\n"], [-1, "b"], [1, "b\n"]]);
-		expect(textdiff.lines("a\nb\n", "a\nb\nc")).toEqual([[0, "a\nb\n"], [1, "c"]]);
-		expect(textdiff.lines("abc\n", "abd\n")).toEqual([[-1, "abc\n"], [1, "abd\n"]]);
-		expect(textdiff.lines("x\na\n", "y\na\n")).toEqual([[-1, "x\n"], [1, "y\n"], [0, "a\n"]]);
-	});
+  test("examples", () => {
+    expect(textdiff.lines("a\nb\nc\n", "a\nx\nc\n")).toEqual([
+      [0, "a\n"],
+      [-1, "b\n"],
+      [1, "x\n"],
+      [0, "c\n"],
+    ]);
+    expect(textdiff.lines("a\nb", "a\nb\n")).toEqual([
+      [0, "a\n"],
+      [-1, "b"],
+      [1, "b\n"],
+    ]);
+    expect(textdiff.lines("a\nb\n", "a\nb\nc")).toEqual([
+      [0, "a\nb\n"],
+      [1, "c"],
+    ]);
+    expect(textdiff.lines("abc\n", "abd\n")).toEqual([
+      [-1, "abc\n"],
+      [1, "abd\n"],
+    ]);
+    expect(textdiff.lines("x\na\n", "y\na\n")).toEqual([
+      [-1, "x\n"],
+      [1, "y\n"],
+      [0, "a\n"],
+    ]);
+  });
 
-	test("random edits are valid and minimal", () => {
-		let rand = rng(4);
-		let alphabet = ["a\n", "b\n", "c\n", "d\n", "\n", "}\n", "e"];
-		for (let round = 0; round < 300; round++) {
-			let a = sample(rand, alphabet, Math.floor(rand() * 80)).join("");
-			let b = mutate(rand, linesOf(a), alphabet, Math.floor(rand() * 20)).join("");
-			let best = linesOf(a).length + linesOf(b).length - 2 * lcs(linesOf(a), linesOf(b));
-			for (let mode of MODES) {
-				let out = textdiff.lines(a, b, { mode });
-				wellFormed(out);
-				expect(source(out)).toBe(a);
-				expect(target(out)).toBe(b);
-				if (mode !== "fast") expect(cost(out, linesOf)).toBe(best);
-			}
-		}
-	});
+  test("random edits are valid and minimal", () => {
+    let rand = rng(4);
+    let alphabet = ["a\n", "b\n", "c\n", "d\n", "\n", "}\n", "e"];
+    for (let round = 0; round < 300; round++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 80)).join("");
+      let b = mutate(rand, linesOf(a), alphabet, Math.floor(rand() * 20)).join(
+        "",
+      );
+      let best =
+        linesOf(a).length + linesOf(b).length - 2 * lcs(linesOf(a), linesOf(b));
+      for (let mode of MODES) {
+        let out = textdiff.lines(a, b, { mode });
+        wellFormed(out);
+        expect(source(out)).toBe(a);
+        expect(target(out)).toBe(b);
+        if (mode !== "fast") expect(cost(out, linesOf)).toBe(best);
+      }
+    }
+  });
 
-	test("large unrelated inputs stay valid", () => {
-		let rand = rng(5);
-		let alphabet = Array.from({ length: 500 }, (_, i) => `line ${i}\n`);
-		let a = sample(rand, alphabet, 50_000).join("");
-		let b = sample(rand, alphabet, 50_000).join("");
-		for (let mode of ["auto", "fast"] as const) {
-			let out = textdiff.lines(a, b, { mode });
-			expect(source(out)).toBe(a);
-			expect(target(out)).toBe(b);
-		}
-	});
+  test("large unrelated inputs stay valid", () => {
+    let rand = rng(5);
+    let alphabet = Array.from({ length: 500 }, (_, i) => `line ${i}\n`);
+    let a = sample(rand, alphabet, 50_000).join("");
+    let b = sample(rand, alphabet, 50_000).join("");
+    for (let mode of ["auto", "fast"] as const) {
+      let out = textdiff.lines(a, b, { mode });
+      expect(source(out)).toBe(a);
+      expect(target(out)).toBe(b);
+    }
+  });
 });
 
 describe("lines trimming", () => {
-	test("keeps a common suffix that starts on a line", () => {
-		expect(textdiff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([[-1, "x\n"], [1, "y\n"], [0, "a\nb\n"]]);
-		expect(textdiff.lines("x\n", "y\nx\n")).toEqual([[1, "y\n"], [0, "x\n"]]);
-	});
+  test("keeps a common suffix that starts on a line", () => {
+    expect(textdiff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([
+      [-1, "x\n"],
+      [1, "y\n"],
+      [0, "a\nb\n"],
+    ]);
+    expect(textdiff.lines("x\n", "y\nx\n")).toEqual([
+      [1, "y\n"],
+      [0, "x\n"],
+    ]);
+  });
 });
 
 describe("fallback past the greedy limit", () => {
-	test("words and lines stay valid and minimal", () => {
-		let rand = rng(8);
-		let cases = [
-			[textdiff.words, wordsOf, ["foo", "bar", " ", ".", "baz"]],
-			[textdiff.lines, linesOf, ["a\n", "b\n", "c\n", "d\n"]],
-		] as const;
-		for (let [fn, split, alphabet] of cases) {
-			for (let round = 0; round < 10; round++) {
-				let a = sample(rand, [...alphabet], 300 + Math.floor(rand() * 200)).join("");
-				let b = mutate(rand, split(a), [...alphabet], 150 + Math.floor(rand() * 100)).join("");
-				let best = split(a).length + split(b).length - 2 * lcs(split(a), split(b));
-				expect(best).toBeGreaterThan(64);
-				for (let mode of MODES) {
-					let out = fn(a, b, { mode });
-					wellFormed(out);
-					expect(source(out)).toBe(a);
-					expect(target(out)).toBe(b);
-					if (mode === "minimal") expect(cost(out, split)).toBe(best);
-				}
-			}
-		}
-	});
+  test("words and lines stay valid and minimal", () => {
+    let rand = rng(8);
+    let cases = [
+      [textdiff.words, wordsOf, ["foo", "bar", " ", ".", "baz"]],
+      [textdiff.lines, linesOf, ["a\n", "b\n", "c\n", "d\n"]],
+    ] as const;
+    for (let [fn, split, alphabet] of cases) {
+      for (let round = 0; round < 10; round++) {
+        let a = sample(
+          rand,
+          [...alphabet],
+          300 + Math.floor(rand() * 200),
+        ).join("");
+        let b = mutate(
+          rand,
+          split(a),
+          [...alphabet],
+          150 + Math.floor(rand() * 100),
+        ).join("");
+        let best =
+          split(a).length + split(b).length - 2 * lcs(split(a), split(b));
+        expect(best).toBeGreaterThan(64);
+        for (let mode of MODES) {
+          let out = fn(a, b, { mode });
+          wellFormed(out);
+          expect(source(out)).toBe(a);
+          expect(target(out)).toBe(b);
+          if (mode === "minimal") expect(cost(out, split)).toBe(best);
+        }
+      }
+    }
+  });
 });

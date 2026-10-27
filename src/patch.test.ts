@@ -5,105 +5,140 @@ import * as patch from "./patch";
 const OLD = "one\ntwo\nthree\nfour\nfive\nsix\nseven\neight\nnine\nten\n";
 
 describe("create", () => {
-	test("single hunk", () => {
-		let out = patch.create(OLD, OLD.replace("five", "FIVE"));
-		expect(out).toBe(
-			"--- a\n+++ b\n@@ -2,7 +2,7 @@\n two\n three\n four\n-five\n+FIVE\n six\n seven\n eight\n",
-		);
-	});
+  test("single hunk", () => {
+    let out = patch.create(OLD, OLD.replace("five", "FIVE"));
+    expect(out).toBe(
+      "--- a\n+++ b\n@@ -2,7 +2,7 @@\n two\n three\n four\n-five\n+FIVE\n six\n seven\n eight\n",
+    );
+  });
 
-	test("names and context", () => {
-		let out = patch.create(OLD, OLD.replace("one", "ONE"), { from: "x.txt", to: "y.txt", context: 1 });
-		expect(out).toBe("--- x.txt\n+++ y.txt\n@@ -1,2 +1,2 @@\n-one\n+ONE\n two\n");
-	});
+  test("names and context", () => {
+    let out = patch.create(OLD, OLD.replace("one", "ONE"), {
+      from: "x.txt",
+      to: "y.txt",
+      context: 1,
+    });
+    expect(out).toBe(
+      "--- x.txt\n+++ y.txt\n@@ -1,2 +1,2 @@\n-one\n+ONE\n two\n",
+    );
+  });
 
-	test("splits far changes into hunks", () => {
-		let out = patch.create(OLD, OLD.replace("one", "ONE").replace("ten", "TEN"), { context: 1 });
-		expect(out).toBe("--- a\n+++ b\n@@ -1,2 +1,2 @@\n-one\n+ONE\n two\n@@ -9,2 +9,2 @@\n nine\n-ten\n+TEN\n");
-	});
+  test("splits far changes into hunks", () => {
+    let out = patch.create(
+      OLD,
+      OLD.replace("one", "ONE").replace("ten", "TEN"),
+      { context: 1 },
+    );
+    expect(out).toBe(
+      "--- a\n+++ b\n@@ -1,2 +1,2 @@\n-one\n+ONE\n two\n@@ -9,2 +9,2 @@\n nine\n-ten\n+TEN\n",
+    );
+  });
 
-	test("missing trailing newline", () => {
-		let out = patch.create("a\nb", "a\nb\n");
-		expect(out).toBe("--- a\n+++ b\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+b\n");
-	});
+  test("missing trailing newline", () => {
+    let out = patch.create("a\nb", "a\nb\n");
+    expect(out).toBe(
+      "--- a\n+++ b\n@@ -1,2 +1,2 @@\n a\n-b\n\\ No newline at end of file\n+b\n",
+    );
+  });
 
-	test("pure insertion and deletion", () => {
-		expect(patch.create("", "a\n")).toBe("--- a\n+++ b\n@@ -0,0 +1 @@\n+a\n");
-		expect(patch.create("a\n", "")).toBe("--- a\n+++ b\n@@ -1 +0,0 @@\n-a\n");
-	});
+  test("pure insertion and deletion", () => {
+    expect(patch.create("", "a\n")).toBe("--- a\n+++ b\n@@ -0,0 +1 @@\n+a\n");
+    expect(patch.create("a\n", "")).toBe("--- a\n+++ b\n@@ -1 +0,0 @@\n-a\n");
+  });
 
-	test("no changes", () => {
-		expect(patch.create(OLD, OLD)).toBe("");
-	});
+  test("no changes", () => {
+    expect(patch.create(OLD, OLD)).toBe("");
+  });
 });
 
 describe("parse", () => {
-	test("reads hunks", () => {
-		let text = patch.create(OLD, OLD.replace("one", "ONE").replace("ten", "TEN"), { context: 1 });
-		expect(patch.parse(text)).toEqual({
-			from: "a",
-			to: "b",
-			hunks: [
-				{ oldStart: 1, oldLines: 2, newStart: 1, newLines: 2, lines: ["-one\n", "+ONE\n", " two\n"] },
-				{ oldStart: 9, oldLines: 2, newStart: 9, newLines: 2, lines: [" nine\n", "-ten\n", "+TEN\n"] },
-			],
-		});
-	});
+  test("reads hunks", () => {
+    let text = patch.create(
+      OLD,
+      OLD.replace("one", "ONE").replace("ten", "TEN"),
+      { context: 1 },
+    );
+    expect(patch.parse(text)).toEqual({
+      from: "a",
+      to: "b",
+      hunks: [
+        {
+          oldStart: 1,
+          oldLines: 2,
+          newStart: 1,
+          newLines: 2,
+          lines: ["-one\n", "+ONE\n", " two\n"],
+        },
+        {
+          oldStart: 9,
+          oldLines: 2,
+          newStart: 9,
+          newLines: 2,
+          lines: [" nine\n", "-ten\n", "+TEN\n"],
+        },
+      ],
+    });
+  });
 
-	test("rejects malformed input", () => {
-		expect(patch.parse("@@ nope @@\n")).toBeUndefined();
-		expect(patch.parse("--- a\n+++ b\n@@ -1,2 +1,2 @@\n-a\n")).toBeUndefined();
-	});
+  test("rejects malformed input", () => {
+    expect(patch.parse("@@ nope @@\n")).toBeUndefined();
+    expect(patch.parse("--- a\n+++ b\n@@ -1,2 +1,2 @@\n-a\n")).toBeUndefined();
+  });
 });
 
 describe("apply", () => {
-	test("round trips", () => {
-		let pairs: [string, string][] = [
-			[OLD, OLD.replace("five", "FIVE")],
-			[OLD, OLD.replace("one", "ONE").replace("ten", "TEN")],
-			["a\nb", "a\nb\n"],
-			["a\nb\n", "a\nb"],
-			["", "x\ny\n"],
-			["x\ny\n", ""],
-			[OLD, "totally\ndifferent"],
-		];
-		for (let [a, b] of pairs) expect(patch.apply(a, patch.create(a, b))).toBe(b);
-	});
+  test("round trips", () => {
+    let pairs: [string, string][] = [
+      [OLD, OLD.replace("five", "FIVE")],
+      [OLD, OLD.replace("one", "ONE").replace("ten", "TEN")],
+      ["a\nb", "a\nb\n"],
+      ["a\nb\n", "a\nb"],
+      ["", "x\ny\n"],
+      ["x\ny\n", ""],
+      [OLD, "totally\ndifferent"],
+    ];
+    for (let [a, b] of pairs)
+      expect(patch.apply(a, patch.create(a, b))).toBe(b);
+  });
 
-	test("round trips random edits", () => {
-		let seed = 7;
-		let rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-		let pick = () => ["a\n", "b\n", "c\n", "\n", "d"][Math.floor(rand() * 5)]!;
-		for (let round = 0; round < 500; round++) {
-			let a = Array.from({ length: Math.floor(rand() * 30) }, pick).join("");
-			let b = Array.from({ length: Math.floor(rand() * 30) }, pick).join("");
-			let context = Math.floor(rand() * 4);
-			expect(patch.apply(a, patch.create(a, b, { context }))).toBe(b);
-		}
-	});
+  test("round trips random edits", () => {
+    let seed = 7;
+    let rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let pick = () => ["a\n", "b\n", "c\n", "\n", "d"][Math.floor(rand() * 5)]!;
+    for (let round = 0; round < 500; round++) {
+      let a = Array.from({ length: Math.floor(rand() * 30) }, pick).join("");
+      let b = Array.from({ length: Math.floor(rand() * 30) }, pick).join("");
+      let context = Math.floor(rand() * 4);
+      expect(patch.apply(a, patch.create(a, b, { context }))).toBe(b);
+    }
+  });
 
-	test("finds hunks that moved", () => {
-		let diff = patch.create(OLD, OLD.replace("five", "FIVE"), { context: 2 });
-		let moved = "zero\n" + OLD;
-		expect(patch.apply(moved, diff)).toBe("zero\n" + OLD.replace("five", "FIVE"));
-	});
+  test("finds hunks that moved", () => {
+    let diff = patch.create(OLD, OLD.replace("five", "FIVE"), { context: 2 });
+    let moved = "zero\n" + OLD;
+    expect(patch.apply(moved, diff)).toBe(
+      "zero\n" + OLD.replace("five", "FIVE"),
+    );
+  });
 
-	test("fails on conflicts", () => {
-		let diff = patch.create(OLD, OLD.replace("five", "FIVE"));
-		expect(patch.apply(OLD.replace("five", "5"), diff)).toBeUndefined();
-	});
+  test("fails on conflicts", () => {
+    let diff = patch.create(OLD, OLD.replace("five", "FIVE"));
+    expect(patch.apply(OLD.replace("five", "5"), diff)).toBeUndefined();
+  });
 });
 
 describe("parse edge cases", () => {
-	test("ignores trailing blank lines", () => {
-		let diff = patch.create("a\n", "b\n") + "\n\n";
-		expect(patch.apply("a\n", diff)).toBe("b\n");
-	});
+  test("ignores trailing blank lines", () => {
+    let diff = patch.create("a\n", "b\n") + "\n\n";
+    expect(patch.apply("a\n", diff)).toBe("b\n");
+  });
 
-	test("strips CRLF from names", () => {
-		let parsed = patch.parse("--- old\r\n+++ new\r\n@@ -1 +1 @@\r\n-a\r\n+b\r\n");
-		expect(parsed?.from).toBe("old");
-		expect(parsed?.to).toBe("new");
-		expect(parsed?.hunks[0]?.lines).toEqual(["-a\r\n", "+b\r\n"]);
-	});
+  test("strips CRLF from names", () => {
+    let parsed = patch.parse(
+      "--- old\r\n+++ new\r\n@@ -1 +1 @@\r\n-a\r\n+b\r\n",
+    );
+    expect(parsed?.from).toBe("old");
+    expect(parsed?.to).toBe("new");
+    expect(parsed?.hunks[0]?.lines).toEqual(["-a\r\n", "+b\r\n"]);
+  });
 });
