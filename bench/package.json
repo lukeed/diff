@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "verify": "bun scripts/verify.ts",
-    "build": "bun build scripts/run.ts --outdir .out --target node --packages external",
-    "run": "bun .out/run.js && node .out/run.js",
+    "build": "bun build scripts/run.ts --outdir out --target node --packages external",
+    "run": "bun out/run.js && node out/run.js",
     "report": "bun scripts/report.ts",
     "size": "bun run --cwd .. build && bun scripts/size.ts",
     "all": "bun run verify && bun run build && bun run run && bun run report"
