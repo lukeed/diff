@@ -28,7 +28,7 @@
     "patch"
   ],
   "scripts": {
-    "build": "rm -rf dist && bun build src/index.ts src/patch.ts --outdir dist --splitting && tsc -p tsconfig.build.json",
+    "build": "bun build.ts",
     "test": "bun test",
     "typecheck": "tsc",
     "bench": "bun run --cwd bench"
