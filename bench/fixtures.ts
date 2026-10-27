@@ -10,7 +10,7 @@ export type Case = {
   b: string;
 };
 
-const CACHE = join(process.cwd(), "bench", ".cache");
+const CACHE = join(process.cwd(), ".cache");
 
 const SOURCES = {
   "book.txt": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",

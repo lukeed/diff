@@ -1,9 +1,9 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import * as registry from "./libs";
+import * as registry from "../libs";
 
-const OUT = join(process.cwd(), "bench", ".out", "size");
+const OUT = join(process.cwd(), ".out", "size");
 
 const EXTRA = [
   { name: "textdiff: chars only", entry: `export { chars } from "textdiff";` },

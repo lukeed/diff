@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import * as fixtures from "./fixtures";
-import * as registry from "./libs";
+import * as fixtures from "../fixtures";
+import * as registry from "../libs";
 
-import type { Kind } from "./fixtures";
-import type { Edit } from "./libs";
+import type { Kind } from "../fixtures";
+import type { Edit } from "../libs";
 
 /** Outcome of one library on one case: edit cost in UTF-16 units plus one cold call, or why it failed. */
 export type Check = {
@@ -115,6 +115,6 @@ for (let kind of KINDS) {
   }
 }
 
-let dir = join(process.cwd(), "bench", "results");
+let dir = join(process.cwd(), "results");
 await mkdir(dir, { recursive: true });
 await writeFile(join(dir, "verify.json"), JSON.stringify(results, null, "\t"));

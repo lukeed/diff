@@ -3,10 +3,10 @@ import { join } from "node:path";
 
 import { bench, do_not_optimize, group, run, summary } from "mitata";
 
-import * as fixtures from "./fixtures";
-import * as registry from "./libs";
+import * as fixtures from "../fixtures";
+import * as registry from "../libs";
 
-import type { Kind } from "./fixtures";
+import type { Kind } from "../fixtures";
 import type { Check } from "./verify";
 
 /** One benchmark row: mean time in nanoseconds, or why it was skipped. */
@@ -28,7 +28,7 @@ let only = process.argv
   .slice(2)
   .filter((arg): arg is Kind => KINDS.includes(arg as Kind));
 
-let dir = join(process.cwd(), "bench", "results");
+let dir = join(process.cwd(), "results");
 let checks: Check[] = JSON.parse(
   await readFile(join(dir, "verify.json"), "utf8"),
 );

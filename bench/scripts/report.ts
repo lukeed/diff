@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { Kind } from "./fixtures";
-import type { Result } from "./index";
+import type { Kind } from "../fixtures";
+import type { Result } from "./run";
 import type { Check } from "./verify";
 
 type Run = { runtime: string; rows: Result[] };
 
-const DIR = join(process.cwd(), "bench", "results");
+const DIR = join(process.cwd(), "results");
 const KINDS: Kind[] = ["chars", "words", "lines"];
 const BASE = "textdiff (auto)";
 
