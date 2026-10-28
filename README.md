@@ -31,7 +31,8 @@ diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
 Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (`0`), or `INSERT` (`1`). Join every `op <= 0` text to get the old string. Join every `op >= 0` text to get the new string. A deletion always comes before the insertion at the same place.
 
 - `chars` compares UTF-16 code units. It never splits a surrogate pair.
-- `words` compares tokens. A token is a run of letters, digits, and `_`, a run of whitespace, or one other character. Unicode letters count as letters.
+- When an insertion or deletion could sit in several equally small places, `chars` and `words` pick the most readable one, such as the start of a line.
+- `words` compares tokens. A token is a run of letters, digits, and `_`, a run of whitespace other than line breaks, or one other character, such as a line break. Unicode letters count as letters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
 - `file` diffs by line first, then by word inside each changed block, like a code review. Changes never cross into lines that did not change. A changed block over 16KB stays as whole lines. This is the fast choice for whole files.
 

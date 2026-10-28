@@ -86,7 +86,7 @@ const ASCII = Uint8Array.from({ length: 128 }, (_, c) =>
   (c >= 97 && c <= 122) ||
   c === 95
     ? WORD
-    : c === 32 || (c >= 9 && c <= 13)
+    : c === 32 || c === 9 || c === 11 || c === 12 || c === 13
       ? SPACE
       : PUNCT,
 );
@@ -101,6 +101,13 @@ function classify(cp: number): number {
   kind = WORD_RE.test(ch) ? WORD : SPACE_RE.test(ch) ? SPACE : PUNCT;
   CLASSES.set(cp, kind);
   return kind;
+}
+
+/** Whether a word token boundary falls between code units `prev` and `next`. */
+export function cut(prev: number, next: number): boolean {
+  if (isHigh(prev) && isLow(next)) return false;
+  let kind = classify(prev);
+  return kind === PUNCT || kind !== classify(next);
 }
 
 /** Whether a word token starts at `q`; decided by the code points around `q` only. */
@@ -151,8 +158,8 @@ export function lines(
 }
 
 /**
- * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of whitespace,
- * or one other code point. Returns the words and their start offsets, plus the end.
+ * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of whitespace
+ * other than line breaks, or one other code point, such as a line break. Returns the words and their start offsets, plus the end.
  */
 export function words(
   s: string,

@@ -48,6 +48,14 @@ describe("words", () => {
   });
 });
 
+describe("words with line breaks", () => {
+  test("each line break is its own token", () => {
+    let s = "a \n  b\n\nc";
+    let [parts] = tokens.words(s, 0, s.length);
+    expect(parts).toEqual(["a", " ", "\n", "  ", "b", "\n", "\n", "c"]);
+  });
+});
+
 describe("lines", () => {
   test("keeps newlines", () => {
     let s = "a\n\nb\nc";

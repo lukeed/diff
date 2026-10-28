@@ -93,7 +93,8 @@ function sample(
 
 const charsOf = (s: string) => s.split("");
 const linesOf = (s: string) => s.match(/[^\n]*\n|[^\n]+/g) ?? [];
-const wordsOf = (s: string) => s.match(/[\p{L}\p{M}\p{N}_]+|\s+|[^]/gu) ?? [];
+const wordsOf = (s: string) =>
+  s.match(/[\p{L}\p{M}\p{N}_]+|[^\S\n]+|[^]/gu) ?? [];
 
 describe("chars", () => {
   test("examples", () => {
@@ -200,6 +201,14 @@ describe("chars", () => {
 });
 
 describe("words", () => {
+  test("line breaks are their own tokens", () => {
+    expect(diff.words("a\n  b", "a\n  c")).toEqual([
+      [0, "a\n  "],
+      [-1, "b"],
+      [1, "c"],
+    ]);
+  });
+
   test("examples", () => {
     expect(diff.words("the quick fox", "the slow fox")).toEqual([
       [0, "the "],
@@ -406,6 +415,33 @@ describe("file", () => {
       [0, "x\n"],
       [-1, "old line\n".repeat(3000)],
       [1, "new line\n".repeat(3000)],
+    ]);
+  });
+});
+
+describe("slide", () => {
+  test("puts inserted lines on line starts", () => {
+    expect(diff.words("x,\n  ];", "x,\n  y,\n  ];")).toEqual([
+      [0, "x,\n"],
+      [1, "  y,\n"],
+      [0, "  ];"],
+    ]);
+    expect(diff.chars("a\nb\n", "a\nb\nb\n")).toEqual([
+      [0, "a\nb\n"],
+      [1, "b\n"],
+    ]);
+    expect(diff.words("one\nthree\n", "one\ntwo\nthree\n")).toEqual([
+      [0, "one\n"],
+      [1, "two\n"],
+      [0, "three\n"],
+    ]);
+  });
+
+  test("puts deleted lines on line starts", () => {
+    expect(diff.words("x,\n  y,\n  ];", "x,\n  ];")).toEqual([
+      [0, "x,\n"],
+      [-1, "  y,\n"],
+      [0, "  ];"],
     ]);
   });
 });

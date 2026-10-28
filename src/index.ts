@@ -150,6 +150,95 @@ function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
   return out;
 }
 
+/** How far `slide` may move an edit, in UTF-16 units. */
+const SLIDE_MAX = 1024;
+
+function isSpace(c: number): boolean {
+  return c === 32 || (c >= 9 && c <= 13);
+}
+
+function isAlnum(c: number): boolean {
+  return (
+    (c >= 48 && c <= 57) ||
+    (c >= 65 && c <= 90) ||
+    (c >= 97 && c <= 122) ||
+    c >= 128
+  );
+}
+
+/** How readable a cut between two code units is. Line starts score best. */
+function cutScore(prev: number, next: number): number {
+  if (prev !== prev || next !== next) return 6;
+  if (prev === 10) return 5;
+  if (next === 10) return 3;
+  if (isSpace(prev) || isSpace(next)) return 2;
+  if (!isAlnum(prev) || !isAlnum(next)) return 1;
+  return 0;
+}
+
+/**
+ * Moves each lone insertion or deletion to the most readable of its equally minimal positions,
+ * such as the start of a line. The cost never changes; only ties are resolved.
+ */
+function slide(out: Change[], byWord: boolean): Change[] {
+  let ok = (prev: number, next: number) =>
+    byWord
+      ? tokens.cut(prev, next)
+      : !(tokens.isHigh(prev) && tokens.isLow(next));
+  for (let i = 1; i + 1 < out.length; i++) {
+    let e = out[i]![1];
+    let l = out[i - 1]![1],
+      r = out[i + 1]![1];
+    if (
+      out[i]![0] === EQUAL ||
+      out[i - 1]![0] !== EQUAL ||
+      out[i + 1]![0] !== EQUAL
+    )
+      continue;
+    let n = e.length;
+    if (
+      l.charCodeAt(l.length - 1) !== e.charCodeAt(n - 1) &&
+      r.charCodeAt(0) !== e.charCodeAt(0)
+    )
+      continue;
+
+    let base = l.length;
+    let at = (p: number) =>
+      p < base
+        ? l.charCodeAt(p)
+        : p < base + n
+          ? e.charCodeAt(p - base)
+          : r.charCodeAt(p - base - n);
+    let lo = base,
+      hi = base;
+    let min = Math.max(1, base - SLIDE_MAX),
+      max = Math.min(base + r.length - 1, base + SLIDE_MAX);
+    while (lo > min && at(lo - 1) === at(lo - 1 + n)) lo--;
+    while (hi < max && at(hi) === at(hi + n)) hi++;
+    if (lo === hi) continue;
+
+    let score = (p: number) =>
+      ok(at(p - 1), at(p)) &&
+      ok(at(p + n - 1), at(p + n)) &&
+      ok(at(p - 1), at(p + n))
+        ? cutScore(at(p - 1), at(p)) + cutScore(at(p + n - 1), at(p + n))
+        : -1;
+    let best = base,
+      top = score(base);
+    for (let p = lo; p <= hi; p++) {
+      let s = score(p);
+      if (s > top) ((top = s), (best = p));
+    }
+    if (best === base) continue;
+
+    let all = l + e + r;
+    out[i - 1]![1] = all.slice(0, best);
+    out[i]![1] = all.slice(best, best + n);
+    out[i + 1]![1] = all.slice(best + n);
+  }
+  return out;
+}
+
 function add(out: Change[], op: Op, text: string): void {
   if (!text) return;
   let last = out[out.length - 1];
@@ -217,7 +306,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   for (let i = 0; i < m; i++) ub[i] = b.charCodeAt(lo + i);
 
   let steps = core.greedy16(ua, ub, core.limit(n + m));
-  if (steps) return hunks(a, b, lo, steps);
+  if (steps) return slide(hunks(a, b, lo, steps), false);
 
   let xa = Int32Array.from(ua);
   let xb = Int32Array.from(ub);
@@ -239,12 +328,12 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     }
   }
 
-  return emit(a, b, undefined, undefined, lo, lo, ca, cb);
+  return slide(emit(a, b, undefined, undefined, lo, lo, ca, cb), false);
 }
 
 /**
  * Diffs two strings by word. A token is a run of letters, digits, and underscores,
- * a run of whitespace, or one other character.
+ * a run of whitespace other than line breaks, or one other character, such as a line break.
  *
  * @example
  * ```ts
@@ -271,14 +360,17 @@ export function words(a: string, b: string, options?: Options): Change[] {
 
   let [sa, ta] = tokens.words(a, lo, hiA);
   let [sb, tb] = tokens.words(b, lo, hiB);
-  return emit(
-    a,
-    b,
-    ta,
-    tb,
-    lo,
-    lo,
-    ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
+  return slide(
+    emit(
+      a,
+      b,
+      ta,
+      tb,
+      lo,
+      lo,
+      ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
+    ),
+    true,
   );
 }
 
