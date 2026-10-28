@@ -408,6 +408,23 @@ describe("file", () => {
     }
   });
 
+  test("lines that mostly differ stay whole lines", () => {
+    expect(diff.file("a\nfoo = bar(x)\nz\n", "a\nqux = baz(y)\nz\n")).toEqual([
+      [0, "a\n"],
+      [-1, "foo = bar(x)\n"],
+      [1, "qux = baz(y)\n"],
+      [0, "z\n"],
+    ]);
+    expect(
+      diff.file("a\nkeep this line here\nz\n", "a\nkeep this line there\nz\n"),
+    ).toEqual([
+      [0, "a\nkeep this line "],
+      [-1, "here"],
+      [1, "there"],
+      [0, "\nz\n"],
+    ]);
+  });
+
   test("large rewrites stay whole lines", () => {
     let a = "x\n" + "old line\n".repeat(3000);
     let b = "x\n" + "new line\n".repeat(3000);

@@ -422,9 +422,74 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 /** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
 const REFINE_MAX = 16_384;
 
+/** A changed line keeps its word-level detail only when at least this share of its non-space text matched. */
+const SIMILAR = 0.5;
+
+function lineStats(parts: Change[], side: Op): [Int32Array, Int32Array] {
+  let total: number[] = [0],
+    same: number[] = [0];
+  for (let [op, text] of parts) {
+    if (op === -side) continue;
+    for (let k = 0; k < text.length; k++) {
+      let c = text.charCodeAt(k);
+      if (c === 10) {
+        total.push(0);
+        same.push(0);
+      } else if (!(c === 32 || (c >= 9 && c <= 13))) {
+        total[total.length - 1]!++;
+        if (op === EQUAL) same[same.length - 1]!++;
+      }
+    }
+  }
+  return [Int32Array.from(total), Int32Array.from(same)];
+}
+
+/**
+ * Word diff of one changed block, keeping word-level detail only on lines that mostly match.
+ * Other lines become whole-line changes, so text that is simply gone reads as gone.
+ */
+function refine(del: string, ins: string): Change[] {
+  let parts = words(del, ins, { mode: "minimal" });
+  let [oldTotal, oldSame] = lineStats(parts, DELETE);
+  let [newTotal, newSame] = lineStats(parts, INSERT);
+  let similar = (total: Int32Array, same: Int32Array, i: number) =>
+    same[i]! >= total[i]! * SIMILAR;
+  let out: Change[] = [];
+  let dels = "",
+    inss = "";
+  let oi = 0,
+    ni = 0;
+  for (let [op, text] of parts) {
+    if (op !== EQUAL) {
+      for (let k = text.indexOf("\n"); k >= 0; k = text.indexOf("\n", k + 1))
+        op === DELETE ? oi++ : ni++;
+      op === DELETE ? (dels += text) : (inss += text);
+      continue;
+    }
+    for (let start = 0; start < text.length;) {
+      let end = text.indexOf("\n", start) + 1 || text.length;
+      let piece = text.slice(start, end);
+      if (similar(oldTotal, oldSame, oi) && similar(newTotal, newSame, ni)) {
+        add(out, DELETE, dels);
+        add(out, INSERT, inss);
+        dels = inss = "";
+        add(out, EQUAL, piece);
+      } else {
+        dels += piece;
+        inss += piece;
+      }
+      if (text.charCodeAt(end - 1) === 10) (oi++, ni++);
+      start = end;
+    }
+  }
+  add(out, DELETE, dels);
+  add(out, INSERT, inss);
+  return out;
+}
+
 /**
  * Diffs two files: by line first, then by word inside each changed block.
- * Changes stay inside the lines that changed, and large rewrites stay whole lines,
+ * Changes stay inside the lines that changed. Lines that are mostly rewritten, and large rewrites, stay whole lines,
  * so the result reads like a code review diff and stays fast on large files.
  *
  * @example
@@ -456,7 +521,7 @@ export function file(a: string, b: string): Change[] {
       add(out, INSERT, ins);
       continue;
     }
-    for (let [o, t] of words(del, ins, { mode: "minimal" })) add(out, o, t);
+    for (let [o, t] of refine(del, ins)) add(out, o, t);
   }
   return out;
 }
