@@ -150,6 +150,13 @@ function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
   return out;
 }
 
+function add(out: Change[], op: Op, text: string): void {
+  if (!text) return;
+  let last = out[out.length - 1];
+  if (last && last[0] === op) last[1] += text;
+  else out.push([op, text]);
+}
+
 function trivial(a: string, b: string): Change[] | undefined {
   if (a === b) return a ? [[EQUAL, a]] : [];
   if (!a) return [[INSERT, b]];
@@ -179,28 +186,28 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   let n = a.length - tail - lo;
   let m = b.length - tail - lo;
 
-  let long = n < m ? b.slice(lo, lo + m) : a.slice(lo, lo + n);
-  let short = n < m ? a.slice(lo, lo + n) : b.slice(lo, lo + m);
-  let at = n === m ? -1 : long.indexOf(short);
+  let at =
+    n === m
+      ? -1
+      : n < m
+        ? b.indexOf(a.slice(lo, lo + n), lo)
+        : a.indexOf(b.slice(lo, lo + m), lo);
+  if (at > lo + Math.abs(n - m)) at = -1;
   if (at >= 0 || n === 1 || m === 1) {
     let out: Change[] = [];
-    let push = (op: Op, text: string) => {
-      let last = out[out.length - 1];
-      if (!text) return;
-      if (last && last[0] === op) last[1] += text;
-      else out.push([op, text]);
-    };
-    let op: Op = n < m ? INSERT : DELETE;
-    push(EQUAL, a.slice(0, lo));
+    add(out, EQUAL, a.slice(0, lo));
     if (at < 0) {
-      push(DELETE, a.slice(lo, lo + n));
-      push(INSERT, b.slice(lo, lo + m));
+      add(out, DELETE, a.slice(lo, lo + n));
+      add(out, INSERT, b.slice(lo, lo + m));
     } else {
-      push(op, long.slice(0, at));
-      push(EQUAL, short);
-      push(op, long.slice(at + short.length));
+      let op: Op = n < m ? INSERT : DELETE;
+      let long = n < m ? b : a;
+      let len = Math.min(n, m);
+      add(out, op, long.slice(lo, at));
+      add(out, EQUAL, long.slice(at, at + len));
+      add(out, op, long.slice(at + len, lo + Math.max(n, m)));
     }
-    push(EQUAL, a.slice(a.length - tail));
+    add(out, EQUAL, a.slice(a.length - tail));
     return out;
   }
 
