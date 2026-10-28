@@ -211,13 +211,16 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     return out;
   }
 
-  let xa = new Int32Array(n);
-  let xb = new Int32Array(m);
-  for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
-  for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
+  let ua = new Uint16Array(n);
+  let ub = new Uint16Array(m);
+  for (let i = 0; i < n; i++) ua[i] = a.charCodeAt(lo + i);
+  for (let i = 0; i < m; i++) ub[i] = b.charCodeAt(lo + i);
 
-  let steps = core.greedy(xa, xb, core.limit(n + m));
+  let steps = core.greedy16(ua, ub, core.limit(n + m));
   if (steps) return hunks(a, b, lo, steps);
+
+  let xa = Int32Array.from(ua);
+  let xb = Int32Array.from(ub);
 
   let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto", true);
 

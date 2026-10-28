@@ -9,6 +9,10 @@ type Env = {
 
 const MAX = 0x7fffffff;
 const K_HEUR = 4;
+const KEEP = 1 << 18;
+
+/** Greedy trace buffer, reused across calls so warm calls allocate none. Kept up to `KEEP` slots (1MB). */
+let scratch = new Int32Array(1024);
 
 let splitI1 = 0;
 let splitI2 = 0;
@@ -284,7 +288,7 @@ export function greedy(
     m = b.length;
   let off = dmax + 1;
   let v = new Int32Array(2 * dmax + 3).fill(-1);
-  let trace = new Int32Array(64);
+  let trace = scratch;
   v[off + 1] = 0;
 
   for (let d = 0; d <= dmax; d++) {
@@ -306,6 +310,7 @@ export function greedy(
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       v[off + k] = x;
       if (x === n && y === m) {
+        if (trace.length <= KEEP) scratch = trace;
         return backtrack(trace, d, n, m);
       }
     }
@@ -318,6 +323,55 @@ export function greedy(
     }
     trace.set(v.subarray(off - d, off + d + 1), d * d);
   }
+  if (trace.length <= KEEP) scratch = trace;
+}
+
+/** `greedy` for UTF-16 code units. Half the memory of `Int32Array`; a separate copy keeps both monomorphic. */
+export function greedy16(
+  a: Uint16Array,
+  b: Uint16Array,
+  dmax: number,
+): Int32Array | undefined {
+  let n = a.length,
+    m = b.length;
+  let off = dmax + 1;
+  let v = new Int32Array(2 * dmax + 3).fill(-1);
+  let trace = scratch;
+  v[off + 1] = 0;
+
+  for (let d = 0; d <= dmax; d++) {
+    let kmin = Math.max(-d, -m),
+      kmax = Math.min(d, n);
+    if ((kmin + d) & 1) kmin++;
+    if ((kmax + d) & 1) kmax--;
+    for (let k = kmin; k <= kmax; k += 2) {
+      let down = v[off + k + 1]!,
+        right = v[off + k - 1]!;
+      if (down >= 0 && down - k > m) down = -1;
+      if (right >= 0) right = right + 1 > n ? -1 : right + 1;
+      let x = d === 0 ? 0 : down >= right ? down : right;
+      if (x < 0) {
+        v[off + k] = -1;
+        continue;
+      }
+      let y = x - k;
+      while (x < n && y < m && a[x] === b[y]) (x++, y++);
+      v[off + k] = x;
+      if (x === n && y === m) {
+        if (trace.length <= KEEP) scratch = trace;
+        return backtrack(trace, d, n, m);
+      }
+    }
+    if ((d + 1) * (d + 1) > trace.length) {
+      let next = new Int32Array(
+        Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)),
+      );
+      next.set(trace);
+      trace = next;
+    }
+    trace.set(v.subarray(off - d, off + d + 1), d * d);
+  }
+  if (trace.length <= KEEP) scratch = trace;
 }
 
 /** `greedy` for strings. A separate copy keeps each one monomorphic, which engines run far faster. */
@@ -330,7 +384,7 @@ export function greedyText(
     m = b.length;
   let off = dmax + 1;
   let v = new Int32Array(2 * dmax + 3).fill(-1);
-  let trace = new Int32Array(64);
+  let trace = scratch;
   v[off + 1] = 0;
 
   for (let d = 0; d <= dmax; d++) {
@@ -352,6 +406,7 @@ export function greedyText(
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       v[off + k] = x;
       if (x === n && y === m) {
+        if (trace.length <= KEEP) scratch = trace;
         return backtrack(trace, d, n, m);
       }
     }
@@ -364,6 +419,7 @@ export function greedyText(
     }
     trace.set(v.subarray(off - d, off + d + 1), d * d);
   }
+  if (trace.length <= KEEP) scratch = trace;
 }
 
 /**
