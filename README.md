@@ -2,7 +2,7 @@
 
 Fast, small text diff for chars, words, and lines.
 
-3.6KB min+gz, no dependencies, ESM only.
+4.0KB min+gz, no dependencies, ESM only.
 
 ## Install
 
@@ -75,45 +75,41 @@ Operations per second, shown as Bun 1.4.4 / Node v26.12.1, on an Apple M1 Max. H
 
 **chars**
 
-| library               |       64B, 1 edit |      1KB, 5 edits |  16KB, 20 edits | 256KB, 50 edits |  32KB, 2000 edits | 2KB unrelated |
-| --------------------- | ----------------: | ----------------: | --------------: | --------------: | ----------------: | ------------: |
-| **@lukeed/diff**      | **7.60M / 2.64M** | **91.0K / 59.1K** | **6.4K / 3.5K** |   **494 / 254** |       **40 / 30** | **177 / 133** |
-| @lukeed/diff (`fast`) |     7.52M / 2.62M |     90.9K / 59.3K |     6.5K / 3.5K |       494 / 255 |         163 / 124 |     570 / 435 |
-| diff                  |       397K / 262K |      12.2K / 9.8K |       835 / 662 |         80 / 57 | skipped / skipped |   3.08 / 4.46 |
-| fast-diff             |     1.86M / 1.87M |     51.0K / 77.1K |     1.4K / 1.9K |         64 / 75 | skipped / skipped |       18 / 25 |
-| diff-match-patch-es   |     1.90M / 1.21M |     49.5K / 56.8K |     4.6K / 4.8K |       294 / 367 | skipped / skipped |     9.91 / 24 |
-| @jest/diff-sequences  |     4.84M / 2.92M |     56.8K / 21.2K |      2.0K / 890 |        146 / 50 |       1.17 / 0.96 |       23 / 20 |
+| library               |       64B, 1 edit |     1KB, 5 edits |  16KB, 20 edits | 256KB, 50 edits |  32KB, 2000 edits | 2KB unrelated |
+| --------------------- | ----------------: | ---------------: | --------------: | --------------: | ----------------: | ------------: |
+| **@lukeed/diff**      | **7.79M / 2.65M** | **131K / 77.1K** | **9.8K / 5.3K** |   **866 / 437** |       **40 / 30** | **177 / 132** |
+| @lukeed/diff (`fast`) |     7.69M / 2.65M |     133K / 74.4K |     9.7K / 5.3K |       868 / 433 |         163 / 124 |     568 / 427 |
+| diff                  |       394K / 261K |     12.2K / 9.7K |       832 / 658 |         80 / 55 | skipped / skipped |   3.17 / 4.22 |
+| fast-diff             |     1.86M / 1.84M |    51.1K / 76.0K |     1.4K / 1.8K |         64 / 73 | skipped / skipped |       18 / 24 |
+| diff-match-patch-es   |     1.89M / 1.11M |    49.0K / 55.0K |     4.6K / 4.6K |       292 / 368 | skipped / skipped |     9.93 / 24 |
+| @jest/diff-sequences  |     5.39M / 2.90M |    56.7K / 20.9K |      2.1K / 879 |        147 / 50 |       1.16 / 0.95 |       23 / 20 |
 
 **words**
 
 | library                     |      1KB, 5 edits | 256KB, 50 edits |  64KB, 3000 edits |  2KB unrelated |
 | --------------------------- | ----------------: | --------------: | ----------------: | -------------: |
-| **@lukeed/diff**            | **55.3K / 35.2K** |   **180 / 116** |       **81 / 60** | **1.1K / 872** |
-| @lukeed/diff (`fast`)       |     56.5K / 35.3K |       181 / 116 |         183 / 135 |    2.2K / 1.6K |
-| diff (`diffWords`)          |     11.6K / 11.6K |         48 / 44 | skipped / skipped |        42 / 46 |
-| diff (`diffWordsWithSpace`) |     18.9K / 17.9K |        101 / 94 | skipped / skipped |        25 / 31 |
-| @jest/diff-sequences        |     30.8K / 26.8K |         62 / 64 |       1.53 / 1.94 |      130 / 150 |
+| **@lukeed/diff**            | **73.6K / 45.1K** |   **212 / 144** |       **82 / 61** | **1.2K / 869** |
+| @lukeed/diff (`fast`)       |     74.8K / 45.7K |       212 / 144 |         191 / 142 |    2.3K / 1.6K |
+| diff (`diffWords`)          |     11.5K / 11.5K |         48 / 43 | skipped / skipped |        43 / 47 |
+| diff (`diffWordsWithSpace`) |     19.0K / 17.6K |        100 / 93 | skipped / skipped |        25 / 31 |
+| @jest/diff-sequences        |     30.6K / 26.5K |         62 / 63 |       1.53 / 1.95 |      128 / 150 |
 
 **lines**
 
 | library               | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | --------------------- | -----------------: | -------------------: | --------------------: | -----------------------------: | ---------------------: |
-| **@lukeed/diff**      |    **202K / 112K** |      **6.1K / 4.4K** |       **2.0K / 1.5K** |                    **92 / 66** |            **46 / 35** |
-| @lukeed/diff (`fast`) |        204K / 113K |          6.0K / 4.4K |           2.2K / 1.7K |                        94 / 69 |                77 / 57 |
-| diff                  |      51.7K / 43.1K |          1.5K / 1.5K |               36 / 45 |                    5.11 / 6.90 |      skipped / skipped |
-| diff-match-patch-es   |      53.7K / 45.1K |           993 / 1.5K |              71 / 279 |                      9.80 / 30 |      skipped / skipped |
-| fast-myers-diff       |       168K / 75.7K |          2.9K / 1.7K |             270 / 188 |                        32 / 20 |      skipped / skipped |
-| @jest/diff-sequences  |        197K / 102K |          2.6K / 2.0K |             239 / 243 |                        33 / 29 |      skipped / skipped |
+| **@lukeed/diff**      |    **205K / 122K** |      **6.3K / 4.9K** |       **2.0K / 1.5K** |                    **93 / 68** |            **46 / 35** |
+| @lukeed/diff (`fast`) |        207K / 121K |          6.2K / 4.9K |           2.3K / 1.8K |                        96 / 71 |                77 / 58 |
+| diff                  |      51.4K / 43.4K |          1.5K / 1.5K |               37 / 45 |                    5.25 / 6.89 |      skipped / skipped |
+| diff-match-patch-es   |      55.3K / 45.2K |          1.0K / 1.5K |              72 / 280 |                      9.96 / 29 |      skipped / skipped |
+| fast-myers-diff       |       170K / 75.2K |          3.1K / 1.7K |             269 / 187 |                        31 / 20 |      skipped / skipped |
+| @jest/diff-sequences  |        198K / 102K |          2.6K / 2.0K |             240 / 239 |                        33 / 29 |      skipped / skipped |
 
 Every result above is a valid edit script. When there are few edits, all libraries produce edits of the same size. When there are many edits, `auto` gives up to 1.2% more changed text than the minimum to stay fast, and `fast` up to 3.8%. `diff-match-patch` is much less exact there: on the heavy `chars` and `lines` cases, its diffs are 6–8× larger than the minimum. Use `{ mode: "minimal" }` when you need the exact minimum.
 
-`@lukeed/diff` is fastest in every case above, except `chars` on Node:
+`@lukeed/diff` is fastest in every case above except one: on Node, `@jest/diff-sequences` is 1.09× faster on `chars` with 64B and 1 edit. Both spend most of that time in V8's `charCodeAt`.
 
-- 64B, 1 edit: `@jest/diff-sequences` is 1.10× faster.
-- 1KB, 5 edits: `fast-diff` is 1.30× faster.
-- 16KB and 256KB: `diff-match-patch-es` is 1.38× and 1.45× faster. It splits the text with a heuristic that is not always minimal.
-
-**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 3.6KB for all three modes, or 2.6KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 4.0KB for all three modes, or 2.9KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
 
 ## License
 
