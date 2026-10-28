@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import type { Kind } from "../fixtures";
 import type { Result } from "./run";
+import type { Memory } from "./memory";
 import type { Check } from "./verify";
 
 type Run = { runtime: string; rows: Result[] };
@@ -41,7 +42,14 @@ function cell(run: Run, kind: Kind, name: string, lib: string): string {
   return `${rate(row.avg)} (${ratio >= 10 ? ratio.toFixed(0) : ratio.toFixed(2)}×)`;
 }
 
+function bytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`;
+  return `${(n / 1024 / 1024).toFixed(n < 10 * 1024 * 1024 ? 2 : 1)} MB`;
+}
+
 let checks = await json<Check[]>("verify.json");
+let memory = await json<{ runtime: string; rows: Memory[] }>("memory.json");
 let runs = await Promise.all(
   ["bun.json", "node.json"].map((file) => json<Run>(file)),
 );
@@ -64,6 +72,28 @@ for (let kind of KINDS) {
       console.log(
         `| ${lib} | ${cases.map((c) => cell(run, kind, c, lib)).join(" | ")} |`,
       );
+  }
+
+  console.log(
+    `\n### ${kind}: memory per call, ${memory.runtime} (bytes allocated by one warm call, result included; lower is better)\n`,
+  );
+  console.log(`| library | ${cases.join(" | ")} |`);
+  console.log(`| --- | ${cases.map(() => "---:").join(" | ")} |`);
+  for (let lib of libs) {
+    let cells = cases.map((name) => {
+      let row = memory.rows.find(
+        (r) => r.kind === kind && r.case === name && r.lib === lib,
+      );
+      if (!row) return "–";
+      if (row.bytes === undefined)
+        return row.skipped?.startsWith("timeout")
+          ? "timeout"
+          : row.skipped?.startsWith("error")
+            ? "error"
+            : "skipped";
+      return lib === BASE ? `**${bytes(row.bytes)}**` : bytes(row.bytes);
+    });
+    console.log(`| ${lib} | ${cells.join(" | ")} |`);
   }
 
   console.log(
