@@ -23,6 +23,9 @@ diff.words("the quick fox", "the slow fox");
 
 diff.lines("a\nb\nc\n", "a\nx\nc\n");
 //=> [[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]
+
+diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
+//=> [[0, "a\nfoo "], [-1, "bar"], [1, "baz"], [0, "\nc\n"]]
 ```
 
 Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (`0`), or `INSERT` (`1`). Join every `op <= 0` text to get the old string. Join every `op >= 0` text to get the new string. A deletion always comes before the insertion at the same place.
@@ -30,6 +33,7 @@ Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (
 - `chars` compares UTF-16 code units. It never splits a surrogate pair.
 - `words` compares tokens. A token is a run of letters, digits, and `_`, a run of whitespace, or one other character. Unicode letters count as letters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
+- `file` diffs by line first, then by word inside each changed block, like a code review. Changes never cross into lines that did not change. A changed block over 16KB stays as whole lines. This is the fast choice for whole files.
 
 ### Modes
 

@@ -326,3 +326,45 @@ export function lines(a: string, b: string, options?: Options): Change[] {
     ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
   );
 }
+
+/** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
+const REFINE_MAX = 16_384;
+
+/**
+ * Diffs two files: by line first, then by word inside each changed block.
+ * Changes stay inside the lines that changed, and large rewrites stay whole lines,
+ * so the result reads like a code review diff and stays fast on large files.
+ *
+ * @example
+ * ```ts
+ * import * as diff from "@lukeed/diff";
+ *
+ * diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
+ * //=> [[0, "a\nfoo "], [-1, "bar"], [1, "baz"], [0, "\nc\n"]]
+ * ```
+ */
+export function file(a: string, b: string): Change[] {
+  let out: Change[] = [];
+  let changes = lines(a, b);
+  for (let i = 0; i < changes.length; i++) {
+    let [op, text] = changes[i]!;
+    if (op === EQUAL) {
+      add(out, EQUAL, text);
+      continue;
+    }
+    let del = op === DELETE ? text : "";
+    let ins =
+      op === INSERT
+        ? text
+        : changes[i + 1]?.[0] === INSERT
+          ? changes[++i]![1]
+          : "";
+    if (!del || !ins || del.length + ins.length > REFINE_MAX) {
+      add(out, DELETE, del);
+      add(out, INSERT, ins);
+      continue;
+    }
+    for (let [o, t] of words(del, ins, { mode: "minimal" })) add(out, o, t);
+  }
+  return out;
+}

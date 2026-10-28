@@ -355,3 +355,57 @@ describe("fallback past the greedy limit", () => {
     }
   });
 });
+
+describe("file", () => {
+  test("examples", () => {
+    expect(diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n")).toEqual([
+      [0, "a\nfoo "],
+      [-1, "bar"],
+      [1, "baz"],
+      [0, "\nc\n"],
+    ]);
+    expect(diff.file("", "")).toEqual([]);
+    expect(diff.file("a\n", "")).toEqual([[-1, "a\n"]]);
+    expect(diff.file("a\nb\n", "a\nx\nb\n")).toEqual([
+      [0, "a\n"],
+      [1, "x\n"],
+      [0, "b\n"],
+    ]);
+  });
+
+  test("keeps changes inside changed lines", () => {
+    let a = "same one\nkeep this\nsame two\n";
+    let b = "same one\nkeep that\nsame two\n";
+    expect(diff.file(a, b)).toEqual([
+      [0, "same one\nkeep "],
+      [-1, "this"],
+      [1, "that"],
+      [0, "\nsame two\n"],
+    ]);
+  });
+
+  test("random edits are valid", () => {
+    let rand = rng(10);
+    let alphabet = ["foo ", "bar", " baz", "\n", "qux\n", "x"];
+    for (let round = 0; round < 500; round++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 80)).join("");
+      let b = mutate(rand, wordsOf(a), alphabet, Math.floor(rand() * 20)).join(
+        "",
+      );
+      let out = diff.file(a, b);
+      wellFormed(out);
+      expect(source(out)).toBe(a);
+      expect(target(out)).toBe(b);
+    }
+  });
+
+  test("large rewrites stay whole lines", () => {
+    let a = "x\n" + "old line\n".repeat(3000);
+    let b = "x\n" + "new line\n".repeat(3000);
+    expect(diff.file(a, b)).toEqual([
+      [0, "x\n"],
+      [-1, "old line\n".repeat(3000)],
+      [1, "new line\n".repeat(3000)],
+    ]);
+  });
+});
