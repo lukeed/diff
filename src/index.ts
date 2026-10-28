@@ -422,65 +422,112 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 /** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
 const REFINE_MAX = 16_384;
 
-/** A changed line keeps its word-level detail only when at least this share of its non-space text matched. */
-const SIMILAR = 0.5;
+/** Two changed lines are paired only when at least this share of their character pairs match, ignoring whitespace. */
+const SIMILAR = 0.6;
 
-function lineStats(parts: Change[], side: Op): [Int32Array, Int32Array] {
-  let total: number[] = [0],
-    same: number[] = [0];
-  for (let [op, text] of parts) {
-    if (op === -side) continue;
-    for (let k = 0; k < text.length; k++) {
-      let c = text.charCodeAt(k);
-      if (c === 10) {
-        total.push(0);
-        same.push(0);
-      } else if (!(c === 32 || (c >= 9 && c <= 13))) {
-        total[total.length - 1]!++;
-        if (op === EQUAL) same[same.length - 1]!++;
-      }
+/** Blocks with more line pairs than this to score skip pairing and stay whole lines. */
+const PAIRS_MAX = 40_000;
+
+/** A line's non-space text as counted character pairs (bigrams). A single character counts as one pair. */
+function bigrams(line: string): [Map<number, number>, number] {
+  let out = new Map<number, number>();
+  let prev = -1,
+    count = 0;
+  for (let k = 0; k < line.length; k++) {
+    let c = line.charCodeAt(k);
+    if (c === 32 || (c >= 9 && c <= 13)) continue;
+    if (prev >= 0) {
+      let key = prev * 65536 + c;
+      out.set(key, (out.get(key) ?? 0) + 1);
+      count++;
     }
+    prev = c;
   }
-  return [Int32Array.from(total), Int32Array.from(same)];
+  if (count === 0 && prev >= 0) {
+    out.set(prev, 1);
+    count = 1;
+  }
+  return [out, count];
+}
+
+/** Dice similarity of two bigram bags. Two blank lines match fully. */
+function similarity(
+  x: [Map<number, number>, number],
+  y: [Map<number, number>, number],
+): number {
+  if (x[1] + y[1] === 0) return 1;
+  let common = 0;
+  for (let [k, c] of x[0]) common += Math.min(c, y[0].get(k) ?? 0);
+  return (2 * common) / (x[1] + y[1]);
 }
 
 /**
- * Word diff of one changed block, keeping word-level detail only on lines that mostly match.
- * Other lines become whole-line changes, so text that is simply gone reads as gone.
+ * Pairs the lines of one changed block, then word-diffs each pair on its own.
+ * Lines are paired one to one, in order, maximizing total similarity; unpaired lines stay whole.
+ * So words never match across unrelated lines.
  */
 function refine(del: string, ins: string): Change[] {
-  let parts = words(del, ins, { mode: "minimal" });
-  let [oldTotal, oldSame] = lineStats(parts, DELETE);
-  let [newTotal, newSame] = lineStats(parts, INSERT);
-  let similar = (total: Int32Array, same: Int32Array, i: number) =>
-    same[i]! >= total[i]! * SIMILAR;
+  let [ol] = tokens.lines(del, 0, del.length);
+  let [nl] = tokens.lines(ins, 0, ins.length);
+  let n = ol.length,
+    m = nl.length;
+  if (n * m > PAIRS_MAX)
+    return [
+      [DELETE, del],
+      [INSERT, ins],
+    ];
+
+  let ob = ol.map(bigrams),
+    nb = nl.map(bigrams);
+
+  let w = m + 1;
+  let best = new Float64Array((n + 1) * w);
+  let pick = new Uint8Array((n + 1) * w);
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      let up = best[(i - 1) * w + j]!,
+        left = best[i * w + j - 1]!;
+      let s = similarity(ob[i - 1]!, nb[j - 1]!);
+      let diag = s >= SIMILAR ? best[(i - 1) * w + j - 1]! + s : -1;
+      if (diag >= up && diag >= left)
+        ((best[i * w + j] = diag), (pick[i * w + j] = 3));
+      else if (up >= left) ((best[i * w + j] = up), (pick[i * w + j] = 1));
+      else ((best[i * w + j] = left), (pick[i * w + j] = 2));
+    }
+  }
+
+  let pairs: [number, number][] = [];
+  for (let i = n, j = m; i > 0 && j > 0;) {
+    let p = pick[i * w + j]!;
+    if (p === 3) pairs.push([--i, --j]);
+    else if (p === 1) i--;
+    else j--;
+  }
+  pairs.reverse();
+
   let out: Change[] = [];
   let dels = "",
     inss = "";
-  let oi = 0,
-    ni = 0;
-  for (let [op, text] of parts) {
-    if (op !== EQUAL) {
-      for (let k = text.indexOf("\n"); k >= 0; k = text.indexOf("\n", k + 1))
-        op === DELETE ? oi++ : ni++;
-      op === DELETE ? (dels += text) : (inss += text);
-      continue;
+  let push = (op: Op, text: string) => {
+    if (op === DELETE) dels += text;
+    else if (op === INSERT) inss += text;
+    else if (text) {
+      add(out, DELETE, dels);
+      add(out, INSERT, inss);
+      dels = inss = "";
+      add(out, EQUAL, text);
     }
-    for (let start = 0; start < text.length;) {
-      let end = text.indexOf("\n", start) + 1 || text.length;
-      let piece = text.slice(start, end);
-      if (similar(oldTotal, oldSame, oi) && similar(newTotal, newSame, ni)) {
-        add(out, DELETE, dels);
-        add(out, INSERT, inss);
-        dels = inss = "";
-        add(out, EQUAL, piece);
-      } else {
-        dels += piece;
-        inss += piece;
-      }
-      if (text.charCodeAt(end - 1) === 10) (oi++, ni++);
-      start = end;
-    }
+  };
+  let i = 0,
+    j = 0;
+  for (let [pi, pj] of [...pairs, [n, m] as [number, number]]) {
+    push(DELETE, ol.slice(i, pi).join(""));
+    push(INSERT, nl.slice(j, pj).join(""));
+    if (pi < n)
+      for (let [o, t] of words(ol[pi]!, nl[pj]!, { mode: "minimal" }))
+        push(o, t);
+    i = pi + 1;
+    j = pj + 1;
   }
   add(out, DELETE, dels);
   add(out, INSERT, inss);

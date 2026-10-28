@@ -425,6 +425,38 @@ describe("file", () => {
     ]);
   });
 
+  test("words never match across unrelated lines", () => {
+    let a =
+      "x\n  args.log.AddRangeError(args.importSource, args.importPathRange,\n}\n";
+    let b =
+      "x\n  args.log,\n  args.importSource,\n  args.importPathRange,\n}\n";
+    expect(diff.file(a, b)).toEqual([
+      [0, "x\n"],
+      [
+        -1,
+        "  args.log.AddRangeError(args.importSource, args.importPathRange,\n",
+      ],
+      [1, "  args.log,\n  args.importSource,\n  args.importPathRange,\n"],
+      [0, "}\n"],
+    ]);
+  });
+
+  test("pairs each changed line with its most similar line", () => {
+    let a = "{\n  one: 1,\n  two: 2,\n}\n";
+    let b = "{\n  zero: 0,\n  one: 10,\n  two: 20,\n}\n";
+    expect(diff.file(a, b)).toEqual([
+      [0, "{\n"],
+      [1, "  zero: 0,\n"],
+      [0, "  one: "],
+      [-1, "1"],
+      [1, "10"],
+      [0, ",\n  two: "],
+      [-1, "2"],
+      [1, "20"],
+      [0, ",\n}\n"],
+    ]);
+  });
+
   test("large rewrites stay whole lines", () => {
     let a = "x\n" + "old line\n".repeat(3000);
     let b = "x\n" + "new line\n".repeat(3000);
