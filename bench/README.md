@@ -6,9 +6,10 @@ Apple M1 Max, 64 GB. Bun 1.4.4 and Node v26.12.1. [mitata](https://github.com/ev
 bun bench verify  # check every library's output, write results/verify.json
 bun bench build   # bundle scripts/run.ts for node
 bun bench run     # mitata in bun, then node
+bun bench memory  # bytes allocated per call, in node
 bun bench report  # print these tables from results/
 bun bench size    # bundle sizes
-bun bench all     # verify, build, run, report
+bun bench all     # verify, build, run, memory, report
 ```
 
 `bench/` is its own workspace. The competitor libraries are its dev dependencies, so the root package stays free of them. Runnable entry points live in `scripts/`. Shared modules (`fixtures.ts`, `libs.ts`) stay at the top.
@@ -17,6 +18,7 @@ bun bench all     # verify, build, run, report
 
 - **Inputs:** prose comes from a Project Gutenberg book, with seeded random edits. Code comes from TypeScript's `checker.ts`. The real case diffs `checker.ts` v5.8.3 against v5.9.2. Every runtime gets the same inputs. See `fixtures.ts`.
 - **Checks:** `scripts/verify.ts` runs each library once per case in a child process, with a 20s limit. It turns the output into edit ranges and confirms they turn `a` into `b`. "Cost" is the number of UTF-16 units marked as changed, so lower is better. When the edits are the same size, the cost should be the same for every library.
+- **Memory:** `scripts/memory.ts` runs each library and case in its own Node process, with `--expose-gc` and a fixed 256MB young space so no GC runs during a measured call. After a warm-up, it records `heapUsed + arrayBuffers` before and after one call, takes the median of 7 calls, and subtracts the cost of measuring an empty call. The number is every byte the call allocates, typed arrays and the result included. Bun has no matching counter, so this is Node only. Array libraries are charged for splitting the text, as in the timing runs.
 - **Timing:** a case is skipped for a library if one call takes over 1s, times out, or errors. Every case is warmed up before mitata runs.
 - **Array libraries:** libraries that diff arrays (`fast-myers-diff`, `@jest/diff-sequences`, `fast-array-diff`, `mdiff`, `difflib`) get the same tokens as `@lukeed/diff`. The time to split the text is included.
 - **`diff`:** `diffWords` takes whitespace in unchanged text from the new string, so it is not an exact a→b script. `diffWordsWithSpace` is exact, and it is listed apart.
@@ -88,6 +90,25 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | mdiff                    |  346K (0.13×) |  9.2K (0.12×) |    459 (0.09×) |      25 (0.06×) |          skipped |    12 (0.09×) |
 | @jsonjoy.com/diff        | 1.53M (0.58×) | 36.3K (0.47×) |   1.2K (0.24×) |      62 (0.14×) |          skipped |    20 (0.15×) |
 
+### chars: memory per call, node v26.12.1 (bytes allocated by one warm call, result included; lower is better)
+
+| library                  | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
+| ------------------------ | ----------: | -----------: | -------------: | --------------: | ---------------: | ------------: |
+| @lukeed/diff (auto)      |   **656 B** |    **17 KB** |     **226 KB** |     **3.37 MB** |      **1.99 MB** |    **257 KB** |
+| @lukeed/diff (fast)      |       656 B |        17 KB |         226 KB |         3.37 MB |          1.99 MB |        259 KB |
+| @lukeed/diff (minimal)   |       656 B |        17 KB |         226 KB |         3.37 MB |          1.99 MB |        258 KB |
+| diff                     |      8.8 KB |       151 KB |        2.37 MB |         32.0 MB |          skipped |      189.5 MB |
+| fast-diff                |      1.6 KB |        34 KB |        1.42 MB |         34.0 MB |          skipped |       2.97 MB |
+| diff-match-patch         |      1.8 KB |        42 KB |         381 KB |         3.59 MB |          skipped |       4.38 MB |
+| @sanity/diff-match-patch |      3.5 KB |        67 KB |         440 KB |         4.31 MB |          skipped |       4.96 MB |
+| diff-match-patch-es      |      2.1 KB |        34 KB |         371 KB |         4.51 MB |          skipped |       3.38 MB |
+| fast-myers-diff          |      3.2 KB |        13 KB |         138 KB |         4.02 MB |          5.85 MB |        449 KB |
+| @jest/diff-sequences     |      1.1 KB |       2.0 KB |          13 KB |           24 KB |           623 KB |        138 KB |
+| fast-array-diff          |      630 KB |      46.4 MB |        skipped |         timeout |          timeout |       skipped |
+| myers-diff               |      173 KB |      32.2 MB |        timeout |         timeout |          timeout |       skipped |
+| mdiff                    |      9.2 KB |       204 KB |        3.46 MB |         57.4 MB |          skipped |       1.31 MB |
+| @jsonjoy.com/diff        |      1.5 KB |        78 KB |        2.71 MB |         52.9 MB |          skipped |       2.88 MB |
+
 ### chars: edit cost (UTF-16 units marked changed; lower is better)
 
 | library                  | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
@@ -138,6 +159,22 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | myers-diff                |  1.6K (0.04×) |        skipped |         timeout |          timeout |   170 (0.20×) |
 | mdiff                     | 17.0K (0.38×) |   1.0K (0.39×) |      46 (0.32×) |     1.55 (0.03×) |   109 (0.13×) |
 | @jsonjoy.com/diff         | 13.9K (0.31×) |    987 (0.37×) |      50 (0.35×) |     3.88 (0.06×) |   219 (0.25×) |
+
+### words: memory per call, node v26.12.1 (bytes allocated by one warm call, result included; lower is better)
+
+| library                   | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 64KB, 3000 edits | 2KB unrelated |
+| ------------------------- | -----------: | -------------: | --------------: | ---------------: | ------------: |
+| @lukeed/diff (auto)       |    **29 KB** |     **351 KB** |     **5.65 MB** |      **4.35 MB** |    **307 KB** |
+| @lukeed/diff (fast)       |        29 KB |         351 KB |         5.65 MB |          4.34 MB |        304 KB |
+| @lukeed/diff (minimal)    |        29 KB |         351 KB |         5.65 MB |          4.35 MB |        307 KB |
+| diff                      |       195 KB |        2.31 MB |         46.4 MB |          skipped |       18.5 MB |
+| diff (diffWordsWithSpace) |       113 KB |        1.17 MB |         17.3 MB |          skipped |       27.0 MB |
+| fast-myers-diff           |        47 KB |         573 KB |         11.1 MB |          5.12 MB |        351 KB |
+| @jest/diff-sequences      |        36 KB |         485 KB |         8.66 MB |          2.88 MB |        124 KB |
+| fast-array-diff           |      15.7 MB |       106.8 MB |         skipped |          timeout |      126.4 MB |
+| myers-diff                |      1.09 MB |        skipped |         timeout |          timeout |       6.00 MB |
+| mdiff                     |       104 KB |        1.42 MB |         30.2 MB |          12.6 MB |        426 KB |
+| @jsonjoy.com/diff         |       104 KB |        1.13 MB |         21.3 MB |          17.8 MB |       1.39 MB |
 
 ### words: edit cost (UTF-16 units marked changed; lower is better)
 
@@ -194,6 +231,26 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | difflib                |      28.2K (0.23×) |          211 (0.04×) |           189 (0.12×) |         1.0K (1.39×) |                   2.37 (0.03×) |           2.02 (0.06×) |
 | @vscode/diff           |       8.5K (0.07×) |          455 (0.09×) |            63 (0.04×) |              timeout |                   2.85 (0.04×) |                skipped |
 | @vscode/diff (wasm)    |       5.4K (0.04×) |                error |                 error |                error |                          error |                  error |
+
+### lines: memory per call, node v26.12.1 (bytes allocated by one warm call, result included; lower is better)
+
+| library                | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
+| ---------------------- | -----------------: | -------------------: | --------------------: | -------------------: | -----------------------------: | ---------------------: |
+| @lukeed/diff (auto)    |          **10 KB** |           **202 KB** |            **544 KB** |           **573 KB** |                    **11.1 MB** |            **13.5 MB** |
+| @lukeed/diff (fast)    |              10 KB |               202 KB |                566 KB |               546 KB |                        11.1 MB |                13.5 MB |
+| @lukeed/diff (minimal) |              10 KB |               202 KB |                566 KB |               573 KB |                        11.0 MB |                13.5 MB |
+| diff                   |              57 KB |              1.62 MB |               19.4 MB |              68.9 MB |                       137.8 MB |                skipped |
+| diff-match-patch       |              54 KB |              1.30 MB |               2.65 MB |              4.95 MB |                        38.7 MB |                skipped |
+| diff-match-patch-es    |              47 KB |              1.54 MB |               10.1 MB |              3.81 MB |                        38.5 MB |                skipped |
+| fast-myers-diff        |              16 KB |               301 KB |                491 KB |               464 KB |                        8.08 MB |                skipped |
+| @jest/diff-sequences   |              12 KB |               251 KB |                274 KB |               363 KB |                        6.71 MB |                6.97 MB |
+| fast-array-diff        |            1.38 MB |             125.1 MB |               46.6 MB |              skipped |                        timeout |                timeout |
+| myers-diff             |             458 KB |             147.9 MB |              223.7 MB |              skipped |                        timeout |                timeout |
+| mdiff                  |              22 KB |               608 KB |                887 KB |              1.09 MB |                        23.1 MB |                skipped |
+| @jsonjoy.com/diff      |             290 KB |              28.4 MB |               skipped |              timeout |                        timeout |                timeout |
+| difflib                |             205 KB |              34.9 MB |               45.0 MB |              3.06 MB |                        63.6 MB |               162.7 MB |
+| @vscode/diff           |             892 KB |              2.99 MB |               21.0 MB |              timeout |                       128.6 MB |                skipped |
+| @vscode/diff (wasm)    |              22 KB |                error |                 error |                error |                          error |                  error |
 
 ### lines: edit cost (UTF-16 units marked changed; lower is better)
 

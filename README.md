@@ -109,6 +109,18 @@ Every result above is a valid edit script. When there are few edits, all librari
 
 `@lukeed/diff` is fastest in every case above except one: on Node, `@jest/diff-sequences` is 1.09× faster on `chars` with 64B and 1 edit. Both spend most of that time in V8's `charCodeAt`.
 
+**Memory** (bytes one warm call allocates, result included, measured in Node; lower is better):
+
+| library              | chars 64B, 1 edit | chars 16KB, 20 edits | chars 256KB, 50 edits | words 1KB, 5 edits | words 256KB, 50 edits | lines 100 lines, 3 edits | lines 2000 lines, 30 edits | lines checker.ts 5.8→5.9 (53k lines) |
+| -------------------- | ----------------: | -------------------: | --------------------: | -----------------: | --------------------: | -----------------------: | -------------------------: | -----------------------------------: |
+| **@lukeed/diff**     |         **656 B** |           **226 KB** |           **3.37 MB** |          **29 KB** |           **5.65 MB** |                **10 KB** |                 **202 KB** |                          **11.1 MB** |
+| diff                 |            8.8 KB |              2.37 MB |               32.0 MB |             195 KB |               46.4 MB |                    57 KB |                    1.62 MB |                             137.8 MB |
+| fast-diff            |            1.6 KB |              1.42 MB |               34.0 MB |                  – |                     – |                        – |                          – |                                    – |
+| diff-match-patch-es  |            2.1 KB |               371 KB |               4.51 MB |                  – |                     – |                    47 KB |                    1.54 MB |                              38.5 MB |
+| @jest/diff-sequences |            1.1 KB |                13 KB |                 24 KB |              36 KB |               8.66 MB |                    12 KB |                     251 KB |                              6.71 MB |
+
+"–" means the library has no such mode. `@lukeed/diff` allocates far less than `diff`, `fast-diff`, and `diff-match-patch` everywhere. `@jest/diff-sequences` allocates less on large `chars` and `lines` inputs, because it reports matches through callbacks and builds no strings. Large `chars` inputs cost `@lukeed/diff` about 13 bytes per character, mostly for two typed-array copies of the text.
+
 **Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 4.0KB for all three modes, or 2.9KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
 
 ## License
