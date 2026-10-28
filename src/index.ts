@@ -428,37 +428,34 @@ const SIMILAR = 0.6;
 /** Blocks with more line pairs than this to score skip pairing and stay whole lines. */
 const PAIRS_MAX = 40_000;
 
-/** A line's non-space text as counted character pairs (bigrams). A single character counts as one pair. */
-function bigrams(line: string): [Map<number, number>, number] {
-  let out = new Map<number, number>();
+/** A line's non-space text as sorted character pairs (bigrams). A single character counts as one pair. */
+function bigrams(line: string): Int32Array {
+  let keys = new Int32Array(line.length);
   let prev = -1,
     count = 0;
   for (let k = 0; k < line.length; k++) {
     let c = line.charCodeAt(k);
     if (c === 32 || (c >= 9 && c <= 13)) continue;
-    if (prev >= 0) {
-      let key = prev * 65536 + c;
-      out.set(key, (out.get(key) ?? 0) + 1);
-      count++;
-    }
+    if (prev >= 0) keys[count++] = prev * 65536 + c;
     prev = c;
   }
-  if (count === 0 && prev >= 0) {
-    out.set(prev, 1);
-    count = 1;
-  }
-  return [out, count];
+  if (count === 0 && prev >= 0) keys[count++] = prev;
+  return keys.subarray(0, count).sort();
 }
 
-/** Dice similarity of two bigram bags. Two blank lines match fully. */
-function similarity(
-  x: [Map<number, number>, number],
-  y: [Map<number, number>, number],
-): number {
-  if (x[1] + y[1] === 0) return 1;
+/** Dice similarity of two sorted bigram lists. Two blank lines match fully. */
+function similarity(x: Int32Array, y: Int32Array): number {
+  let nx = x.length,
+    ny = y.length;
+  if (nx + ny === 0) return 1;
+  if (2 * Math.min(nx, ny) < SIMILAR * (nx + ny)) return 0;
   let common = 0;
-  for (let [k, c] of x[0]) common += Math.min(c, y[0].get(k) ?? 0);
-  return (2 * common) / (x[1] + y[1]);
+  for (let i = 0, j = 0; i < nx && j < ny;) {
+    if (x[i] === y[j]) (common++, i++, j++);
+    else if (x[i]! < y[j]!) i++;
+    else j++;
+  }
+  return (2 * common) / (nx + ny);
 }
 
 /**
