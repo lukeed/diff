@@ -80,22 +80,27 @@ export function isLow(c: number): boolean {
   return c >= 0xdc00 && c <= 0xdfff;
 }
 
+const ASCII = Uint8Array.from({ length: 128 }, (_, c) =>
+  (c >= 48 && c <= 57) ||
+  (c >= 65 && c <= 90) ||
+  (c >= 97 && c <= 122) ||
+  c === 95
+    ? WORD
+    : c === 32 || (c >= 9 && c <= 13)
+      ? SPACE
+      : PUNCT,
+);
+
+const CLASSES = new Map<number, number>();
+
 function classify(cp: number): number {
-  if (cp < 128) {
-    if (
-      (cp >= 48 && cp <= 57) ||
-      (cp >= 65 && cp <= 90) ||
-      (cp >= 97 && cp <= 122) ||
-      cp === 95
-    )
-      return WORD;
-    if (cp === 32 || (cp >= 9 && cp <= 13)) return SPACE;
-    return PUNCT;
-  }
+  if (cp < 128) return ASCII[cp]!;
+  let kind = CLASSES.get(cp);
+  if (kind !== undefined) return kind;
   let ch = String.fromCodePoint(cp);
-  if (WORD_RE.test(ch)) return WORD;
-  if (SPACE_RE.test(ch)) return SPACE;
-  return PUNCT;
+  kind = WORD_RE.test(ch) ? WORD : SPACE_RE.test(ch) ? SPACE : PUNCT;
+  CLASSES.set(cp, kind);
+  return kind;
 }
 
 /** Whether a word token starts at `q`; decided by the code points around `q` only. */
@@ -120,24 +125,29 @@ function grow(
   return next;
 }
 
+/** Slices the `n` tokens that `starts` marks. Sizing the array up front is far cheaper than `push` on V8. */
+function slices(s: string, starts: Int32Array, n: number): string[] {
+  let out = new Array<string>(n);
+  for (let i = 0; i < n; i++) out[i] = s.slice(starts[i]!, starts[i + 1]!);
+  return out;
+}
+
 /** Splits `s[start..end)` into lines, each with its `\n`. Returns the lines and their start offsets, plus the end. */
 export function lines(
   s: string,
   start: number,
   end: number,
 ): [string[], Int32Array] {
-  let out: string[] = [];
   let starts = new Int32Array(64 + ((end - start) >> 5));
-  for (let pos = start; pos < end;) {
-    let next = s.indexOf("\n", pos) + 1;
-    if (next === 0 || next > end) next = end;
-    starts = grow(starts, out.length + 1);
-    starts[out.length] = pos;
-    out.push(s.slice(pos, next));
-    pos = next;
+  let n = 0;
+  for (let pos = start; pos < end; n++) {
+    starts = grow(starts, n + 1);
+    starts[n] = pos;
+    pos = s.indexOf("\n", pos) + 1;
+    if (pos === 0 || pos > end) pos = end;
   }
-  starts[out.length] = end;
-  return [out, starts.subarray(0, out.length + 1)];
+  starts[n] = end;
+  return [slices(s, starts, n), starts.subarray(0, n + 1)];
 }
 
 /**
@@ -149,26 +159,26 @@ export function words(
   start: number,
   end: number,
 ): [string[], Int32Array] {
-  let out: string[] = [];
   let starts = new Int32Array(64 + ((end - start) >> 2));
-  let pos = start;
-  while (pos < end) {
-    let cp = s.codePointAt(pos)!;
-    let kind = classify(cp);
-    let next = pos + (cp > 0xffff ? 2 : 1);
-    if (kind !== PUNCT) {
-      while (next < end) {
-        let c = s.codePointAt(next)!;
-        if (classify(c) !== kind) break;
-        next += c > 0xffff ? 2 : 1;
-      }
+  let n = 0,
+    prev = -1;
+  for (let i = start; i < end; i++) {
+    let c = s.charCodeAt(i),
+      kind: number,
+      wide = false;
+    if (c < 128) kind = ASCII[c]!;
+    else {
+      let cp = s.codePointAt(i)!;
+      kind = classify(cp);
+      wide = cp > 0xffff;
     }
-    if (next > end) next = end;
-    starts = grow(starts, out.length + 1);
-    starts[out.length] = pos;
-    out.push(s.slice(pos, next));
-    pos = next;
+    if (kind !== prev || kind === PUNCT) {
+      starts = grow(starts, n + 1);
+      starts[n++] = i;
+      prev = kind;
+    }
+    if (wide) i++;
   }
-  starts[out.length] = end;
-  return [out, starts.subarray(0, out.length + 1)];
+  starts[n] = end;
+  return [slices(s, starts, n), starts.subarray(0, n + 1)];
 }
