@@ -27,12 +27,6 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 ## Size
 
-Bundled 4 modules in 4ms
-
-index.js 229 bytes (entry point)
-index-kvqvz4x8.js 21.27 KB (chunk)
-patch.js 4.69 KB (entry point)
-
 | library                  | import                                                                                |    min | min+gz |
 | ------------------------ | ------------------------------------------------------------------------------------- | -----: | -----: |
 | @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 |  9.9KB |  4.0KB |
