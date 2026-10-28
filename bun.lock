@@ -12,7 +12,7 @@
     "bench": {
       "name": "bench",
       "dependencies": {
-        "textdiff": "workspace:*",
+        "@lukeed/diff": "workspace:*",
       },
       "devDependencies": {
         "@jest/diff-sequences": "^30.5.0",
@@ -38,6 +38,8 @@
     "@jest/diff-sequences": ["@jest/diff-sequences@30.5.0", "", {}, "sha512-OsqBjHXCn8cadasoAZBP6nWYvMsRhpMzGXTpxJ5aO04NlbdhIz+FVe3q49l0AwVhsz/cEmIpBes6gAFl1/dWQg=="],
 
     "@jsonjoy.com/diff": ["@jsonjoy.com/diff@18.30.0", "", { "peerDependencies": { "tslib": "*" } }, "sha512-76rdp0ZBOWF7dODlI+M8TOTFjBdUHgQlLKjCHIr89rjJ8F2dAx9rroC3KgZivqxTBxiC+sZr2W2vOWFWqPNvQA=="],
+
+    "@lukeed/diff": ["diff@root:", {}],
 
     "@sanity/diff-match-patch": ["@sanity/diff-match-patch@3.2.1", "", {}, "sha512-Ll3BPOn9aPGeBUOFDZpKk0IObL+NI4tNq7VyOKj680xd+iCtfjnbcZZU0vpj94XozVGE0Zf+0FoYWXk2xJgZCg=="],
 
@@ -116,8 +118,6 @@
     "mitata": ["mitata@1.0.34", "", {}, "sha512-Mc3zrtNBKIMeHSCQ0XqRLo1vbdIx1wvFV9c8NJAiyho6AjNfMY8bVhbS12bwciUdd1t4rj8099CH3N3NFahaUA=="],
 
     "myers-diff": ["myers-diff@2.1.0", "", {}, "sha512-6s/caiGUb5vNH9kq5HPw9t9OzAq6hTJ5V5N5Damd/npcp+stLg2LxQIcgJa9o51qbfTVgfth6/yVCoJvZY85BQ=="],
-
-    "textdiff": ["diff@root:", {}],
 
     "tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 

@@ -6,8 +6,14 @@ import * as registry from "../libs";
 const OUT = join(process.cwd(), "out", "size");
 
 const EXTRA = [
-  { name: "textdiff: chars only", entry: `export { chars } from "textdiff";` },
-  { name: "textdiff: lines only", entry: `export { lines } from "textdiff";` },
+  {
+    name: "@lukeed/diff: chars only",
+    entry: `export { chars } from "@lukeed/diff";`,
+  },
+  {
+    name: "@lukeed/diff: lines only",
+    entry: `export { lines } from "@lukeed/diff";`,
+  },
 ];
 
 await rm(OUT, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import * as textdiff from ".";
+import * as diff from ".";
 
 import type { Change, Mode } from ".";
 
@@ -27,7 +27,7 @@ function wellFormed(changes: Change[]): void {
     let next = changes[i + 1];
     if (!next) continue;
     expect(next[0]).not.toBe(op);
-    if (op === textdiff.INSERT) expect(next[0]).toBe(textdiff.EQUAL);
+    if (op === diff.INSERT) expect(next[0]).toBe(diff.EQUAL);
   }
 }
 
@@ -49,7 +49,7 @@ function lcs(a: string[], b: string[]): number {
 function cost(changes: Change[], split: (s: string) => string[]): number {
   let total = 0;
   for (let [op, text] of changes)
-    if (op !== textdiff.EQUAL) total += split(text).length;
+    if (op !== diff.EQUAL) total += split(text).length;
   return total;
 }
 
@@ -97,16 +97,16 @@ const wordsOf = (s: string) => s.match(/[\p{L}\p{M}\p{N}_]+|\s+|[^]/gu) ?? [];
 
 describe("chars", () => {
   test("examples", () => {
-    expect(textdiff.chars("abc", "abd")).toEqual([
+    expect(diff.chars("abc", "abd")).toEqual([
       [0, "ab"],
       [-1, "c"],
       [1, "d"],
     ]);
-    expect(textdiff.chars("", "")).toEqual([]);
-    expect(textdiff.chars("same", "same")).toEqual([[0, "same"]]);
-    expect(textdiff.chars("", "new")).toEqual([[1, "new"]]);
-    expect(textdiff.chars("old", "")).toEqual([[-1, "old"]]);
-    expect(textdiff.chars("kitten", "sitting")).toEqual([
+    expect(diff.chars("", "")).toEqual([]);
+    expect(diff.chars("same", "same")).toEqual([[0, "same"]]);
+    expect(diff.chars("", "new")).toEqual([[1, "new"]]);
+    expect(diff.chars("old", "")).toEqual([[-1, "old"]]);
+    expect(diff.chars("kitten", "sitting")).toEqual([
       [-1, "k"],
       [1, "s"],
       [0, "itt"],
@@ -127,7 +127,7 @@ describe("chars", () => {
     ] as const;
     for (let [a, b] of pairs) {
       for (let mode of MODES) {
-        let out = textdiff.chars(a, b, { mode });
+        let out = diff.chars(a, b, { mode });
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
         for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
@@ -143,7 +143,7 @@ describe("chars", () => {
       let b = mutate(rand, a, alphabet, Math.floor(rand() * 20));
       let best = a.length + b.length - 2 * lcs(a, b);
       for (let mode of MODES) {
-        let out = textdiff.chars(a.join(""), b.join(""), { mode });
+        let out = diff.chars(a.join(""), b.join(""), { mode });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
@@ -161,7 +161,7 @@ describe("chars", () => {
       let best = a.length + b.length - 2 * lcs(a, b);
       expect(best).toBeGreaterThan(64);
       for (let mode of MODES) {
-        let out = textdiff.chars(a.join(""), b.join(""), { mode });
+        let out = diff.chars(a.join(""), b.join(""), { mode });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
@@ -175,7 +175,7 @@ describe("chars", () => {
     let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
     let b = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
     for (let mode of MODES) {
-      let out = textdiff.chars(a, b, { mode });
+      let out = diff.chars(a, b, { mode });
       wellFormed(out);
       expect(source(out)).toBe(a);
       expect(target(out)).toBe(b);
@@ -185,25 +185,25 @@ describe("chars", () => {
 
 describe("words", () => {
   test("examples", () => {
-    expect(textdiff.words("the quick fox", "the slow fox")).toEqual([
+    expect(diff.words("the quick fox", "the slow fox")).toEqual([
       [0, "the "],
       [-1, "quick"],
       [1, "slow"],
       [0, " fox"],
     ]);
-    expect(textdiff.words("foo(bar)", "foo(baz)")).toEqual([
+    expect(diff.words("foo(bar)", "foo(baz)")).toEqual([
       [0, "foo("],
       [-1, "bar"],
       [1, "baz"],
       [0, ")"],
     ]);
-    expect(textdiff.words("café au lait", "café olé lait")).toEqual([
+    expect(diff.words("café au lait", "café olé lait")).toEqual([
       [0, "café "],
       [-1, "au"],
       [1, "olé"],
       [0, " lait"],
     ]);
-    expect(textdiff.words("ab", "abc")).toEqual([
+    expect(diff.words("ab", "abc")).toEqual([
       [-1, "ab"],
       [1, "abc"],
     ]);
@@ -220,7 +220,7 @@ describe("words", () => {
       let best =
         wordsOf(a).length + wordsOf(b).length - 2 * lcs(wordsOf(a), wordsOf(b));
       for (let mode of MODES) {
-        let out = textdiff.words(a, b, { mode });
+        let out = diff.words(a, b, { mode });
         wellFormed(out);
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
@@ -232,26 +232,26 @@ describe("words", () => {
 
 describe("lines", () => {
   test("examples", () => {
-    expect(textdiff.lines("a\nb\nc\n", "a\nx\nc\n")).toEqual([
+    expect(diff.lines("a\nb\nc\n", "a\nx\nc\n")).toEqual([
       [0, "a\n"],
       [-1, "b\n"],
       [1, "x\n"],
       [0, "c\n"],
     ]);
-    expect(textdiff.lines("a\nb", "a\nb\n")).toEqual([
+    expect(diff.lines("a\nb", "a\nb\n")).toEqual([
       [0, "a\n"],
       [-1, "b"],
       [1, "b\n"],
     ]);
-    expect(textdiff.lines("a\nb\n", "a\nb\nc")).toEqual([
+    expect(diff.lines("a\nb\n", "a\nb\nc")).toEqual([
       [0, "a\nb\n"],
       [1, "c"],
     ]);
-    expect(textdiff.lines("abc\n", "abd\n")).toEqual([
+    expect(diff.lines("abc\n", "abd\n")).toEqual([
       [-1, "abc\n"],
       [1, "abd\n"],
     ]);
-    expect(textdiff.lines("x\na\n", "y\na\n")).toEqual([
+    expect(diff.lines("x\na\n", "y\na\n")).toEqual([
       [-1, "x\n"],
       [1, "y\n"],
       [0, "a\n"],
@@ -269,7 +269,7 @@ describe("lines", () => {
       let best =
         linesOf(a).length + linesOf(b).length - 2 * lcs(linesOf(a), linesOf(b));
       for (let mode of MODES) {
-        let out = textdiff.lines(a, b, { mode });
+        let out = diff.lines(a, b, { mode });
         wellFormed(out);
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
@@ -284,7 +284,7 @@ describe("lines", () => {
     let a = sample(rand, alphabet, 50_000).join("");
     let b = sample(rand, alphabet, 50_000).join("");
     for (let mode of ["auto", "fast"] as const) {
-      let out = textdiff.lines(a, b, { mode });
+      let out = diff.lines(a, b, { mode });
       expect(source(out)).toBe(a);
       expect(target(out)).toBe(b);
     }
@@ -293,12 +293,12 @@ describe("lines", () => {
 
 describe("lines trimming", () => {
   test("keeps a common suffix that starts on a line", () => {
-    expect(textdiff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([
+    expect(diff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([
       [-1, "x\n"],
       [1, "y\n"],
       [0, "a\nb\n"],
     ]);
-    expect(textdiff.lines("x\n", "y\nx\n")).toEqual([
+    expect(diff.lines("x\n", "y\nx\n")).toEqual([
       [1, "y\n"],
       [0, "x\n"],
     ]);
@@ -309,8 +309,8 @@ describe("fallback past the greedy limit", () => {
   test("words and lines stay valid and minimal", () => {
     let rand = rng(8);
     let cases = [
-      [textdiff.words, wordsOf, ["foo", "bar", " ", ".", "baz"]],
-      [textdiff.lines, linesOf, ["a\n", "b\n", "c\n", "d\n"]],
+      [diff.words, wordsOf, ["foo", "bar", " ", ".", "baz"]],
+      [diff.lines, linesOf, ["a\n", "b\n", "c\n", "d\n"]],
     ] as const;
     for (let [fn, split, alphabet] of cases) {
       for (let round = 0; round < 10; round++) {

@@ -1,4 +1,4 @@
-import * as textdiff from ".";
+import * as base from ".";
 
 export type Patch = {
   from: string;
@@ -52,7 +52,7 @@ function range(start: number, count: number): string {
  *
  * @example
  * ```ts
- * import * as patch from "textdiff/patch";
+ * import * as patch from "@lukeed/diff/patch";
  *
  * patch.create("a\nb\n", "a\nc\n", { from: "old.txt", to: "new.txt" });
  * //=> "--- old.txt\n+++ new.txt\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n"
@@ -61,9 +61,8 @@ function range(start: number, count: number): string {
 export function create(a: string, b: string, options?: Patch.Options): string {
   let context = options?.context ?? 3;
   let rows: string[] = [];
-  for (let [op, text] of textdiff.lines(a, b)) {
-    let prefix =
-      op === textdiff.EQUAL ? " " : op === textdiff.DELETE ? "-" : "+";
+  for (let [op, text] of base.lines(a, b)) {
+    let prefix = op === base.EQUAL ? " " : op === base.DELETE ? "-" : "+";
     for (let line of split(text)) rows.push(prefix + line);
   }
 
@@ -113,7 +112,7 @@ export function create(a: string, b: string, options?: Patch.Options): string {
  *
  * @example
  * ```ts
- * import * as patch from "textdiff/patch";
+ * import * as patch from "@lukeed/diff/patch";
  *
  * patch.parse("--- a\n+++ b\n@@ -1 +1 @@\n-x\n+y\n");
  * //=> { from: "a", to: "b", hunks: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ["-x\n", "+y\n"] }] }
@@ -181,7 +180,7 @@ export function parse(text: string): Patch | undefined {
  *
  * @example
  * ```ts
- * import * as patch from "textdiff/patch";
+ * import * as patch from "@lukeed/diff/patch";
  *
  * let diff = patch.create("a\nb\n", "a\nc\n");
  * patch.apply("a\nb\n", diff); //=> "a\nc\n"

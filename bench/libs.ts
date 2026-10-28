@@ -17,7 +17,7 @@ import { SequenceMatcher } from "difflib";
 import { Diff as MDiff } from "mdiff";
 import { createDiffComputer } from "@vscode/diff";
 
-import * as textdiff from "../src";
+import * as ours from "../src";
 
 import type { Kind } from "./fixtures";
 
@@ -285,20 +285,20 @@ export async function libs(): Promise<Lib[]> {
 
   return [
     ...(["auto", "fast", "minimal"] as const).map((mode): Lib => ({
-      name: `textdiff (${mode})`,
-      entry: `export { chars, words, lines } from "textdiff";`,
+      name: `@lukeed/diff (${mode})`,
+      entry: `export { chars, words, lines } from "@lukeed/diff";`,
       impls: {
         chars: {
-          run: (a, b) => textdiff.chars(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, textdiff.chars(a, b, { mode })),
+          run: (a, b) => ours.chars(a, b, { mode }),
+          edits: (a, b) => fromTuples(a, b, ours.chars(a, b, { mode })),
         },
         words: {
-          run: (a, b) => textdiff.words(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, textdiff.words(a, b, { mode })),
+          run: (a, b) => ours.words(a, b, { mode }),
+          edits: (a, b) => fromTuples(a, b, ours.words(a, b, { mode })),
         },
         lines: {
-          run: (a, b) => textdiff.lines(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, textdiff.lines(a, b, { mode })),
+          run: (a, b) => ours.lines(a, b, { mode }),
+          edits: (a, b) => fromTuples(a, b, ours.lines(a, b, { mode })),
         },
       },
     })),

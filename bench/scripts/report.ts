@@ -9,7 +9,7 @@ type Run = { runtime: string; rows: Result[] };
 
 const DIR = join(process.cwd(), "results");
 const KINDS: Kind[] = ["chars", "words", "lines"];
-const BASE = "textdiff (auto)";
+const BASE = "@lukeed/diff (auto)";
 
 async function json<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(join(DIR, file), "utf8"));
@@ -56,7 +56,7 @@ for (let kind of KINDS) {
 
   for (let run of runs) {
     console.log(
-      `\n### ${kind}: ${run.runtime} (ops/sec, higher is better; (n×) is speed relative to textdiff (auto))\n`,
+      `\n### ${kind}: ${run.runtime} (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))\n`,
     );
     console.log(`| library | ${cases.join(" | ")} |`);
     console.log(`| --- | ${cases.map(() => "---:").join(" | ")} |`);

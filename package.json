@@ -1,7 +1,7 @@
 {
-  "name": "textdiff",
+  "name": "@lukeed/diff",
   "version": "0.0.0",
-  "description": "Fast, tiny text diff for chars, words, and lines",
+  "description": "Fast, small text diff for chars, words, and lines",
   "author": "Luke Edwards",
   "sideEffects": false,
   "license": "MIT",
@@ -39,5 +39,6 @@
   },
   "workspaces": [
     "bench"
-  ]
+  ],
+  "repository": "lukeed/diff"
 }

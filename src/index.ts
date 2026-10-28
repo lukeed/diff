@@ -112,9 +112,9 @@ function trivial(a: string, b: string): Change[] | undefined {
  *
  * @example
  * ```ts
- * import * as textdiff from "textdiff";
+ * import * as diff from "@lukeed/diff";
  *
- * textdiff.chars("kitten", "sitting");
+ * diff.chars("kitten", "sitting");
  * //=> [[-1, "k"], [1, "s"], [0, "itt"], [-1, "e"], [1, "i"], [0, "n"], [1, "g"]]
  * ```
  */
@@ -186,9 +186,9 @@ export function chars(a: string, b: string, options?: Options): Change[] {
  *
  * @example
  * ```ts
- * import * as textdiff from "textdiff";
+ * import * as diff from "@lukeed/diff";
  *
- * textdiff.words("the quick fox", "the slow fox");
+ * diff.words("the quick fox", "the slow fox");
  * //=> [[0, "the "], [-1, "quick"], [1, "slow"], [0, " fox"]]
  * ```
  */
@@ -225,9 +225,9 @@ export function words(a: string, b: string, options?: Options): Change[] {
  *
  * @example
  * ```ts
- * import * as textdiff from "textdiff";
+ * import * as diff from "@lukeed/diff";
  *
- * textdiff.lines("a\nb\nc\n", "a\nx\nc\n");
+ * diff.lines("a\nb\nc\n", "a\nx\nc\n");
  * //=> [[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]
  * ```
  */
