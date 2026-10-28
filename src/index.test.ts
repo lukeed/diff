@@ -135,6 +135,22 @@ describe("chars", () => {
     }
   });
 
+  test("random surrogate pairs stay whole", () => {
+    let rand = rng(9);
+    let alphabet = ["a", "b", "\u{1F600}", "\u{1F601}", "\u{20000}", "\u00e9"];
+    for (let round = 0; round < 2000; round++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 40));
+      let b = mutate(rand, a, alphabet, Math.floor(rand() * 12));
+      for (let mode of MODES) {
+        let out = diff.chars(a.join(""), b.join(""), { mode });
+        wellFormed(out);
+        expect(source(out)).toBe(a.join(""));
+        expect(target(out)).toBe(b.join(""));
+        for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
+      }
+    }
+  });
+
   test("random edits are valid and minimal", () => {
     let rand = rng(1);
     let alphabet = "abcdefgh".split("");

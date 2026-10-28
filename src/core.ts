@@ -278,10 +278,8 @@ function environment(mode: Mode, ndiags: number): Env {
 export function greedy(
   a: Int32Array,
   b: Int32Array,
-  rc1: Uint8Array,
-  rc2: Uint8Array,
   dmax: number,
-): boolean {
+): Int32Array | undefined {
   let n = a.length,
     m = b.length;
   let off = dmax + 1;
@@ -308,8 +306,7 @@ export function greedy(
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       v[off + k] = x;
       if (x === n && y === m) {
-        backtrack(trace, d, n, m, rc1, rc2);
-        return true;
+        return backtrack(trace, d, n, m);
       }
     }
     if ((d + 1) * (d + 1) > trace.length) {
@@ -321,17 +318,14 @@ export function greedy(
     }
     trace.set(v.subarray(off - d, off + d + 1), d * d);
   }
-  return false;
 }
 
 /** `greedy` for strings. A separate copy keeps each one monomorphic, which engines run far faster. */
 export function greedyText(
   a: string[],
   b: string[],
-  rc1: Uint8Array,
-  rc2: Uint8Array,
   dmax: number,
-): boolean {
+): Int32Array | undefined {
   let n = a.length,
     m = b.length;
   let off = dmax + 1;
@@ -358,8 +352,7 @@ export function greedyText(
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       v[off + k] = x;
       if (x === n && y === m) {
-        backtrack(trace, d, n, m, rc1, rc2);
-        return true;
+        return backtrack(trace, d, n, m);
       }
     }
     if ((d + 1) * (d + 1) > trace.length) {
@@ -371,37 +364,50 @@ export function greedyText(
     }
     trace.set(v.subarray(off - d, off + d + 1), d * d);
   }
-  return false;
 }
 
+/**
+ * Walks the trace back from (n, m) and returns the D edits in forward order.
+ * Each edit is `2 * x` for deleting `a[x]`, or `2 * y + 1` for inserting `b[y]`.
+ */
 function backtrack(
   trace: Int32Array,
   dmax: number,
-  x: number,
-  y: number,
-  rc1: Uint8Array,
-  rc2: Uint8Array,
-): void {
-  let n = rc1.length,
-    m = rc2.length;
+  n: number,
+  m: number,
+): Int32Array {
+  let x = n,
+    y = m;
+  let steps = new Int32Array(dmax);
   for (let d = dmax; d > 0; d--) {
     let k = x - y;
     let base = (d - 1) * (d - 1) + (d - 1);
-    let prev = (kk: number) =>
-      kk < 1 - d || kk > d - 1 ? -1 : trace[base + kk]!;
-    let down = prev(k + 1),
-      right = prev(k - 1);
+    let down = k + 1 > d - 1 ? -1 : trace[base + k + 1]!;
+    let right = k - 1 < 1 - d ? -1 : trace[base + k - 1]!;
     if (down >= 0 && down - k > m) down = -1;
     if (right >= 0) right = right + 1 > n ? -1 : right + 1;
     if (down >= right) {
       x = down;
       y = down - k - 1;
-      rc2[y] = 1;
+      steps[d - 1] = 2 * y + 1;
     } else {
       x = right - 1;
       y = right - k;
-      rc1[x] = 1;
+      steps[d - 1] = 2 * x;
     }
+  }
+  return steps;
+}
+
+export function mark(
+  steps: Int32Array,
+  rc1: Uint8Array,
+  rc2: Uint8Array,
+): void {
+  for (let i = 0; i < steps.length; i++) {
+    let s = steps[i]!;
+    if (s & 1) rc2[s >> 1] = 1;
+    else rc1[s >> 1] = 1;
   }
 }
 
@@ -483,10 +489,16 @@ export function compare(
   let rc1 = ix1 ? new Uint8Array(n1) : ca.subarray(off, off + n1);
   let rc2 = ix2 ? new Uint8Array(n2) : cb.subarray(off, off + n2);
 
+  let steps =
+    n1 === 0 || n2 === 0 || (tried && !ix1)
+      ? undefined
+      : greedy(ha1, ha2, limit(n1 + n2));
   if (n1 === 0 || n2 === 0) {
     rc1.fill(1);
     rc2.fill(1);
-  } else if ((tried && !ix1) || !greedy(ha1, ha2, rc1, rc2, limit(n1 + n2))) {
+  } else if (steps) {
+    mark(steps, rc1, rc2);
+  } else {
     let ndiags = n1 + n2 + 3;
     let kvdf = new Int32Array(ndiags);
     let kvdb = new Int32Array(ndiags);

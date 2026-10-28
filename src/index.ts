@@ -89,16 +89,65 @@ function sequence(
   tb: Int32Array,
   mode: Mode,
 ): [Uint8Array, Uint8Array] {
-  let ca = new Uint8Array(sa.length);
-  let cb = new Uint8Array(sb.length);
-  if (core.greedyText(sa, sb, ca, cb, core.limit(sa.length + sb.length)))
+  let steps = core.greedyText(sa, sb, core.limit(sa.length + sb.length));
+  if (steps) {
+    let ca = new Uint8Array(sa.length);
+    let cb = new Uint8Array(sb.length);
+    core.mark(steps, ca, cb);
     return [ca, cb];
+  }
   let ids = tokens.table(sa.length + sb.length);
   let xa = new Int32Array(sa.length);
   let xb = new Int32Array(sb.length);
   for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
   for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
   return core.compare(xa, xb, ids.size(), mode, true);
+}
+
+/**
+ * Builds the output straight from greedy edits, with no per-char pass.
+ * A hunk grows by one equal unit when it would split a surrogate pair.
+ */
+function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
+  let out: Change[] = [];
+  let eq = 0;
+  let i = lo,
+    j = lo;
+  for (let k = 0; k < steps.length;) {
+    let first = steps[k]!;
+    let skip = lo + (first >> 1) - (first & 1 ? j : i);
+    i += skip;
+    j += skip;
+    let i0 = i,
+      j0 = j;
+    if (tokens.isHigh(a.charCodeAt(i0 - 1))) (i0--, j0--);
+    for (;;) {
+      for (; k < steps.length; k++) {
+        let s = steps[k]!;
+        let at = lo + (s >> 1);
+        if (s & 1) {
+          if (at !== j) break;
+          j++;
+        } else {
+          if (at !== i) break;
+          i++;
+        }
+      }
+      if (tokens.isLow(a.charCodeAt(i))) (i++, j++);
+      let next = steps[k];
+      if (next === undefined) break;
+      let at = lo + (next >> 1),
+        gap = at - (next & 1 ? j : i);
+      if (gap > 1 || (gap === 1 && !tokens.isHigh(a.charCodeAt(i)))) break;
+      ((i += gap), (j += gap));
+    }
+    if (i0 > eq) out.push([EQUAL, a.slice(eq, i0)]);
+    if (i > i0) out.push([DELETE, a.slice(i0, i)]);
+    if (j > j0) out.push([INSERT, b.slice(j0, j)]);
+    eq = i;
+  }
+  if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
+  return out;
 }
 
 function trivial(a: string, b: string): Change[] | undefined {
@@ -160,7 +209,10 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
   for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
 
-  let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto");
+  let steps = core.greedy(xa, xb, core.limit(n + m));
+  if (steps) return hunks(a, b, lo, steps);
+
+  let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto", true);
 
   for (let i = 0, j = 0; i < n && j < m;) {
     if (ca[i]) i++;
