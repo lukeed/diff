@@ -180,7 +180,7 @@ function cutScore(prev: number, next: number): number {
  * Moves each lone insertion or deletion to the most readable of its equally minimal positions,
  * such as the start of a line. The cost never changes; only ties are resolved.
  */
-function slide(out: Change[], byWord: boolean): Change[] {
+function slide(out: Change[], cut: Cut): Change[] {
   for (let i = 1; i + 1 < out.length; i++) {
     if (
       out[i]![0] === EQUAL ||
@@ -195,16 +195,17 @@ function slide(out: Change[], byWord: boolean): Change[] {
       l.charCodeAt(l.length - 1) === e.charCodeAt(e.length - 1) ||
       r.charCodeAt(0) === e.charCodeAt(0)
     )
-      shift(out, i, byWord);
+      shift(out, i, cut);
   }
   return out;
 }
 
 /** Whether an edit may start or end between code units `prev` and `next`. */
-function allowed(prev: number, next: number, byWord: boolean): boolean {
-  return byWord
-    ? tokens.cut(prev, next)
-    : !(tokens.isHigh(prev) && tokens.isLow(next));
+type Cut = (prev: number, next: number) => boolean;
+
+/** For `chars`: anywhere except inside a surrogate pair. */
+function unitCut(prev: number, next: number): boolean {
+  return !(tokens.isHigh(prev) && tokens.isLow(next));
 }
 
 /** Code unit `p` of `l + e + r`, without building it. */
@@ -221,24 +222,19 @@ function placement(
   e: string,
   r: string,
   p: number,
-  byWord: boolean,
+  cut: Cut,
 ): number {
   let n = e.length;
   let a = unit(l, e, r, p - 1),
     b = unit(l, e, r, p),
     c = unit(l, e, r, p + n - 1),
     d = unit(l, e, r, p + n);
-  if (
-    !allowed(a, b, byWord) ||
-    !allowed(c, d, byWord) ||
-    !allowed(a, d, byWord)
-  )
-    return -1;
+  if (!cut(a, b) || !cut(c, d) || !cut(a, d)) return -1;
   return cutScore(a, b) + cutScore(c, d);
 }
 
 /** Moves the edit at `out[i]` to its best equally minimal position. */
-function shift(out: Change[], i: number, byWord: boolean): void {
+function shift(out: Change[], i: number, cut: Cut): void {
   let l = out[i - 1]![1],
     e = out[i]![1],
     r = out[i + 1]![1];
@@ -253,9 +249,9 @@ function shift(out: Change[], i: number, byWord: boolean): void {
   if (lo === hi) return;
 
   let best = base,
-    top = placement(l, e, r, base, byWord);
+    top = placement(l, e, r, base, cut);
   for (let p = lo; p <= hi; p++) {
-    let s = placement(l, e, r, p, byWord);
+    let s = placement(l, e, r, p, cut);
     if (s > top) ((top = s), (best = p));
   }
   if (best === base) return;
@@ -333,7 +329,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   for (let i = 0; i < m; i++) ub[i] = b.charCodeAt(lo + i);
 
   let steps = core.greedy16(ua, ub, core.limit(n + m));
-  if (steps) return slide(hunks(a, b, lo, steps), false);
+  if (steps) return slide(hunks(a, b, lo, steps), unitCut);
 
   let xa = Int32Array.from(ua);
   let xb = Int32Array.from(ub);
@@ -355,7 +351,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     }
   }
 
-  return slide(emit(a, b, undefined, undefined, lo, lo, ca, cb), false);
+  return slide(emit(a, b, undefined, undefined, lo, lo, ca, cb), unitCut);
 }
 
 /**
@@ -397,7 +393,7 @@ export function words(a: string, b: string, options?: Options): Change[] {
       lo,
       ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
     ),
-    true,
+    tokens.cut,
   );
 }
 
