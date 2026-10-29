@@ -303,6 +303,16 @@ export async function libs(): Promise<Lib[]> {
       },
     })),
     {
+      name: "@lukeed/diff (file)",
+      entry: `export { file } from "@lukeed/diff";`,
+      impls: {
+        lines: {
+          run: ours.file,
+          edits: (a, b) => fromTuples(a, b, ours.file(a, b)),
+        },
+      },
+    },
+    {
       name: "diff",
       entry: `export { diffChars, diffWords, diffLines } from "diff";`,
       impls: {
