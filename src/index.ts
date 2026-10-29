@@ -181,62 +181,89 @@ function cutScore(prev: number, next: number): number {
  * such as the start of a line. The cost never changes; only ties are resolved.
  */
 function slide(out: Change[], byWord: boolean): Change[] {
-  let ok = (prev: number, next: number) =>
-    byWord
-      ? tokens.cut(prev, next)
-      : !(tokens.isHigh(prev) && tokens.isLow(next));
   for (let i = 1; i + 1 < out.length; i++) {
-    let e = out[i]![1];
-    let l = out[i - 1]![1],
-      r = out[i + 1]![1];
     if (
       out[i]![0] === EQUAL ||
       out[i - 1]![0] !== EQUAL ||
       out[i + 1]![0] !== EQUAL
     )
       continue;
-    let n = e.length;
+    let l = out[i - 1]![1],
+      e = out[i]![1],
+      r = out[i + 1]![1];
     if (
-      l.charCodeAt(l.length - 1) !== e.charCodeAt(n - 1) &&
-      r.charCodeAt(0) !== e.charCodeAt(0)
+      l.charCodeAt(l.length - 1) === e.charCodeAt(e.length - 1) ||
+      r.charCodeAt(0) === e.charCodeAt(0)
     )
-      continue;
-
-    let base = l.length;
-    let at = (p: number) =>
-      p < base
-        ? l.charCodeAt(p)
-        : p < base + n
-          ? e.charCodeAt(p - base)
-          : r.charCodeAt(p - base - n);
-    let lo = base,
-      hi = base;
-    let min = Math.max(1, base - SLIDE_MAX),
-      max = Math.min(base + r.length - 1, base + SLIDE_MAX);
-    while (lo > min && at(lo - 1) === at(lo - 1 + n)) lo--;
-    while (hi < max && at(hi) === at(hi + n)) hi++;
-    if (lo === hi) continue;
-
-    let score = (p: number) =>
-      ok(at(p - 1), at(p)) &&
-      ok(at(p + n - 1), at(p + n)) &&
-      ok(at(p - 1), at(p + n))
-        ? cutScore(at(p - 1), at(p)) + cutScore(at(p + n - 1), at(p + n))
-        : -1;
-    let best = base,
-      top = score(base);
-    for (let p = lo; p <= hi; p++) {
-      let s = score(p);
-      if (s > top) ((top = s), (best = p));
-    }
-    if (best === base) continue;
-
-    let all = l + e + r;
-    out[i - 1]![1] = all.slice(0, best);
-    out[i]![1] = all.slice(best, best + n);
-    out[i + 1]![1] = all.slice(best + n);
+      shift(out, i, byWord);
   }
   return out;
+}
+
+/** Whether an edit may start or end between code units `prev` and `next`. */
+function allowed(prev: number, next: number, byWord: boolean): boolean {
+  return byWord
+    ? tokens.cut(prev, next)
+    : !(tokens.isHigh(prev) && tokens.isLow(next));
+}
+
+/** Code unit `p` of `l + e + r`, without building it. */
+function unit(l: string, e: string, r: string, p: number): number {
+  let n = l.length;
+  if (p < n) return l.charCodeAt(p);
+  p -= n;
+  return p < e.length ? e.charCodeAt(p) : r.charCodeAt(p - e.length);
+}
+
+/** Readability of placing `e` at `p` within `l + e + r`, or -1 when that would split a token. */
+function placement(
+  l: string,
+  e: string,
+  r: string,
+  p: number,
+  byWord: boolean,
+): number {
+  let n = e.length;
+  let a = unit(l, e, r, p - 1),
+    b = unit(l, e, r, p),
+    c = unit(l, e, r, p + n - 1),
+    d = unit(l, e, r, p + n);
+  if (
+    !allowed(a, b, byWord) ||
+    !allowed(c, d, byWord) ||
+    !allowed(a, d, byWord)
+  )
+    return -1;
+  return cutScore(a, b) + cutScore(c, d);
+}
+
+/** Moves the edit at `out[i]` to its best equally minimal position. */
+function shift(out: Change[], i: number, byWord: boolean): void {
+  let l = out[i - 1]![1],
+    e = out[i]![1],
+    r = out[i + 1]![1];
+  let n = e.length,
+    base = l.length;
+  let lo = base,
+    hi = base;
+  let min = Math.max(1, base - SLIDE_MAX),
+    max = Math.min(base + r.length - 1, base + SLIDE_MAX);
+  while (lo > min && unit(l, e, r, lo - 1) === unit(l, e, r, lo - 1 + n)) lo--;
+  while (hi < max && unit(l, e, r, hi) === unit(l, e, r, hi + n)) hi++;
+  if (lo === hi) return;
+
+  let best = base,
+    top = placement(l, e, r, base, byWord);
+  for (let p = lo; p <= hi; p++) {
+    let s = placement(l, e, r, p, byWord);
+    if (s > top) ((top = s), (best = p));
+  }
+  if (best === base) return;
+
+  let all = l + e + r;
+  out[i - 1]![1] = all.slice(0, best);
+  out[i]![1] = all.slice(best, best + n);
+  out[i + 1]![1] = all.slice(best + n);
 }
 
 function add(out: Change[], op: Op, text: string): void {
