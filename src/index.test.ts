@@ -2,9 +2,9 @@ import { describe, expect, test } from "bun:test";
 
 import * as diff from ".";
 
-import type { Change, Mode } from ".";
+import type { Change } from ".";
 
-const MODES: Mode[] = ["auto", "minimal"];
+const MODES = [false, true];
 
 function source(changes: Change[]): string {
   return changes
@@ -127,8 +127,8 @@ describe("chars", () => {
       ["\u{20000}\u{20001}\u{20002}", "\u{20001}\u{21000}\u{20002}"],
     ] as const;
     for (let [a, b] of pairs) {
-      for (let mode of MODES) {
-        let out = diff.chars(a, b, { mode });
+      for (let minimal of MODES) {
+        let out = diff.chars(a, b, { minimal });
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
         for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
@@ -142,8 +142,8 @@ describe("chars", () => {
     for (let round = 0; round < 2000; round++) {
       let a = sample(rand, alphabet, Math.floor(rand() * 40));
       let b = mutate(rand, a, alphabet, Math.floor(rand() * 12));
-      for (let mode of MODES) {
-        let out = diff.chars(a.join(""), b.join(""), { mode });
+      for (let minimal of MODES) {
+        let out = diff.chars(a.join(""), b.join(""), { minimal });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
@@ -159,8 +159,8 @@ describe("chars", () => {
       let a = sample(rand, alphabet, Math.floor(rand() * 80));
       let b = mutate(rand, a, alphabet, Math.floor(rand() * 20));
       let best = a.length + b.length - 2 * lcs(a, b);
-      for (let mode of MODES) {
-        let out = diff.chars(a.join(""), b.join(""), { mode });
+      for (let minimal of MODES) {
+        let out = diff.chars(a.join(""), b.join(""), { minimal });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
@@ -177,12 +177,12 @@ describe("chars", () => {
       let b = mutate(rand, a, alphabet, 100 + Math.floor(rand() * 200));
       let best = a.length + b.length - 2 * lcs(a, b);
       expect(best).toBeGreaterThan(64);
-      for (let mode of MODES) {
-        let out = diff.chars(a.join(""), b.join(""), { mode });
+      for (let minimal of MODES) {
+        let out = diff.chars(a.join(""), b.join(""), { minimal });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
-        if (mode === "minimal") expect(cost(out, charsOf)).toBe(best);
+        if (minimal) expect(cost(out, charsOf)).toBe(best);
       }
     }
   });
@@ -191,8 +191,8 @@ describe("chars", () => {
     let rand = rng(2);
     let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
     let b = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
-    for (let mode of MODES) {
-      let out = diff.chars(a, b, { mode });
+    for (let minimal of MODES) {
+      let out = diff.chars(a, b, { minimal });
       wellFormed(out);
       expect(source(out)).toBe(a);
       expect(target(out)).toBe(b);
@@ -244,8 +244,8 @@ describe("words", () => {
       );
       let best =
         wordsOf(a).length + wordsOf(b).length - 2 * lcs(wordsOf(a), wordsOf(b));
-      for (let mode of MODES) {
-        let out = diff.words(a, b, { mode });
+      for (let minimal of MODES) {
+        let out = diff.words(a, b, { minimal });
         wellFormed(out);
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
@@ -349,13 +349,13 @@ describe("fallback past the greedy limit", () => {
         let best =
           split(a).length + split(b).length - 2 * lcs(split(a), split(b));
         expect(best).toBeGreaterThan(64);
-        for (let mode of MODES) {
-          let out = fn === diff.lines ? diff.lines(a, b) : fn(a, b, { mode });
+        for (let minimal of MODES) {
+          let out =
+            fn === diff.lines ? diff.lines(a, b) : fn(a, b, { minimal });
           wellFormed(out);
           expect(source(out)).toBe(a);
           expect(target(out)).toBe(b);
-          if (mode === "minimal" && fn !== diff.lines)
-            expect(cost(out, split)).toBe(best);
+          if (minimal && fn !== diff.lines) expect(cost(out, split)).toBe(best);
         }
       }
     }

@@ -13,15 +13,14 @@ export type Op = typeof DELETE | typeof EQUAL | typeof INSERT;
 /** One diff segment. Deletions always come before insertions at the same position. */
 export type Change = [op: Op, text: string];
 
-/**
- * - `auto`: minimal for typical inputs; bounds the cost of very different inputs with git's heuristics.
- * - `minimal`: always the smallest edit script. The worst case is O(N * D).
- */
-export type Mode = "auto" | "minimal";
-
 export type Options = {
-  /** @default "auto" */
-  mode?: Mode;
+  /**
+   * Always return the smallest edit script. The worst case is O(N * D).
+   * Off, results are still minimal for typical inputs, but very different inputs
+   * may get a larger diff, with the cost bounded by git's heuristics.
+   * @default false
+   */
+  minimal?: boolean;
 };
 
 function prefix(a: string, b: string): number {
@@ -86,7 +85,7 @@ function sequence(
   b: string,
   sb: string[],
   tb: Int32Array,
-  mode: Mode,
+  minimal: boolean,
 ): [Uint8Array, Uint8Array] {
   let steps = core.greedyText(sa, sb, core.limit(sa.length + sb.length));
   if (steps) {
@@ -100,7 +99,7 @@ function sequence(
   let xb = new Int32Array(sb.length);
   for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
   for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
-  return core.compare(xa, xb, ids.size(), mode, true);
+  return core.compare(xa, xb, ids.size(), minimal, true);
 }
 
 /**
@@ -333,7 +332,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   let xa = Int32Array.from(ua);
   let xb = Int32Array.from(ub);
 
-  let [ca, cb] = core.compare(xa, xb, 0, options?.mode ?? "auto", true);
+  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal, true);
 
   for (let i = 0, j = 0; i < n && j < m;) {
     if (ca[i]) i++;
@@ -390,7 +389,7 @@ export function words(a: string, b: string, options?: Options): Change[] {
       tb,
       lo,
       lo,
-      ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
+      ...sequence(a, sa, ta, b, sb, tb, !!options?.minimal),
     ),
     tokens.cut,
   );
@@ -430,7 +429,7 @@ export function lines(a: string, b: string): Change[] {
 
   let [sa, ta] = tokens.lines(a, lo, hiA);
   let [sb, tb] = tokens.lines(b, lo, hiB);
-  return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, "auto"));
+  return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, false));
 }
 
 /** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
@@ -535,8 +534,7 @@ function refine(del: string, ins: string): Change[] {
     push(DELETE, ol.slice(i, pi).join(""));
     push(INSERT, nl.slice(j, pj).join(""));
     if (pi < n)
-      for (let [o, t] of words(ol[pi]!, nl[pj]!, { mode: "minimal" }))
-        push(o, t);
+      for (let [o, t] of words(ol[pi]!, nl[pj]!, { minimal: true })) push(o, t);
     i = pi + 1;
     j = pj + 1;
   }

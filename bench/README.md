@@ -25,7 +25,7 @@ bun bench all     # verify, build, run, memory, report
 - **`@vscode/diff`:** it refines changed lines down to characters, so its line cost is lower by design. Its WASM backend panics with "capacity overflow" on every case above 100 lines.
 - **`myers-diff`:** it gives an invalid script on unrelated chars. Applied with its own positions, the result is not `b`.
 
-Each speed cell shows operations per second (1 / mean time per call). The number in brackets is the speed relative to `@lukeed/diff (auto)`: above 1× is faster, below 1× is slower. `@lukeed/diff` appears once for each mode, and once for `file()`.
+Each speed cell shows operations per second (1 / mean time per call). The number in brackets is the speed relative to `@lukeed/diff`: above 1× is faster, below 1× is slower. `@lukeed/diff` appears with its defaults, with `minimal`, and as `file()`.
 
 ## Size
 
@@ -52,11 +52,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 ## Results
 
-### chars: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### chars: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library                  |   64B, 1 edit |  1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
 | ------------------------ | ------------: | ------------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)      |     **8.08M** |      **144K** |      **10.3K** |         **933** |           **42** |       **185** |
+| @lukeed/diff             |     **8.08M** |      **144K** |      **10.3K** |         **933** |           **42** |       **185** |
 | @lukeed/diff (minimal)   | 8.00M (0.99×) |  147K (1.02×) |  10.5K (1.02×) |     941 (1.01×) |     3.46 (0.08×) |    58 (0.31×) |
 | diff                     |  415K (0.05×) | 12.7K (0.09×) |    866 (0.08×) |      84 (0.09×) |          skipped |  3.31 (0.02×) |
 | fast-diff                | 1.97M (0.24×) | 53.5K (0.37×) |   1.4K (0.14×) |      67 (0.07×) |          skipped |    19 (0.10×) |
@@ -70,11 +70,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | mdiff                    |  522K (0.06×) | 14.0K (0.10×) |    721 (0.07×) |      45 (0.05×) |          skipped |    18 (0.10×) |
 | @jsonjoy.com/diff        | 1.84M (0.23×) | 16.7K (0.12×) |    577 (0.06×) |      35 (0.04×) |          skipped |    11 (0.06×) |
 
-### chars: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### chars: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library                  |   64B, 1 edit |  1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
 | ------------------------ | ------------: | ------------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)      |     **2.70M** |     **91.9K** |       **6.2K** |         **517** |           **32** |       **138** |
+| @lukeed/diff             |     **2.70M** |     **91.9K** |       **6.2K** |         **517** |           **32** |       **138** |
 | @lukeed/diff (minimal)   | 2.73M (1.01×) | 91.0K (0.99×) |   6.2K (1.00×) |     522 (1.01×) |     2.65 (0.08×) |    44 (0.32×) |
 | diff                     |  271K (0.10×) | 10.1K (0.11×) |    697 (0.11×) |      61 (0.12×) |          skipped |  4.70 (0.03×) |
 | fast-diff                | 1.95M (0.72×) | 81.3K (0.89×) |   2.0K (0.32×) |      77 (0.15×) |          skipped |    26 (0.19×) |
@@ -92,7 +92,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                  | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
 | ------------------------ | ----------: | -----------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)      |   **656 B** |   **8.4 KB** |      **80 KB** |     **1.05 MB** |      **1.53 MB** |    **226 KB** |
+| @lukeed/diff             |   **656 B** |   **8.4 KB** |      **80 KB** |     **1.05 MB** |      **1.53 MB** |    **226 KB** |
 | @lukeed/diff (minimal)   |       656 B |       8.4 KB |          80 KB |         1.05 MB |          1.53 MB |        228 KB |
 | diff                     |      8.8 KB |       151 KB |        2.37 MB |         32.0 MB |          skipped |      189.5 MB |
 | fast-diff                |      1.6 KB |        34 KB |        1.42 MB |         34.0 MB |          skipped |       2.97 MB |
@@ -110,7 +110,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                  | 64B, 1 edit | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 32KB, 2000 edits | 2KB unrelated |
 | ------------------------ | ----------: | -----------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)      |           2 |           29 |            120 |             307 |           10,651 |         2,408 |
+| @lukeed/diff             |           2 |           29 |            120 |             307 |           10,651 |         2,408 |
 | @lukeed/diff (minimal)   |           2 |           29 |            120 |             307 |           10,525 |         2,390 |
 | diff                     |           2 |           29 |            120 |             307 |           10,525 |         2,390 |
 | fast-diff                |           2 |           29 |            120 |             307 |           10,563 |         2,390 |
@@ -124,11 +124,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | mdiff                    |           2 |           29 |            120 |             307 |           10,525 |         2,390 |
 | @jsonjoy.com/diff        |           2 |           29 |            120 |             307 |           10,525 |         2,390 |
 
-### words: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### words: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library                   |  1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 64KB, 3000 edits | 2KB unrelated |
 | ------------------------- | ------------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)       |     **79.0K** |       **4.6K** |         **227** |           **86** |      **1.2K** |
+| @lukeed/diff              |     **79.0K** |       **4.6K** |         **227** |           **86** |      **1.2K** |
 | @lukeed/diff (minimal)    | 80.3K (1.02×) |   4.4K (0.96×) |     224 (0.99×) |       20 (0.23×) |  1.2K (1.00×) |
 | diff                      | 11.8K (0.15×) |    937 (0.20×) |      50 (0.22×) |          skipped |    45 (0.04×) |
 | diff (diffWordsWithSpace) | 20.0K (0.25×) |   1.6K (0.34×) |     106 (0.47×) |          skipped |    26 (0.02×) |
@@ -139,11 +139,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | mdiff                     | 20.5K (0.26×) |   1.2K (0.26×) |      57 (0.25×) |     1.54 (0.02×) |   118 (0.10×) |
 | @jsonjoy.com/diff         | 22.0K (0.28×) |   1.5K (0.34×) |      76 (0.34×) |     2.10 (0.02×) |   137 (0.11×) |
 
-### words: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### words: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library                   |  1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 64KB, 3000 edits | 2KB unrelated |
 | ------------------------- | ------------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)       |     **50.9K** |       **2.8K** |         **150** |           **65** |       **883** |
+| @lukeed/diff              |     **50.9K** |       **2.8K** |         **150** |           **65** |       **883** |
 | @lukeed/diff (minimal)    | 50.8K (1.00×) |   2.8K (1.00×) |     152 (1.01×) |       15 (0.23×) |   896 (1.02×) |
 | diff                      | 12.2K (0.24×) |    947 (0.34×) |      46 (0.30×) |          skipped |    50 (0.06×) |
 | diff (diffWordsWithSpace) | 18.8K (0.37×) |   1.5K (0.53×) |      98 (0.65×) |          skipped |    34 (0.04×) |
@@ -158,7 +158,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                   | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 64KB, 3000 edits | 2KB unrelated |
 | ------------------------- | -----------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)       |    **23 KB** |     **291 KB** |     **5.29 MB** |      **3.84 MB** |    **229 KB** |
+| @lukeed/diff              |    **23 KB** |     **291 KB** |     **5.29 MB** |      **3.84 MB** |    **229 KB** |
 | @lukeed/diff (minimal)    |        23 KB |         291 KB |         5.29 MB |          3.84 MB |        229 KB |
 | diff                      |       195 KB |        2.31 MB |         46.4 MB |          skipped |       18.5 MB |
 | diff (diffWordsWithSpace) |       113 KB |        1.17 MB |         17.3 MB |          skipped |       27.0 MB |
@@ -173,7 +173,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                   | 1KB, 5 edits | 16KB, 20 edits | 256KB, 50 edits | 64KB, 3000 edits | 2KB unrelated |
 | ------------------------- | -----------: | -------------: | --------------: | ---------------: | ------------: |
-| @lukeed/diff (auto)       |           78 |            732 |             738 |           44,782 |         3,370 |
+| @lukeed/diff              |           78 |            732 |             738 |           44,782 |         3,370 |
 | @lukeed/diff (minimal)    |           78 |            732 |             738 |           44,640 |         3,370 |
 | diff                      |   unverified |     unverified |      unverified |       unverified |    unverified |
 | diff (diffWordsWithSpace) |           78 |            732 |             738 |           44,640 |         3,364 |
@@ -184,11 +184,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | mdiff                     |           78 |            734 |             738 |           44,808 |         3,362 |
 | @jsonjoy.com/diff         |           78 |            734 |             722 |           44,728 |         3,344 |
 
-### lines: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### lines: bun 1.4.4 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library              | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | -------------------- | -----------------: | -------------------: | --------------------: | -------------------: | -----------------------------: | ---------------------: |
-| @lukeed/diff (auto)  |           **212K** |             **6.7K** |              **2.1K** |             **1.0K** |                         **89** |                 **48** |
+| @lukeed/diff         |           **212K** |             **6.7K** |              **2.1K** |             **1.0K** |                         **89** |                 **48** |
 | @lukeed/diff (file)  |       216K (1.02×) |         5.4K (0.80×) |          1.1K (0.51×) |          166 (0.16×) |                     75 (0.84×) |             33 (0.69×) |
 | diff                 |      54.2K (0.26×) |         1.6K (0.24×) |            39 (0.02×) |         1.79 (0.00×) |                   5.46 (0.06×) |                skipped |
 | diff-match-patch     |      57.8K (0.27×) |          936 (0.14×) |            75 (0.04×) |         2.77 (0.00×) |                   9.68 (0.11×) |                skipped |
@@ -203,11 +203,11 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | @vscode/diff         |       8.8K (0.04×) |          418 (0.06×) |            55 (0.03×) |              timeout |                   2.01 (0.02×) |                skipped |
 | @vscode/diff (wasm)  |       6.6K (0.03×) |                error |                 error |                error |                          error |                  error |
 
-### lines: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff (auto))
+### lines: node v26.12.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library              | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | -------------------- | -----------------: | -------------------: | --------------------: | -------------------: | -----------------------------: | ---------------------: |
-| @lukeed/diff (auto)  |           **130K** |             **5.2K** |              **1.7K** |              **779** |                         **73** |                 **37** |
+| @lukeed/diff         |           **130K** |             **5.2K** |              **1.7K** |              **779** |                         **73** |                 **37** |
 | @lukeed/diff (file)  |       128K (0.99×) |         4.3K (0.82×) |           839 (0.50×) |          139 (0.18×) |                     60 (0.81×) |             25 (0.67×) |
 | diff                 |      45.5K (0.35×) |         1.6K (0.31×) |            48 (0.03×) |         2.68 (0.00×) |                   7.39 (0.10×) |                skipped |
 | diff-match-patch     |      41.9K (0.32×) |         1.4K (0.28×) |           276 (0.17×) |           14 (0.02×) |                     29 (0.40×) |                skipped |
@@ -226,7 +226,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library              | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | -------------------- | -----------------: | -------------------: | --------------------: | -------------------: | -----------------------------: | ---------------------: |
-| @lukeed/diff (auto)  |          **10 KB** |           **180 KB** |            **466 KB** |           **501 KB** |                    **9.57 MB** |            **12.1 MB** |
+| @lukeed/diff         |          **10 KB** |           **180 KB** |            **466 KB** |           **501 KB** |                    **9.57 MB** |            **12.1 MB** |
 | @lukeed/diff (file)  |              12 KB |               307 KB |               1.55 MB |              3.50 MB |                        12.0 MB |                30.1 MB |
 | diff                 |              57 KB |              1.62 MB |               19.4 MB |              68.9 MB |                       137.8 MB |                skipped |
 | diff-match-patch     |              54 KB |              1.30 MB |               2.65 MB |              4.95 MB |                        38.7 MB |                skipped |
@@ -245,7 +245,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library              | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | 2000 lines unrelated | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | -------------------- | -----------------: | -------------------: | --------------------: | -------------------: | -----------------------------: | ---------------------: |
-| @lukeed/diff (auto)  |                 62 |                2,753 |                29,605 |              213,541 |                        115,503 |                731,740 |
+| @lukeed/diff         |                 62 |                2,753 |                29,605 |              213,541 |                        115,503 |                731,740 |
 | @lukeed/diff (file)  |                 62 |                1,845 |                20,735 |              213,383 |                         77,343 |                524,644 |
 | diff                 |                 62 |                2,753 |                29,605 |              213,579 |                        115,503 |                731,740 |
 | diff-match-patch     |                 62 |                2,753 |                29,605 |              213,515 |                        115,399 |              5,900,012 |

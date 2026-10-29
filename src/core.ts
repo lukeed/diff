@@ -1,5 +1,3 @@
-import type { Mode } from ".";
-
 type Env = {
   needMin: boolean;
   mxcost: number;
@@ -257,8 +255,8 @@ function recurse(
   recurse(ha1, rc1, i1, lim1, ha2, rc2, i2, lim2, kvdf, kvdb, k, minHi, env);
 }
 
-function environment(mode: Mode, ndiags: number): Env {
-  if (mode === "minimal")
+function environment(minimal: boolean, ndiags: number): Env {
+  if (minimal)
     return { needMin: true, mxcost: MAX, heurMin: MAX, snakeCnt: MAX };
   return {
     needMin: false,
@@ -474,7 +472,7 @@ export function compare(
   a: Int32Array,
   b: Int32Array,
   size: number,
-  mode: Mode,
+  minimal: boolean,
   tried = false,
 ): [Uint8Array, Uint8Array] {
   let n = a.length,
@@ -551,7 +549,7 @@ export function compare(
     let ndiags = n1 + n2 + 3;
     let kvdf = new Int32Array(ndiags);
     let kvdb = new Int32Array(ndiags);
-    let env = environment(mode, ndiags);
+    let env = environment(minimal, ndiags);
     recurse(
       ha1,
       rc1,

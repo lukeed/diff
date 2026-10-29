@@ -284,19 +284,19 @@ export async function libs(): Promise<Lib[]> {
     };
 
   return [
-    ...(["auto", "minimal"] as const).map((mode): Lib => ({
-      name: `@lukeed/diff (${mode})`,
+    ...[false, true].map((minimal): Lib => ({
+      name: minimal ? "@lukeed/diff (minimal)" : "@lukeed/diff",
       entry: `export { chars, words, lines } from "@lukeed/diff";`,
       impls: {
         chars: {
-          run: (a, b) => ours.chars(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, ours.chars(a, b, { mode })),
+          run: (a, b) => ours.chars(a, b, { minimal }),
+          edits: (a, b) => fromTuples(a, b, ours.chars(a, b, { minimal })),
         },
         words: {
-          run: (a, b) => ours.words(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, ours.words(a, b, { mode })),
+          run: (a, b) => ours.words(a, b, { minimal }),
+          edits: (a, b) => fromTuples(a, b, ours.words(a, b, { minimal })),
         },
-        ...(mode === "auto" && {
+        ...(!minimal && {
           lines: {
             run: ours.lines,
             edits: (a: string, b: string) => fromTuples(a, b, ours.lines(a, b)),
