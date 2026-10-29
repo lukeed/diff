@@ -260,13 +260,6 @@ function recurse(
 function environment(mode: Mode, ndiags: number): Env {
   if (mode === "minimal")
     return { needMin: true, mxcost: MAX, heurMin: MAX, snakeCnt: MAX };
-  if (mode === "fast")
-    return {
-      needMin: false,
-      mxcost: Math.max(bogosqrt(ndiags) >>> 2, 64),
-      heurMin: 32,
-      snakeCnt: 8,
-    };
   return {
     needMin: false,
     mxcost: Math.max(bogosqrt(ndiags), 256),

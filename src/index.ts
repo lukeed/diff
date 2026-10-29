@@ -16,9 +16,8 @@ export type Change = [op: Op, text: string];
 /**
  * - `auto`: minimal for typical inputs; bounds the cost of very different inputs with git's heuristics.
  * - `minimal`: always the smallest edit script. The worst case is O(N * D).
- * - `fast`: like `auto`, but gives up on minimality sooner.
  */
-export type Mode = "auto" | "minimal" | "fast";
+export type Mode = "auto" | "minimal";
 
 export type Options = {
   /** @default "auto" */
@@ -408,7 +407,7 @@ export function words(a: string, b: string, options?: Options): Change[] {
  * //=> [[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]
  * ```
  */
-export function lines(a: string, b: string, options?: Options): Change[] {
+export function lines(a: string, b: string): Change[] {
   let early = trivial(a, b);
   if (early) return early;
 
@@ -431,15 +430,7 @@ export function lines(a: string, b: string, options?: Options): Change[] {
 
   let [sa, ta] = tokens.lines(a, lo, hiA);
   let [sb, tb] = tokens.lines(b, lo, hiB);
-  return emit(
-    a,
-    b,
-    ta,
-    tb,
-    lo,
-    lo,
-    ...sequence(a, sa, ta, b, sb, tb, options?.mode ?? "auto"),
-  );
+  return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, "auto"));
 }
 
 /** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */

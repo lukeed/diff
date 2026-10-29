@@ -284,7 +284,7 @@ export async function libs(): Promise<Lib[]> {
     };
 
   return [
-    ...(["auto", "fast", "minimal"] as const).map((mode): Lib => ({
+    ...(["auto", "minimal"] as const).map((mode): Lib => ({
       name: `@lukeed/diff (${mode})`,
       entry: `export { chars, words, lines } from "@lukeed/diff";`,
       impls: {
@@ -296,10 +296,12 @@ export async function libs(): Promise<Lib[]> {
           run: (a, b) => ours.words(a, b, { mode }),
           edits: (a, b) => fromTuples(a, b, ours.words(a, b, { mode })),
         },
-        lines: {
-          run: (a, b) => ours.lines(a, b, { mode }),
-          edits: (a, b) => fromTuples(a, b, ours.lines(a, b, { mode })),
-        },
+        ...(mode === "auto" && {
+          lines: {
+            run: ours.lines,
+            edits: (a: string, b: string) => fromTuples(a, b, ours.lines(a, b)),
+          },
+        }),
       },
     })),
     {
