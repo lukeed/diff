@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "compare": "bun build scripts/compare.ts --outfile out/compare.js --target node --packages external && bun out/compare.js",
     "verify": "bun scripts/verify.ts",
     "build": "bun build scripts/run.ts scripts/memory.ts --outdir out --target node --packages external",
     "run": "bun out/run.js && node out/run.js",
