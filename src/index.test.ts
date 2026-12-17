@@ -205,6 +205,29 @@ describe("chars", () => {
     }
   });
 
+  test("can prove disjointness but keeps a single shared code unit", () => {
+    let left = "a\u0000".repeat(260),
+      right = "b\u0020".repeat(260);
+    for (let minimal of MODES) {
+      expect(
+        diff.chars("x" + left + "y", "x" + right + "y", { minimal }),
+      ).toEqual([
+        [0, "x"],
+        [-1, left],
+        [1, right],
+        [0, "y"],
+      ]);
+      let out = diff.chars(left + "\uffffx", right + "\uffffy", { minimal });
+      expect(out).toEqual([
+        [-1, left],
+        [1, right],
+        [0, "\uffff"],
+        [-1, "x"],
+        [1, "y"],
+      ]);
+    }
+  });
+
   test("unrelated inputs stay valid", () => {
     let rand = rng(2);
     let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
