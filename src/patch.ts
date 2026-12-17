@@ -60,50 +60,87 @@ function range(start: number, count: number): string {
  */
 export function create(a: string, b: string, options?: Patch.Options): string {
   let context = options?.context ?? 3;
-  let rows: string[] = [];
-  for (let [op, text] of base.lines(a, b)) {
-    let prefix = op === base.EQUAL ? " " : op === base.DELETE ? "-" : "+";
-    for (let line of split(text)) rows.push(prefix + line);
-  }
-
-  let out = "";
+  let changes = base.lines(a, b);
+  if (
+    changes.length === 0 ||
+    (changes.length === 1 && changes[0]![0] === base.EQUAL)
+  )
+    return "";
+  let out = "",
+    body = "";
   let oldBefore = 0,
-    newBefore = 0;
-  let i = 0;
-  while (i < rows.length) {
-    let first = i;
-    while (first < rows.length && rows[first]![0] === " ") first++;
-    if (first === rows.length) break;
+    newBefore = 0,
+    oldLines = 0,
+    newLines = 0;
 
-    let last = first;
-    for (let j = first; j < rows.length; j++) {
-      if (rows[j]![0] !== " ") last = j;
-      else if (j - last > 2 * context) break;
-    }
-
-    let start = Math.max(i, first - context);
-    let end = Math.min(rows.length, last + 1 + context);
-    for (let j = i; j < start; j++) (oldBefore++, newBefore++);
-
-    let oldLines = 0,
-      newLines = 0,
-      body = "";
-    for (let j = start; j < end; j++) {
-      let row = rows[j]!;
-      if (row[0] !== "+") oldLines++;
-      if (row[0] !== "-") newLines++;
-      body += row.endsWith("\n") ? row : `${row}\n${MARKER}\n`;
-    }
-
-    let oldStart = oldLines ? oldBefore + 1 : oldBefore;
-    let newStart = newLines ? newBefore + 1 : newBefore;
+  function flush(): void {
+    if (!body) return;
+    const oldStart = oldLines ? oldBefore + 1 : oldBefore;
+    const newStart = newLines ? newBefore + 1 : newBefore;
     out += `@@ -${range(oldStart, oldLines)} +${range(newStart, newLines)} @@\n${body}`;
     oldBefore += oldLines;
     newBefore += newLines;
-    i = end;
+    oldLines = newLines = 0;
+    body = "";
   }
 
-  if (!out) return "";
+  function append(
+    op: base.Op,
+    text: string,
+    start = 0,
+    count = Infinity,
+  ): void {
+    const prefix = op === base.EQUAL ? " " : op === base.DELETE ? "-" : "+";
+    while (start < text.length && count-- > 0) {
+      const end = text.indexOf("\n", start) + 1;
+      if (op !== base.INSERT) oldLines++;
+      if (op !== base.DELETE) newLines++;
+      if (!end) {
+        body += `${prefix}${text.slice(start)}\n${MARKER}\n`;
+        return;
+      }
+      body += prefix + text.slice(start, end);
+      start = end;
+    }
+  }
+
+  for (let i = 0; i < changes.length; i++) {
+    const [op, text] = changes[i]!;
+    if (op !== base.EQUAL) {
+      append(op, text);
+      continue;
+    }
+    // No following hunk needs a line number. Don't scan the rest of the file.
+    if (i + 1 === changes.length) {
+      append(op, text, 0, context);
+      break;
+    }
+
+    let n = 0;
+    for (let pos = 0; pos < text.length;) {
+      ++n;
+      pos = text.indexOf("\n", pos) + 1;
+      if (!pos) break;
+    }
+    // Overlapping or touching windows form one hunk. For a wider gap,
+    // emit just the context at each end and count the omitted lines.
+    let left = body ? context : 0;
+    if (n <= left + context) {
+      append(op, text);
+      continue;
+    }
+    if (left) append(op, text, 0, left);
+    flush();
+    oldBefore += n - left - context;
+    newBefore += n - left - context;
+    if (context) {
+      let pos = text.length;
+      for (let r = 0; r < context; r++)
+        pos = text.lastIndexOf("\n", pos - 2) + 1;
+      append(op, text, pos);
+    }
+  }
+  flush();
   return `--- ${options?.from ?? "a"}\n+++ ${options?.to ?? "b"}\n${out}`;
 }
 
