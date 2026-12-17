@@ -358,8 +358,26 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   let n = a.length - tail - lo;
   let m = b.length - tail - lo;
 
-  if (!n || !m || (n === 1 && m === 1))
-    return replace(a, b, lo, lo + n, lo + m);
+  if (n === 1 && m === 1) {
+    let out: Change[] = [];
+    if (lo) out.push([EQUAL, a.slice(0, lo)]);
+    out.push([DELETE, a[lo]!], [INSERT, b[lo]!]);
+    if (tail) out.push([EQUAL, a.slice(lo + 1)]);
+    return out;
+  }
+  if (!n || !m) return replace(a, b, lo, lo + n, lo + m);
+  return charEdits(a, b, lo, n, m, options);
+}
+
+/** Keep search and fallback off the cold path for simple edits. */
+function charEdits(
+  a: string,
+  b: string,
+  lo: number,
+  n: number,
+  m: number,
+  options?: Options,
+): Change[] {
   if (n !== m) {
     let long = n < m ? b : a,
       short = n < m ? a : b;
@@ -372,7 +390,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
       add(out, op, long.slice(lo, at));
       add(out, EQUAL, long.slice(at, at + len));
       add(out, op, long.slice(at + len, lo + Math.max(n, m)));
-      add(out, EQUAL, a.slice(a.length - tail));
+      add(out, EQUAL, a.slice(lo + n));
       return out;
     }
     if (len === 1) return replace(a, b, lo, lo + n, lo + m);
