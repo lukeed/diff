@@ -210,6 +210,17 @@ export function parse(text: string): Patch | undefined {
   return patch;
 }
 
+/** End offset of a complete line-for-line match, or -1. */
+function fit(source: string, pos: number, before: string[]): number {
+  for (let line of before) {
+    if (pos >= source.length) return -1;
+    let end = source.indexOf("\n", pos) + 1 || source.length;
+    if (source.slice(pos, end) !== line) return -1;
+    pos = end;
+  }
+  return pos;
+}
+
 /**
  * Applies a unified diff to `source`. A hunk may have moved; it must still match exactly.
  * An empty diff, as `create` returns for equal inputs, leaves `source` as is.
@@ -231,36 +242,60 @@ export function apply(
   let parsed = typeof diff === "string" ? parse(diff) : diff;
   if (!parsed) return;
 
-  let rows = split(source);
-  let out = "";
-  let done = 0,
+  // done and used track the same boundary in line numbers and string offsets.
+  let out = "",
+    done = 0,
+    used = 0,
     shift = 0;
-  for (let hunk of parsed.hunks) {
-    let before = hunk.lines.filter((l) => l[0] !== "+").map((l) => l.slice(1));
-    let after = hunk.lines.filter((l) => l[0] !== "-").map((l) => l.slice(1));
-    let expected = (hunk.oldLines ? hunk.oldStart - 1 : hunk.oldStart) + shift;
-    let max = rows.length - before.length;
-    let fits = (at: number) =>
-      at >= done &&
-      at <= max &&
-      before.every((line, k) => rows[at + k] === line);
-
-    let at = -1;
-    for (
-      let delta = 0;
-      at < 0 && (expected - delta >= done || expected + delta <= max);
-      delta++
-    ) {
-      if (fits(expected - delta)) at = expected - delta;
-      else if (fits(expected + delta)) at = expected + delta;
+  for (const hunk of parsed.hunks) {
+    let before: string[] = [],
+      after = "";
+    for (const row of hunk.lines) {
+      const text = row.slice(1);
+      if (row[0] !== "+") before.push(text);
+      if (row[0] !== "-") after += text;
     }
-    if (at < 0) return;
+    let original = hunk.oldLines ? hunk.oldStart - 1 : hunk.oldStart;
+    let expected = original + shift;
+    // Begin at the expected line or the closest legal cursor, whichever exists.
+    let pos = used,
+      at = done;
+    while (at < expected && pos < source.length) {
+      pos = source.indexOf("\n", pos) + 1 || source.length;
+      ++at;
+    }
 
-    for (let k = done; k < at; k++) out += rows[k];
-    out += after.join("");
+    let end = fit(source, pos, before);
+    if (end < 0) {
+      // Check the earlier position first on ties. Never reuse consumed lines.
+      let lo = pos,
+        hi = pos;
+      for (let d = 1; lo > used || hi < source.length; d++) {
+        if (lo > used) {
+          lo = lo < 2 ? 0 : source.lastIndexOf("\n", lo - 2) + 1;
+          end = fit(source, lo, before);
+          if (end >= 0) {
+            pos = lo;
+            at -= d;
+            break;
+          }
+        }
+        if (hi < source.length) {
+          hi = source.indexOf("\n", hi) + 1 || source.length;
+          end = fit(source, hi, before);
+          if (end >= 0) {
+            pos = hi;
+            at += d;
+            break;
+          }
+        }
+      }
+      if (end < 0) return;
+    }
+    out += source.slice(used, pos) + after;
     done = at + before.length;
-    shift = at - (expected - shift);
+    used = end;
+    shift = at - original;
   }
-  for (let k = done; k < rows.length; k++) out += rows[k];
-  return out;
+  return out + source.slice(used);
 }
