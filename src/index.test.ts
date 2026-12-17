@@ -187,6 +187,24 @@ describe("chars", () => {
     }
   });
 
+  test("finds long matches past the greedy and heuristic thresholds", () => {
+    let a = "a".repeat(160),
+      b = "b".repeat(161);
+    let middle = "_".repeat(35_000);
+    let c = "c".repeat(300),
+      d = "d".repeat(300);
+    for (let minimal of MODES) {
+      let out = diff.chars(a + middle + c, b + middle + d, { minimal });
+      expect(out).toEqual([
+        [-1, a],
+        [1, b],
+        [0, middle],
+        [-1, c],
+        [1, d],
+      ]);
+    }
+  });
+
   test("unrelated inputs stay valid", () => {
     let rand = rng(2);
     let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
