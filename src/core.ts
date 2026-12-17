@@ -268,7 +268,8 @@ function environment(minimal: boolean, ndiags: number): Env {
 
 /**
  * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
- * linear-space search when D is small. Gives up, leaving `rc1` and `rc2` untouched, past `dmax`.
+ * linear-space search when D is small. Each edit changes the length by one, so
+ * the length difference alone can rule out a solution within `dmax` edits.
  */
 export function greedy(
   a: Int32Array,
@@ -277,6 +278,7 @@ export function greedy(
 ): Int32Array | undefined {
   let n = a.length,
     m = b.length;
+  if (Math.abs(n - m) > dmax) return;
   let off = dmax + 1;
   let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
@@ -325,6 +327,7 @@ export function greedy16(
 ): Int32Array | undefined {
   let n = a.length,
     m = b.length;
+  if (Math.abs(n - m) > dmax) return;
   let off = dmax + 1;
   let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
@@ -373,6 +376,7 @@ export function greedyText(
 ): Int32Array | undefined {
   let n = a.length,
     m = b.length;
+  if (Math.abs(n - m) > dmax) return;
   let off = dmax + 1;
   let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
