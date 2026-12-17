@@ -68,12 +68,11 @@ function oneLine(s: string, start: number, end: number): boolean {
 function emit(
   a: string,
   b: string,
-  ta: Int32Array | undefined,
-  tb: Int32Array | undefined,
-  loA: number,
-  loB: number,
+  lo: number,
   ca: Uint8Array,
   cb: Uint8Array,
+  ta?: Int32Array,
+  tb?: Int32Array,
 ): Change[] {
   let n = ca.length,
     m = cb.length;
@@ -86,54 +85,58 @@ function emit(
       (i++, j++);
       continue;
     }
-    let start = ta ? ta[i]! : loA + i;
+    let start = ta ? ta[i]! : lo + i;
     if (start > eq) out.push([EQUAL, a.slice(eq, start)]);
     let si = i,
       sj = j;
     while (i < n && ca[i]) i++;
     while (j < m && cb[j]) j++;
-    eq = ta ? ta[i]! : loA + i;
+    eq = ta ? ta[i]! : lo + i;
     if (i > si) out.push([DELETE, a.slice(start, eq)]);
     if (j > sj)
-      out.push([
-        INSERT,
-        b.slice(tb ? tb[sj]! : loB + sj, tb ? tb[j]! : loB + j),
-      ]);
+      out.push([INSERT, b.slice(tb ? tb[sj]! : lo + sj, tb ? tb[j]! : lo + j)]);
   }
   if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
   return out;
 }
 
-/** Diffs token lists. Compares the strings directly while D is small, then interns them. */
+/** Compare token ranges first. Intern them only if the greedy pass fails. */
 function sequence(
   a: string,
-  sa: string[],
   ta: Int32Array,
   b: string,
-  sb: string[],
   tb: Int32Array,
   minimal: boolean,
-): [Uint8Array, Uint8Array] {
-  let steps = core.greedyText(sa, sb, core.limit(sa.length + sb.length));
-  if (steps) {
-    let ca = new Uint8Array(sa.length);
-    let cb = new Uint8Array(sb.length);
-    core.mark(steps, ca, cb);
-    return [ca, cb];
-  }
-  let ids = tokens.table(sa.length + sb.length);
-  let xa = new Int32Array(sa.length);
-  let xb = new Int32Array(sb.length);
-  for (let i = 0; i < sa.length; i++) xa[i] = ids.id(sa[i]!, a, ta[i]!);
-  for (let i = 0; i < sb.length; i++) xb[i] = ids.id(sb[i]!, b, tb[i]!);
-  return core.compare(xa, xb, ids.size(), minimal, true);
+): Change[] {
+  let n = ta.length - 1,
+    m = tb.length - 1;
+  let steps = core.greedyTokens(a, ta, b, tb, core.limit(n + m));
+  if (steps) return hunks(a, b, 0, steps, ta, tb);
+
+  let ids = tokens.table(n + m);
+  let xa = new Int32Array(n);
+  let xb = new Int32Array(m);
+  for (let i = 0; i < n; i++)
+    xa[i] = ids.id(a.slice(ta[i]!, ta[i + 1]!), a, ta[i]!);
+  for (let i = 0; i < m; i++)
+    xb[i] = ids.id(b.slice(tb[i]!, tb[i + 1]!), b, tb[i]!);
+  let [ca, cb] = core.compare(xa, xb, ids.size(), minimal, true);
+  return emit(a, b, 0, ca, cb, ta, tb);
 }
 
 /**
- * Builds the output straight from greedy edits, with no per-char pass.
- * A hunk grows by one equal unit when it would split a surrogate pair.
+ * Emit straight from the greedy edits, without per-token flags or another full scan.
+ * Character edits use absolute positions; token edits have an offset table per side.
+ * Only the character path needs to grow hunks around surrogate pairs.
  */
-function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
+function hunks(
+  a: string,
+  b: string,
+  lo: number,
+  steps: Int32Array,
+  ta?: Int32Array,
+  tb?: Int32Array,
+): Change[] {
   let out: Change[] = [];
   let eq = 0;
   let i = lo,
@@ -145,7 +148,7 @@ function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
     j += skip;
     let i0 = i,
       j0 = j;
-    if (tokens.isHigh(a.charCodeAt(i0 - 1))) (i0--, j0--);
+    if (!ta && tokens.isHigh(a.charCodeAt(i0 - 1))) (i0--, j0--);
     for (;;) {
       for (; k < steps.length; k++) {
         let s = steps[k]!;
@@ -158,6 +161,7 @@ function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
           i++;
         }
       }
+      if (ta) break;
       if (tokens.isLow(a.charCodeAt(i))) (i++, j++);
       let next = steps[k];
       if (next === undefined) break;
@@ -166,10 +170,11 @@ function hunks(a: string, b: string, lo: number, steps: Int32Array): Change[] {
       if (gap > 1 || (gap === 1 && !tokens.isHigh(a.charCodeAt(i)))) break;
       ((i += gap), (j += gap));
     }
-    if (i0 > eq) out.push([EQUAL, a.slice(eq, i0)]);
-    if (i > i0) out.push([DELETE, a.slice(i0, i)]);
-    if (j > j0) out.push([INSERT, b.slice(j0, j)]);
-    eq = i;
+    let start = ta ? ta[i0]! : i0;
+    if (start > eq) out.push([EQUAL, a.slice(eq, start)]);
+    eq = ta ? ta[i]! : i;
+    if (i > i0) out.push([DELETE, a.slice(start, eq)]);
+    if (j > j0) out.push([INSERT, b.slice(tb ? tb[j0]! : j0, tb ? tb[j]! : j)]);
   }
   if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
   return out;
@@ -393,7 +398,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     }
   }
 
-  return slide(emit(a, b, undefined, undefined, lo, lo, ca, cb), unitCut);
+  return slide(emit(a, b, lo, ca, cb), unitCut);
 }
 
 /**
@@ -423,20 +428,9 @@ export function words(a: string, b: string, options?: Options): Change[] {
   while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
   let hiB = m - (n - hiA);
 
-  let [sa, ta] = tokens.words(a, lo, hiA);
-  let [sb, tb] = tokens.words(b, lo, hiB);
-  return slide(
-    emit(
-      a,
-      b,
-      ta,
-      tb,
-      lo,
-      lo,
-      ...sequence(a, sa, ta, b, sb, tb, !!options?.minimal),
-    ),
-    tokens.cut,
-  );
+  let ta = tokens.words(a, lo, hiA);
+  let tb = tokens.words(b, lo, hiB);
+  return slide(sequence(a, ta, b, tb, !!options?.minimal), tokens.cut);
 }
 
 /**
@@ -473,9 +467,9 @@ export function lines(a: string, b: string): Change[] {
 
   if (hiA === lo || hiB === lo || (oneLine(a, lo, hiA) && oneLine(b, lo, hiB)))
     return replace(a, b, lo, hiA, hiB);
-  let [sa, ta] = tokens.lines(a, lo, hiA);
-  let [sb, tb] = tokens.lines(b, lo, hiB);
-  return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, false));
+  let ta = tokens.lines(a, lo, hiA);
+  let tb = tokens.lines(b, lo, hiB);
+  return sequence(a, ta, b, tb, false);
 }
 
 /** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
@@ -523,8 +517,8 @@ function similarity(x: Int32Array, y: Int32Array): number {
  * So words never match across unrelated lines.
  */
 function refine(del: string, ins: string): Change[] {
-  let [ol] = tokens.lines(del, 0, del.length);
-  let [nl] = tokens.lines(ins, 0, ins.length);
+  let ol = tokens.slices(del, tokens.lines(del, 0, del.length));
+  let nl = tokens.slices(ins, tokens.lines(ins, 0, ins.length));
   let n = ol.length,
     m = nl.length;
   if (n * m > PAIRS_MAX)

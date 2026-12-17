@@ -242,6 +242,19 @@ describe("chars", () => {
 });
 
 describe("words", () => {
+  test("keeps exact spans for short and long tokens at different offsets", () => {
+    for (let n of [1, 12, 13, 4096]) {
+      let token = "z".repeat(n);
+      expect(diff.words(`a.${token}..`, `long.${token}.!`)).toEqual([
+        [-1, "a"],
+        [1, "long"],
+        [0, `.${token}.`],
+        [-1, "."],
+        [1, "!"],
+      ]);
+    }
+  });
+
   test("line breaks are their own tokens", () => {
     expect(diff.words("a\n  b", "a\n  c")).toEqual([
       [0, "a\n  "],

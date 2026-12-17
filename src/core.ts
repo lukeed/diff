@@ -418,14 +418,16 @@ export function greedyChars(
   }
 }
 
-/** `greedy` for strings. A separate copy keeps each one monomorphic, which engines run far faster. */
-export function greedyText(
-  a: string[],
-  b: string[],
+/** `greedy` on word or line offsets, without materializing both token lists. */
+export function greedyTokens(
+  a: string,
+  ta: Int32Array,
+  b: string,
+  tb: Int32Array,
   dmax: number,
 ): Int32Array | undefined {
-  let n = a.length,
-    m = b.length;
+  let n = ta.length - 1,
+    m = tb.length - 1;
   if (Math.abs(n - m) > dmax) return;
   let deletes = (dmax + n - m) >> 1,
     inserts = (dmax + m - n) >> 1;
@@ -452,7 +454,21 @@ export function greedyText(
         continue;
       }
       let y = x - k;
-      while (x < n && y < m && a[x] === b[y]) (x++, y++);
+      match: while (x < n && y < m) {
+        let i = ta[x]!,
+          j = tb[y]!,
+          end = ta[x + 1]!;
+        if (end - i !== tb[y + 1]! - j) break;
+        // Short tokens are cheaper to compare in place. Use native equality for long lines.
+        if (end - i > 12) {
+          if (a.slice(i, end) !== b.slice(j, tb[y + 1]!)) break;
+        } else {
+          while (i < end)
+            if (a.charCodeAt(i++) !== b.charCodeAt(j++)) break match;
+        }
+        x++;
+        y++;
+      }
       trace[base + p] = x;
       if (x === n && y === m)
         return backtrack(trace, d, n, m, base, deletes, inserts);

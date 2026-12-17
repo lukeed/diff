@@ -124,49 +124,58 @@ export function boundary(s: string, q: number): boolean {
 
 function grow(
   arr: Int32Array<ArrayBuffer>,
-  used: number,
+  size: number,
 ): Int32Array<ArrayBuffer> {
-  if (used < arr.length) return arr;
-  let next = new Int32Array(arr.length * 2);
+  let next = new Int32Array(size);
   next.set(arr);
   return next;
 }
 
-/** Slices the `n` tokens that `starts` marks. Sizing the array up front is far cheaper than `push` on V8. */
-function slices(s: string, starts: Int32Array, n: number): string[] {
+/** Materialize only the line lists needed for pairing in file(). */
+export function slices(s: string, starts: Int32Array): string[] {
+  let n = starts.length - 1;
   let out = new Array<string>(n);
   for (let i = 0; i < n; i++) out[i] = s.slice(starts[i]!, starts[i + 1]!);
   return out;
 }
 
-/** Splits `s[start..end)` into lines, each with its `\n`. Returns the lines and their start offsets, plus the end. */
-export function lines(
-  s: string,
-  start: number,
-  end: number,
-): [string[], Int32Array] {
-  let starts = new Int32Array(64 + ((end - start) >> 5));
+/** Splits `s[start..end)` into lines, each with its `\n`. Returns the start offsets, plus the end. */
+export function lines(s: string, start: number, end: number): Int32Array {
+  let starts = new Int32Array(
+    Math.min(end - start + 1, 32 + ((end - start) >> 5)),
+  );
   let n = 0;
   for (let pos = start; pos < end; n++) {
-    starts = grow(starts, n + 1);
+    if (n + 1 === starts.length) starts = grow(starts, starts.length * 2);
     starts[n] = pos;
     pos = s.indexOf("\n", pos) + 1;
     if (pos === 0 || pos > end) pos = end;
   }
   starts[n] = end;
-  return [slices(s, starts, n), starts.subarray(0, n + 1)];
+  return starts.subarray(0, n + 1);
+}
+
+/** Estimate remaining capacity from the span scanned so far. Allow 1/8 slack
+ * and at least double the capacity, capped at one token per code unit. */
+function expand(
+  starts: Int32Array<ArrayBuffer>,
+  n: number,
+  len: number,
+  span: number,
+): Int32Array<ArrayBuffer> {
+  let estimate = Math.ceil((len * n * 1.125) / span);
+  return grow(starts, Math.min(len, Math.max(2 * n, estimate)) + 1);
 }
 
 /**
  * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of whitespace
- * other than line breaks, or one other code point, such as a line break. Returns the words and their start offsets, plus the end.
+ * other than line breaks, or one other code point, such as a line break. Returns the start offsets, plus the end.
  */
-export function words(
-  s: string,
-  start: number,
-  end: number,
-): [string[], Int32Array] {
-  let starts = new Int32Array(64 + ((end - start) >> 2));
+export function words(s: string, start: number, end: number): Int32Array {
+  let len = end - start;
+  let starts = new Int32Array(
+    len > 2048 ? 512 : Math.min(len + 1, 32 + (len >> 1)),
+  );
   let n = 0,
     prev = -1;
   for (let i = start; i < end; i++) {
@@ -179,13 +188,20 @@ export function words(
       kind = classify(cp);
       wide = cp > 0xffff;
     }
-    if (kind !== prev || kind === PUNCT) {
-      starts = grow(starts, n + 1);
+    if (kind === PUNCT || kind !== prev) {
+      if (n + 1 === starts.length) starts = expand(starts, n, len, i - start);
       starts[n++] = i;
       prev = kind;
+    } else if (!wide) {
+      // Already inside a run. Skip its ASCII tail without testing for a new token.
+      while (i + 1 < end) {
+        let c = s.charCodeAt(i + 1);
+        if (c >= 128 || ASCII[c] !== kind) break;
+        i++;
+      }
     }
     if (wide) i++;
   }
   starts[n] = end;
-  return [slices(s, starts, n), starts.subarray(0, n + 1)];
+  return starts.subarray(0, n + 1);
 }
