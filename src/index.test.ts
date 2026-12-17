@@ -312,7 +312,72 @@ describe("lines", () => {
   });
 });
 
+describe("long common runs", () => {
+  test("stops at the first mismatch, even at a block boundary", () => {
+    for (let n of [4095, 4096, 4097, 12287, 12288, 65536]) {
+      let head = "a".repeat(n),
+        tail = "b".repeat(n);
+      expect(diff.chars(head + "😀" + tail, head + "😁!" + tail)).toEqual([
+        [0, head],
+        [-1, "😀"],
+        [1, "😁!"],
+        [0, tail],
+      ]);
+      expect(diff.chars(head, head + tail)).toEqual([
+        [0, head],
+        [1, tail],
+      ]);
+      expect(diff.chars(tail + head, head)).toEqual([
+        [-1, tail],
+        [0, head],
+      ]);
+    }
+  });
+
+  test("keeps word and line boundaries on both ends", () => {
+    let head = "x\n".repeat(6143),
+      tail = "\ny".repeat(6144);
+    let a = head + "oldName" + tail,
+      b = head + "olderName" + tail;
+    expect(diff.words(a, b)).toEqual([
+      [0, head],
+      [-1, "oldName"],
+      [1, "olderName"],
+      [0, tail],
+    ]);
+    expect(diff.lines(a, b)).toEqual([
+      [0, head],
+      [-1, "oldName\n"],
+      [1, "olderName\n"],
+      [0, tail.slice(1)],
+    ]);
+  });
+});
+
 describe("lines trimming", () => {
+  test("empty sides and single lines keep exact line terminators", () => {
+    let head = "first\r\n",
+      tail = "last";
+    expect(diff.lines(head, head + tail)).toEqual([
+      [0, head],
+      [1, tail],
+    ]);
+    expect(diff.lines(head + tail, head)).toEqual([
+      [0, head],
+      [-1, tail],
+    ]);
+    expect(diff.lines(head + "x\r\n" + tail, head + "x\n" + tail)).toEqual([
+      [0, head],
+      [-1, "x\r\n"],
+      [1, "x\n"],
+      [0, tail],
+    ]);
+    expect(diff.lines("ab", "ab\n")).toEqual([
+      [-1, "ab"],
+      [1, "ab\n"],
+    ]);
+  });
+
   test("keeps a common suffix that starts on a line", () => {
     expect(diff.lines("x\na\nb\n", "y\na\nb\n")).toEqual([
       [-1, "x\n"],
