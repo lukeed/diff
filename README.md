@@ -69,7 +69,7 @@ patch.parse(diff); //=> { from, to, hunks }
 
 ## Benchmarks
 
-Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. [bench/readme.md](bench/readme.md) has the method, all libraries, `@lukeed/diff` with and without `minimal`, edit-cost checks, and sizes.
+Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. See [per-call timings and allocations](bench/results.md) for `@lukeed/diff`, including patches, or [bench/readme.md](bench/readme.md) for the method, other libraries, edit costs and sizes.
 
 **chars**
 
