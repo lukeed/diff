@@ -1,5 +1,7 @@
 # Benchmarks
 
+See [current `@lukeed/diff` timings and allocations](results.md) for all four diff methods and the patch API. The [cross-library results](#results) below report throughput, allocation and edit cost.
+
 Linux x64 VM, AMD EPYC 9V74, 2 vCPUs, 4 GB. Bun 1.4.5 and Node v26.15.0. [mitata](https://github.com/evanwashere/mitata) 1.0.34. The cross-library tables use each library’s defaults unless labeled otherwise.
 
 ```sh
@@ -14,109 +16,22 @@ bun bench all     # verify, build, run, memory, report
 
 `bench/` is its own workspace. The competitor libraries are its dev dependencies, so the root package stays free of them. Runnable entry points live in `scripts/`. Shared modules (`fixtures.ts`, `libs.ts`) stay at the top.
 
-## HEAD vs main
-
-**`main` (`65c08a9`) → PR #2 HEAD (`eca2bf1`)**. All 47 cases returned identical results and ran faster on both engines. The median reduction in elapsed time across cases was **34.3% on Node and 42.9% on Bun**. Process CPU time fell by a median of 35.6% and 43.6%, respectively. Node allocated less in **46 of 47** cases.
-
-Selected warm calls, **main → HEAD**. Lower is better. Speedup is main time divided by HEAD time, calculated before rounding.
-
-| Case                                 |               Node (ms) |                Bun (ms) |     Node allocation (B) |
-| :----------------------------------- | ----------------------: | ----------------------: | ----------------------: |
-| `chars` local insertion              |  7.709 → 0.176 (43.78×) |   3.858 → 0.567 (6.81×) |             528 → 2,552 |
-| `chars` 256K, 50 edits               |   1.610 → 0.455 (3.54×) |   1.288 → 0.379 (3.40×) |      1,098,162 → 35,108 |
-| `chars` 32K, 2,000 edits             | 32.046 → 23.389 (1.37×) | 26.218 → 17.973 (1.46×) |   1,609,361 → 1,470,071 |
-| `words` 256K, 50 edits               |   6.265 → 4.431 (1.41×) |   5.874 → 3.535 (1.66×) |     5,546,837 → 915,328 |
-| `lines` checker versions             | 13.635 → 10.695 (1.27×) |  12.332 → 9.327 (1.32×) |  10,124,245 → 6,780,709 |
-| `file` checker, 8,000 edits          | 57.584 → 37.809 (1.52×) | 44.418 → 31.834 (1.40×) | 31,521,528 → 16,261,832 |
-| `patch.create` local insertion       | 12.546 → 0.801 (15.65×) |  10.928 → 1.144 (9.55×) |      13,848,492 → 4,080 |
-| `patch.parse` checker, 8,000 edits   |   2.964 → 2.335 (1.27×) |   3.412 → 1.846 (1.85×) |   4,220,744 → 2,985,352 |
-| `patch.apply` local insertion        |   2.998 → 0.576 (5.21×) |   2.027 → 0.468 (4.33×) |       5,104,344 → 2,152 |
-| `patch.apply` local insertion + read |   3.219 → 0.798 (4.04×) |   2.174 → 0.805 (2.70×) |  11,155,992 → 6,053,496 |
-
-K = 1,024 UTF-16 units. “Checker versions” compares TypeScript’s `checker.ts` v5.8.3 and v5.9.2. “Local insertion” changes the first `return` after the midpoint of the older file (53,015 lines) to `returnX`. The extra `apply` + read control reads the middle character of the returned string to include deferred work. It is not part of the 47 cases.
-
-- **Allocation trade-off:** `chars` on the local insertion (`charsSparse`) used **2,024 B more per call**. The block scan creates temporary slices instead of comparing millions of individual code units. The whole call was 43.8× faster on Node and 6.8× faster on Bun. On 256K with 50 edits, avoiding full input copies cut `chars` allocation by 96.8%.
-- **Bundle cost:** minified and gzipped with Bun 1.4.5, `chars` alone grew from 3,492 to 4,041 B (+549 B). `chars`, `words` and `lines` together grew from 4,627 to 5,564 B (+937 B). These are the costs of the full change, not just block scanning.
-
-<details>
-<summary>All 47 cases: elapsed time in microseconds and Node allocation in bytes</summary>
-
-The 34 fixture comparisons include both default and `minimal: true` for `chars` and `words`. The remaining 13 are four local diffs and nine patch operations. Each cell is **main → HEAD**.
-
-| Case                                |               Node (µs) |                Bun (µs) |     Node allocation (B) |
-| :---------------------------------- | ----------------------: | ----------------------: | ----------------------: |
-| `chars` 64 units, 1 edit            |           0.274 → 0.128 |           0.134 → 0.109 |               528 → 504 |
-| `chars` 64 units, 1 edit, minimal   |           0.288 → 0.134 |           0.135 → 0.124 |               528 → 504 |
-| `chars` 1K, 5 edits                 |            11.10 → 7.27 |             9.02 → 4.91 |           8,538 → 1,988 |
-| `chars` 1K, 5 edits, minimal        |            11.17 → 7.53 |             8.91 → 4.92 |           8,538 → 1,988 |
-| `chars` 16K, 20 edits               |          141.58 → 75.40 |          124.26 → 57.65 |         82,332 → 12,200 |
-| `chars` 16K, 20 edits, minimal      |          141.35 → 75.91 |          126.98 → 58.05 |         82,332 → 12,200 |
-| `chars` 256K, 50 edits              |       1,609.78 → 454.58 |       1,287.83 → 379.07 |      1,098,162 → 35,108 |
-| `chars` 256K, 50 edits, minimal     |       1,612.93 → 450.45 |       1,352.08 → 380.97 |      1,098,162 → 35,108 |
-| `chars` 32K, 2,000 edits            |   32,046.14 → 23,389.03 |   26,217.86 → 17,972.62 |   1,609,361 → 1,470,071 |
-| `chars` 32K, 2,000 edits, minimal   | 383,756.79 → 269,327.62 | 311,735.83 → 182,601.92 |   1,705,633 → 1,469,751 |
-| `chars` 2K unrelated                |     7,234.51 → 5,021.67 |     5,570.53 → 3,942.81 |       231,820 → 215,744 |
-| `chars` 2K unrelated, minimal       |   23,791.79 → 15,141.35 |   19,562.40 → 10,238.24 |       233,300 → 217,080 |
-| `words` 1K, 5 edits                 |           19.76 → 11.31 |            14.96 → 7.34 |          23,362 → 6,180 |
-| `words` 1K, 5 edits, minimal        |           19.45 → 11.80 |            15.00 → 7.43 |          23,362 → 6,180 |
-| `words` 16K, 20 edits               |         256.45 → 167.27 |         258.17 → 120.18 |        298,006 → 71,380 |
-| `words` 16K, 20 edits, minimal      |         257.70 → 171.09 |         258.16 → 120.63 |        298,006 → 71,380 |
-| `words` 256K, 50 edits              |     6,264.93 → 4,430.84 |     5,873.94 → 3,535.13 |     5,546,837 → 915,328 |
-| `words` 256K, 50 edits, minimal     |     6,252.77 → 4,429.62 |     6,102.80 → 3,481.84 |     5,546,837 → 915,328 |
-| `words` 64K, 3,000 edits            |   16,160.23 → 12,813.44 |   13,331.55 → 10,222.12 |   4,028,168 → 2,910,308 |
-| `words` 64K, 3,000 edits, minimal   |   73,021.02 → 55,221.11 |   51,284.95 → 34,613.49 |   4,117,808 → 2,914,732 |
-| `words` 2K unrelated                |       1,141.53 → 782.99 |         922.51 → 600.14 |       233,805 → 170,061 |
-| `words` 2K unrelated, minimal       |       1,153.12 → 777.66 |         941.70 → 532.52 |       233,805 → 170,061 |
-| `lines` 100 lines, 3 edits          |             8.80 → 6.47 |             4.57 → 3.62 |           9,869 → 6,496 |
-| `lines` 2,000 lines, 30 edits       |         137.63 → 102.89 |          109.29 → 73.96 |       184,687 → 133,532 |
-| `lines` 2,000 lines, 400 edits      |         582.05 → 452.96 |         499.35 → 387.40 |       500,105 → 345,433 |
-| `lines` 2,000 unrelated lines       |       1,307.11 → 923.13 |       1,063.43 → 780.46 |       507,989 → 391,469 |
-| `lines` checker versions            |   13,635.49 → 10,694.65 |    12,332.09 → 9,326.89 |  10,124,245 → 6,780,709 |
-| `lines` checker, 8,000 edits        |   28,940.69 → 23,473.31 |   22,643.10 → 20,276.35 |  12,632,040 → 8,564,648 |
-| `file` 100 lines, 3 edits           |             8.99 → 6.67 |             4.90 → 3.73 |          10,525 → 7,152 |
-| `file` 2,000 lines, 30 edits        |         213.28 → 148.41 |          175.07 → 99.08 |       296,935 → 161,120 |
-| `file` 2,000 lines, 400 edits       |     1,917.16 → 1,013.00 |       1,326.36 → 781.80 |     1,451,657 → 726,981 |
-| `file` 2,000 unrelated lines        |    11,001.06 → 6,097.15 |     7,984.84 → 5,245.42 |   3,500,682 → 2,079,810 |
-| `file` checker versions             |   18,113.62 → 13,961.10 |   17,362.95 → 12,781.48 |  12,848,204 → 7,986,705 |
-| `file` checker, 8,000 edits         |   57,584.47 → 37,808.77 |   44,418.16 → 31,833.58 | 31,521,528 → 16,261,832 |
-| `chars` local insertion             |       7,708.91 → 176.07 |       3,858.07 → 566.61 |             528 → 2,552 |
-| `words` local insertion             |       7,843.22 → 178.59 |       3,861.64 → 574.04 |           3,752 → 3,668 |
-| `lines` local insertion             |       7,789.68 → 176.48 |       3,870.35 → 566.56 |           3,804 → 2,680 |
-| `file` local insertion              |       9,971.86 → 182.85 |       3,894.06 → 572.50 |          15,832 → 6,012 |
-| `patch.create` local insertion      |      12,546.11 → 801.47 |    10,928.48 → 1,144.25 |      13,848,492 → 4,080 |
-| `patch.parse` local insertion       |           0.780 → 0.511 |           0.651 → 0.419 |           1,536 → 1,136 |
-| `patch.apply` local insertion       |       2,998.07 → 575.66 |       2,026.62 → 468.42 |       5,104,344 → 2,152 |
-| `patch.create` checker versions     |   18,651.76 → 12,254.25 |   20,188.68 → 10,813.44 |  23,892,005 → 7,096,909 |
-| `patch.parse` checker versions      |         147.94 → 110.00 |          181.54 → 93.38 |       314,288 → 210,632 |
-| `patch.apply` checker versions      |     3,596.85 → 1,477.45 |     2,338.02 → 1,290.45 |     5,984,912 → 398,816 |
-| `patch.create` checker, 8,000 edits |   46,139.85 → 29,143.72 |   36,697.84 → 24,042.93 | 30,503,296 → 12,833,392 |
-| `patch.parse` checker, 8,000 edits  |     2,963.70 → 2,335.12 |     3,412.12 → 1,846.21 |   4,220,744 → 2,985,352 |
-| `patch.apply` checker, 8,000 edits  |    15,002.92 → 7,717.87 |     9,590.17 → 6,443.65 |  17,104,640 → 5,766,168 |
-
-</details>
-
-**How we measured.** Linux x64 VM (AMD EPYC 9V74, 2 vCPUs), Node v26.15.0 and Bun 1.4.5. We built the two revisions separately and alternated which build ran first. Each side used five fresh processes per case with at least 520 ms of warm-up and nine calibrated batches per process. We took the median of the five process medians, then the median percentage change across cases, weighting each case equally. Fixture setup and imports were outside timing. `parse` and `apply` used the same patch text generated by main. CPU time includes process user and system time.
-
-Allocation is the median of 11 warm `heapUsed + arrayBuffers` deltas in a separate Node process, including the result, after subtracting an empty call. We forced GC before sampling and excluded calls overlapping GC. This estimates allocation, not peak or retained memory. The results are local measurements, not guarantees.
-
-**Cross-checks.** The median of five in-process mitata runs also favored HEAD in all 47 cases on both engines, though individual runs varied. With three processes per build, elapsed time also fell on all 27 Node v24.24.0 spot checks and 42 extra cases on Node 26 and Bun. Cachegrind counted 158.86M → 1.10M instruction references for the local `chars` insertion and 30.66M → 9.35M for `chars` at 256K / 50 edits. These are instrumented Node counts, not hardware counters. Timing runs were uninstrumented.
-
 ## Comparing two builds
 
 `bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, one localized edit in `checker.ts` with all four diff methods, and patch creation, parsing and application. The latter two use the same prebuilt patch. This comparison doesn't need the other libraries or overwrite `results/`.
 
-From the project root, with dependencies installed:
+From the project root, with dependencies installed, set `revision` to any compatible commit or tag and run:
 
 ```sh
 before=$(mktemp -d)
-git archive 65c08a9 src package.json | tar -x -C "$before"
+git archive "$revision" src package.json | tar -x -C "$before"
 (cd "$before" && bun build src/index.ts src/patch.ts --outdir dist --splitting)
 bun run build
 bun bench compare "$before/dist"
 (cd bench && node out/compare.js "$before/dist")
 ```
 
-Use any compatible revision in place of `65c08a9`. For small differences, repeat the run and check both engines. This command reports in-process mitata averages, not the isolated medians or allocation estimates above. The cross-library results below are from `bun bench all`.
+For small differences, repeat the run and check both engines. This command reports in-process mitata averages. The [per-call results](results.md) use isolated processes and medians. The cross-library results below are from `bun bench all`.
 
 ## Method
 
