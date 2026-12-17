@@ -286,10 +286,18 @@ function shift(out: Change[], i: number, cut: Cut): void {
   }
   if (best === base) return;
 
-  let all = l + e + r;
-  out[i - 1]![1] = all.slice(0, best);
-  out[i]![1] = all.slice(best, best + n);
-  out[i + 1]![1] = all.slice(best + n);
+  // The skipped units match across the edit, so moving the cut rotates e.
+  // Avoid flattening both equal runs just to move a short fragment.
+  let delta = best - base;
+  if (delta > 0) {
+    out[i - 1]![1] = l + r.slice(0, delta);
+    out[i + 1]![1] = r.slice(delta);
+  } else {
+    out[i - 1]![1] = l.slice(0, best);
+    out[i + 1]![1] = l.slice(best) + r;
+  }
+  let at = delta % n;
+  if (at) out[i]![1] = e.slice(at) + e.slice(0, at);
 }
 
 function add(out: Change[], op: Op, text: string): void {
