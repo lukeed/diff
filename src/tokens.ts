@@ -16,10 +16,13 @@ export type Table = {
 
 /** Gives equal strings equal integer IDs. Hashes from the flat source string, which is faster than reading a slice. `hint` is the expected token count. */
 export function table(hint: number): Table {
-  let texts: string[] = [];
-  let hashes: number[] = [];
+  // The hint counts both sides. Reserve space for half as many distinct tokens
+  // and grow the hashes with the slots, keeping load at or below 50%.
+  let texts = new Array<string>(Math.ceil(hint / 2));
+  let count = 0;
   let mask = 63;
-  while (mask < 2 * hint) mask = mask * 2 + 1;
+  while (mask < hint) mask = mask * 2 + 1;
+  let hashes = new Int32Array((mask + 1) / 2);
   let slots = new Int32Array(mask + 1);
   let samples = SAMPLES;
   let misses = 0;
@@ -35,7 +38,7 @@ export function table(hint: number): Table {
 
   let rebuild = () => {
     slots = new Int32Array(mask + 1);
-    for (let id = 0; id < hashes.length; id++) {
+    for (let id = 0; id < count; id++) {
       let i = hashes[id]! & mask;
       while (slots[i]) i = (i + 1) & mask;
       slots[i] = id + 1;
@@ -47,21 +50,24 @@ export function table(hint: number): Table {
     for (let i = h & mask; ; i = (i + 1) & mask) {
       let slot = slots[i]!;
       if (slot === 0) {
-        let next = texts.length;
-        texts.push(text);
-        hashes.push(h);
+        let next = count++;
+        texts[next] = text;
+        hashes[next] = h;
         slots[i] = next + 1;
-        if (texts.length * 2 > mask) {
+        if (count === hashes.length) {
           mask = mask * 2 + 1;
+          let grown = new Int32Array(hashes.length * 2);
+          grown.set(hashes);
+          hashes = grown;
           rebuild();
         }
         return next;
       }
       if (hashes[slot - 1] !== h) continue;
       if (texts[slot - 1] === text) return slot - 1;
-      if (++misses > 64 + (texts.length >> 3) && samples !== Infinity) {
+      if (++misses > 64 + (count >> 3) && samples !== Infinity) {
         samples = Infinity;
-        for (let k = 0; k < texts.length; k++)
+        for (let k = 0; k < count; k++)
           hashes[k] = hash(texts[k]!, 0, texts[k]!.length);
         rebuild();
         return id(text, s, start);
@@ -69,7 +75,7 @@ export function table(hint: number): Table {
     }
   };
 
-  return { id, size: () => texts.length };
+  return { id, size: () => count };
 }
 
 export function isHigh(c: number): boolean {
