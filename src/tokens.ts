@@ -97,15 +97,18 @@ const ASCII = Uint8Array.from({ length: 128 }, (_, c) =>
       : PUNCT,
 );
 
-const CLASSES = new Map<number, number>();
+// Lazy 2 KiB pages keep even the highest code point within a small index.
+// Zero means not classified yet.
+const CLASSES: Uint8Array[] = [];
 
 function classify(cp: number): number {
   if (cp < 128) return ASCII[cp]!;
-  let kind = CLASSES.get(cp);
-  if (kind !== undefined) return kind;
+  let page = (CLASSES[cp >> 11] ??= new Uint8Array(2048));
+  let cached = page[cp & 2047]!;
+  if (cached) return cached - 1;
   let ch = String.fromCodePoint(cp);
-  kind = WORD_RE.test(ch) ? WORD : SPACE_RE.test(ch) ? SPACE : PUNCT;
-  CLASSES.set(cp, kind);
+  let kind = WORD_RE.test(ch) ? WORD : SPACE_RE.test(ch) ? SPACE : PUNCT;
+  page[cp & 2047] = kind + 1;
   return kind;
 }
 
