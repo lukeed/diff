@@ -331,6 +331,23 @@ describe("lines", () => {
 });
 
 describe("long common runs", () => {
+  test("skips only verified matches on shifted diagonals", () => {
+    let mid = "x".repeat(4095) + "😀" + "y".repeat(8200);
+    let a = "start:A" + mid + "B:end";
+    let b = "start:123" + mid + "4:end";
+    for (let minimal of MODES) {
+      expect(diff.chars(a, b, { minimal })).toEqual([
+        [0, "start:"],
+        [-1, "A"],
+        [1, "123"],
+        [0, mid],
+        [-1, "B"],
+        [1, "4"],
+        [0, ":end"],
+      ]);
+    }
+  });
+
   test("stops at the first mismatch, even at a block boundary", () => {
     for (let n of [4095, 4096, 4097, 12287, 12288, 65536]) {
       let head = "a".repeat(n),
