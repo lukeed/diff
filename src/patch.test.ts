@@ -138,6 +138,22 @@ describe("apply", () => {
     );
   });
 
+  test("prefers earlier ties and carries a backward shift to the next hunk", () => {
+    let diff = "--- a\n+++ b\n@@ -2 +2 @@\n-x\n+y\n@@ -4 +4 @@\n-x\n+z\n";
+    expect(patch.apply("x\na\nx\nx\n", diff)).toBe("y\na\nz\nx\n");
+  });
+
+  test("relocates from EOF without matching a partial line or reusing a line", () => {
+    let header = "--- a\n+++ b\n@@ -8 +8 @@\n";
+    expect(patch.apply("\nx\nlast", header + "-x\n+y\n")).toBe("\ny\nlast");
+    let missing = header + "-x\n\\ No newline at end of file\n+y\n";
+    expect(patch.apply("\nx", missing)).toBe("\ny\n");
+    expect(patch.apply("\nxy", missing)).toBeUndefined();
+    expect(
+      patch.apply("x\n", header + "-x\n+y\n@@ -9 +9 @@\n-x\n+z\n"),
+    ).toBeUndefined();
+  });
+
   test("fails on conflicts", () => {
     let diff = patch.create(OLD, OLD.replace("five", "FIVE"));
     expect(patch.apply(OLD.replace("five", "5"), diff)).toBeUndefined();
