@@ -177,8 +177,7 @@ export function parse(text: string): Patch | undefined {
     hunks: [],
   };
 
-  row = read();
-  while (row !== undefined) {
+  while ((row = read()) !== undefined) {
     let header = HEADER.exec(row);
     if (!header)
       return row.trim() || text.slice(pos).trim() ? undefined : patch;
@@ -191,30 +190,32 @@ export function parse(text: string): Patch | undefined {
     };
     let oldLeft = hunk.oldLines,
       newLeft = hunk.newLines;
-    // Keep the next header as lookahead. A marker can follow the last body line.
-    for (
-      row = read();
-      row !== undefined && (oldLeft > 0 || newLeft > 0 || row[0] === "\\");
-      row = read()
+    // A no-newline marker can still follow the last body row.
+    while (
+      pos < text.length &&
+      (oldLeft > 0 || newLeft > 0 || text.charCodeAt(pos) === 92)
     ) {
-      // Inspect the prefix once: backslash marker, space, minus or plus.
-      let op = row.charCodeAt(0);
-      if (op === 92) {
+      // Read the prefix on the source, not a freshly sliced row.
+      let op = text.charCodeAt(pos);
+      let line = read()!;
+      if (op === 32)
+        (oldLeft--, newLeft--); // context
+      else if (op === 45)
+        oldLeft--; // -
+      else if (op === 43)
+        newLeft--; // +
+      else if (op === 92) {
         let prev = hunk.lines.length - 1;
         if (prev < 0) return;
         hunk.lines[prev] = hunk.lines[prev]!.replace(/\n$/, "");
         continue;
-      }
-
-      if (op === 32) (oldLeft--, newLeft--);
-      else if (op === 45) oldLeft--;
-      else if (op === 43) newLeft--;
-      else if (row === "\n") {
-        row = " \n";
+      } else if (op === 10) {
+        hunk.lines.push(" \n");
         oldLeft--;
         newLeft--;
+        continue;
       } else return;
-      hunk.lines.push(row);
+      hunk.lines.push(line);
     }
     if (oldLeft !== 0 || newLeft !== 0) return;
     patch.hunks.push(hunk);
