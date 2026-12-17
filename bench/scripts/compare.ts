@@ -59,7 +59,9 @@ let local = {
   a,
   b: a.slice(0, mid) + "X" + a.slice(mid),
 };
-compare("lines", local, (build) => build.lines(local.a, local.b));
+for (let kind of ["chars", "words", "lines", "file"] as const) {
+  compare(kind, local, (build) => build[kind](local.a, local.b));
+}
 for (let c of [local, checker, inputs.lines[5]!]) {
   let text = before.create(c.a, c.b);
   compare("create", c, (build) => build.create(c.a, c.b));
