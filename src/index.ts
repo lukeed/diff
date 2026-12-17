@@ -343,16 +343,13 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     if (len === 1) return replace(a, b, lo, lo + n, lo + m);
   }
 
-  let ua = new Uint16Array(n);
-  let ub = new Uint16Array(m);
-  for (let i = 0; i < n; i++) ua[i] = a.charCodeAt(lo + i);
-  for (let i = 0; i < m; i++) ub[i] = b.charCodeAt(lo + i);
-
-  let steps = core.greedy16(ua, ub, core.limit(n + m));
+  let steps = core.greedyChars(a, b, lo, n, m, core.limit(n + m));
   if (steps) return slide(hunks(a, b, lo, steps), unitCut);
 
-  let xa = Int32Array.from(ua);
-  let xb = Int32Array.from(ub);
+  let xa = new Int32Array(n);
+  let xb = new Int32Array(m);
+  for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
+  for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
 
   let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal, true);
 
