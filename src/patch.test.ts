@@ -46,6 +46,23 @@ describe("create", () => {
     expect(patch.create("a\n", "")).toBe("--- a\n+++ b\n@@ -1 +0,0 @@\n-a\n");
   });
 
+  test("merges touching context and skips the middle of a wider gap", () => {
+    let old = "1\n2\n3\n4\n5\n6\n7\n8\n9";
+    let next = "A\n2\n3\nD\n5\n6\n7\nH\n9";
+    expect(patch.create(old, next, { context: 1 })).toBe(
+      "--- a\n+++ b\n@@ -1,5 +1,5 @@\n-1\n+A\n 2\n 3\n-4\n+D\n 5\n" +
+        "@@ -7,3 +7,3 @@\n 7\n-8\n+H\n 9\n\\ No newline at end of file\n",
+    );
+  });
+
+  test("zero context uses the previous line for an empty range", () => {
+    let old = "a\nb\nc\n",
+      next = "a\nx\nb\n";
+    expect(patch.create(old, next, { context: 0 })).toBe(
+      "--- a\n+++ b\n@@ -1,0 +2 @@\n+x\n@@ -3 +3,0 @@\n-c\n",
+    );
+  });
+
   test("no changes", () => {
     expect(patch.create(OLD, OLD)).toBe("");
   });
