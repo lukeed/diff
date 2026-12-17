@@ -32,17 +32,6 @@ export namespace Patch {
 const MARKER = "\\ No newline at end of file";
 const HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 
-function split(text: string): string[] {
-  let out: string[] = [];
-  let pos = 0;
-  while (pos < text.length) {
-    let next = text.indexOf("\n", pos) + 1 || text.length;
-    out.push(text.slice(pos, next));
-    pos = next;
-  }
-  return out;
-}
-
 function range(start: number, count: number): string {
   return count === 1 ? `${start}` : `${start},${count}`;
 }
@@ -156,25 +145,43 @@ export function create(a: string, b: string, options?: Patch.Options): string {
  * ```
  */
 export function parse(text: string): Patch | undefined {
-  let rows = split(text);
-  let i = 0;
-  while (i < rows.length && !rows[i]!.startsWith("--- ")) i++;
-  if (!rows[i + 1]?.startsWith("+++ ")) return;
-  let name = (row: string) =>
-    row
-      .slice(4)
-      .replace(/\r?\n$/, "")
-      .split("\t")[0]!;
+  let pos = 0;
+  function read(): string | undefined {
+    if (pos >= text.length) return;
+    let start = pos;
+    pos = text.indexOf("\n", start) + 1 || text.length;
+    return text.slice(start, pos);
+  }
+
+  let row = read();
+  while (row !== undefined && !row.startsWith("--- ")) row = read();
+  const to = read();
+  if (row === undefined || !to?.startsWith("+++ ")) return;
+
+  // Optional timestamps start at a tab. Strip only the line terminator.
+  function name(row: string): string {
+    let end = row.indexOf("\t", 4);
+    if (end < 0) {
+      end = row.length;
+      if (row.charCodeAt(end - 1) === 10) {
+        end--;
+        if (row.charCodeAt(end - 1) === 13) end--;
+      }
+    }
+    return row.slice(4, end);
+  }
+
   let patch: Patch = {
-    from: name(rows[i]!),
-    to: name(rows[i + 1]!),
+    from: name(row),
+    to: name(to),
     hunks: [],
   };
 
-  for (i += 2; i < rows.length;) {
-    let header = HEADER.exec(rows[i]!);
+  row = read();
+  while (row !== undefined) {
+    let header = HEADER.exec(row);
     if (!header)
-      return rows.slice(i).every((row) => !row.trim()) ? patch : undefined;
+      return row.trim() || text.slice(pos).trim() ? undefined : patch;
     let hunk: Patch.Hunk = {
       oldStart: Number(header[1]),
       oldLines: header[2] === undefined ? 1 : Number(header[2]),
@@ -184,24 +191,29 @@ export function parse(text: string): Patch | undefined {
     };
     let oldLeft = hunk.oldLines,
       newLeft = hunk.newLines;
+    // Keep the next header as lookahead. A marker can follow the last body line.
     for (
-      i++;
-      i < rows.length &&
-      (oldLeft > 0 || newLeft > 0 || rows[i]!.startsWith("\\"));
-      i++
+      row = read();
+      row !== undefined && (oldLeft > 0 || newLeft > 0 || row[0] === "\\");
+      row = read()
     ) {
-      let row = rows[i]!;
-      if (row.startsWith("\\")) {
+      // Inspect the prefix once: backslash marker, space, minus or plus.
+      let op = row.charCodeAt(0);
+      if (op === 92) {
         let prev = hunk.lines.length - 1;
         if (prev < 0) return;
         hunk.lines[prev] = hunk.lines[prev]!.replace(/\n$/, "");
         continue;
       }
-      if (row === "\n") row = " \n";
-      if (row[0] === " ") (oldLeft--, newLeft--);
-      else if (row[0] === "-") oldLeft--;
-      else if (row[0] === "+") newLeft--;
-      else return;
+
+      if (op === 32) (oldLeft--, newLeft--);
+      else if (op === 45) oldLeft--;
+      else if (op === 43) newLeft--;
+      else if (row === "\n") {
+        row = " \n";
+        oldLeft--;
+        newLeft--;
+      } else return;
       hunk.lines.push(row);
     }
     if (oldLeft !== 0 || newLeft !== 0) return;
@@ -211,11 +223,13 @@ export function parse(text: string): Patch | undefined {
 }
 
 /** End offset of a complete line-for-line match, or -1. */
-function fit(source: string, pos: number, before: string[]): number {
-  for (let line of before) {
+function fit(source: string, pos: number, rows: string[]): number {
+  for (let row of rows) {
+    if (row.charCodeAt(0) === 43) continue; // +
     if (pos >= source.length) return -1;
     let end = source.indexOf("\n", pos) + 1 || source.length;
-    if (source.slice(pos, end) !== line) return -1;
+    if (end - pos !== row.length - 1 || source.slice(pos, end) !== row.slice(1))
+      return -1;
     pos = end;
   }
   return pos;
@@ -246,15 +260,10 @@ export function apply(
   let out = "",
     done = 0,
     used = 0,
+    start = 0,
     shift = 0;
   for (const hunk of parsed.hunks) {
-    let before: string[] = [],
-      after = "";
-    for (const row of hunk.lines) {
-      const text = row.slice(1);
-      if (row[0] !== "+") before.push(text);
-      if (row[0] !== "-") after += text;
-    }
+    let rows = hunk.lines;
     let original = hunk.oldLines ? hunk.oldStart - 1 : hunk.oldStart;
     let expected = original + shift;
     // Begin at the expected line or the closest legal cursor, whichever exists.
@@ -265,7 +274,7 @@ export function apply(
       ++at;
     }
 
-    let end = fit(source, pos, before);
+    let end = fit(source, pos, rows);
     if (end < 0) {
       // Check the earlier position first on ties. Never reuse consumed lines.
       let lo = pos,
@@ -273,7 +282,7 @@ export function apply(
       for (let d = 1; lo > used || hi < source.length; d++) {
         if (lo > used) {
           lo = lo < 2 ? 0 : source.lastIndexOf("\n", lo - 2) + 1;
-          end = fit(source, lo, before);
+          end = fit(source, lo, rows);
           if (end >= 0) {
             pos = lo;
             at -= d;
@@ -282,7 +291,7 @@ export function apply(
         }
         if (hi < source.length) {
           hi = source.indexOf("\n", hi) + 1 || source.length;
-          end = fit(source, hi, before);
+          end = fit(source, hi, rows);
           if (end >= 0) {
             pos = hi;
             at += d;
@@ -292,10 +301,24 @@ export function apply(
       }
       if (end < 0) return;
     }
-    out += source.slice(used, pos) + after;
-    done = at + before.length;
+
+    // Keep matching context in the pending source slice, even across hunks.
+    // Only deletions and insertions interrupt it.
+    done = at;
+    for (let row of rows) {
+      let op = row.charCodeAt(0);
+      if (op === 43 || op === 45) {
+        if (start < pos) out += source.slice(start, pos);
+        if (op === 43) out += row.slice(1);
+        start = op === 43 ? pos : pos + row.length - 1;
+      }
+      if (op !== 43) {
+        pos += row.length - 1;
+        done++;
+      }
+    }
     used = end;
     shift = at - original;
   }
-  return out + source.slice(used);
+  return out + source.slice(start);
 }

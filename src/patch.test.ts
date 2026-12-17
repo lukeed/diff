@@ -161,6 +161,18 @@ describe("apply", () => {
 });
 
 describe("parse edge cases", () => {
+  test("keeps lookahead across a marker, a second hunk, and trailing whitespace", () => {
+    let text =
+      "preamble\n--- a\tdate\n+++ b\n@@ -1 +1 @@\n-old\n+new\n\\ No newline at end of file\n@@ -4 +4 @@\n\n\t\n";
+    let parsed = patch.parse(text)!;
+    expect(parsed.from).toBe("a");
+    expect(parsed.hunks.map((h) => h.lines)).toEqual([
+      ["-old\n", "+new"],
+      [" \n"],
+    ]);
+    expect(patch.parse(text + "unexpected\n")).toBeUndefined();
+  });
+
   test("ignores trailing blank lines", () => {
     let diff = patch.create("a\n", "b\n") + "\n\n";
     expect(patch.apply("a\n", diff)).toBe("b\n");
