@@ -327,6 +327,21 @@ describe("lines trimming", () => {
 });
 
 describe("fallback past the greedy limit", () => {
+  test("a large length difference can disappear after filtering one-sided tokens", () => {
+    let gone = "gone\n".repeat(70);
+    expect(diff.lines(gone + "left\nright\n", "right\nleft\n")).toEqual([
+      [-1, gone + "left\n"],
+      [0, "right\n"],
+      [1, "left\n"],
+    ]);
+    expect(diff.lines("right\nleft\n", gone + "left\nright\n")).toEqual([
+      [-1, "right\n"],
+      [1, gone],
+      [0, "left\n"],
+      [1, "right\n"],
+    ]);
+  });
+
   test("words and lines stay valid and minimal", () => {
     let rand = rng(8);
     let cases = [
