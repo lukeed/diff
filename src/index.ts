@@ -25,7 +25,10 @@ export type Options = {
 
 function prefix(a: string, b: string): number {
   let max = Math.min(a.length, b.length);
-  let i = 0;
+  let i =
+    max >= 4096 && a.charCodeAt(0) === b.charCodeAt(0)
+      ? core.blocks(a, b, 0, 0, max)
+      : 0;
   while (i < max && a.charCodeAt(i) === b.charCodeAt(i)) i++;
   return i;
 }
@@ -33,9 +36,33 @@ function prefix(a: string, b: string): number {
 function suffix(a: string, b: string, max: number): number {
   let n = a.length,
     m = b.length;
-  let i = 0;
+  let i =
+    max >= 4096 && a.charCodeAt(n - 1) === b.charCodeAt(m - 1)
+      ? core.blocks(a, b, n, m, max, true)
+      : 0;
   while (i < max && a.charCodeAt(n - 1 - i) === b.charCodeAt(m - 1 - i)) i++;
   return i;
+}
+
+/** The entire trimmed span is an edit. No sequence or change flags needed. */
+function replace(
+  a: string,
+  b: string,
+  lo: number,
+  hiA: number,
+  hiB: number,
+): Change[] {
+  let out: Change[] = [];
+  if (lo) out.push([EQUAL, a.slice(0, lo)]);
+  if (lo < hiA) out.push([DELETE, a.slice(lo, hiA)]);
+  if (lo < hiB) out.push([INSERT, b.slice(lo, hiB)]);
+  if (hiA < a.length) out.push([EQUAL, a.slice(hiA)]);
+  return out;
+}
+
+function oneLine(s: string, start: number, end: number): boolean {
+  let nl = s.indexOf("\n", start);
+  return nl < 0 || nl + 1 === end;
 }
 
 function emit(
@@ -296,29 +323,24 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   let n = a.length - tail - lo;
   let m = b.length - tail - lo;
 
-  let at =
-    n === m
-      ? -1
-      : n < m
-        ? b.indexOf(a.slice(lo, lo + n), lo)
-        : a.indexOf(b.slice(lo, lo + m), lo);
-  if (at > lo + Math.abs(n - m)) at = -1;
-  if (at >= 0 || n === 1 || m === 1) {
-    let out: Change[] = [];
-    add(out, EQUAL, a.slice(0, lo));
-    if (at < 0) {
-      add(out, DELETE, a.slice(lo, lo + n));
-      add(out, INSERT, b.slice(lo, lo + m));
-    } else {
+  if (!n || !m || (n === 1 && m === 1))
+    return replace(a, b, lo, lo + n, lo + m);
+  if (n !== m) {
+    let long = n < m ? b : a,
+      short = n < m ? a : b;
+    let len = Math.min(n, m);
+    let at = long.indexOf(short.slice(lo, lo + len), lo);
+    if (at >= lo && at <= lo + Math.abs(n - m)) {
+      let out: Change[] = [];
       let op: Op = n < m ? INSERT : DELETE;
-      let long = n < m ? b : a;
-      let len = Math.min(n, m);
+      add(out, EQUAL, a.slice(0, lo));
       add(out, op, long.slice(lo, at));
       add(out, EQUAL, long.slice(at, at + len));
       add(out, op, long.slice(at + len, lo + Math.max(n, m)));
+      add(out, EQUAL, a.slice(a.length - tail));
+      return out;
     }
-    add(out, EQUAL, a.slice(a.length - tail));
-    return out;
+    if (len === 1) return replace(a, b, lo, lo + n, lo + m);
   }
 
   let ua = new Uint16Array(n);
@@ -427,6 +449,8 @@ export function lines(a: string, b: string): Change[] {
     hiA = n - tail;
   let hiB = m - (n - hiA);
 
+  if (hiA === lo || hiB === lo || (oneLine(a, lo, hiA) && oneLine(b, lo, hiB)))
+    return replace(a, b, lo, hiA, hiB);
   let [sa, ta] = tokens.lines(a, lo, hiA);
   let [sb, tb] = tokens.lines(b, lo, hiB);
   return emit(a, b, ta, tb, lo, lo, ...sequence(a, sa, ta, b, sb, tb, false));

@@ -266,6 +266,32 @@ function environment(minimal: boolean, ndiags: number): Env {
   };
 }
 
+/** Compare long equal runs in native string operations. The caller scans the remaining <512 units. */
+export function blocks(
+  a: string,
+  b: string,
+  x: number,
+  y: number,
+  max: number,
+  back = false,
+): number {
+  let n = 0,
+    size = 4096,
+    growing = true;
+  while (size >= 512) {
+    let at = back ? -n - size : n;
+    if (
+      n + size <= max &&
+      a.slice(x + at, x + at + size) === b.slice(y + at, y + at + size)
+    )
+      n += size;
+    else growing = false;
+    // Double until a block fails, then bisect that block without skipping the mismatch.
+    size = growing ? size * 2 : size / 2;
+  }
+  return n;
+}
+
 /**
  * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
  * linear-space search when D is small. Each edit changes the length by one, so
