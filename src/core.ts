@@ -298,11 +298,9 @@ export function blocks(
 /** Keep the last buffer that fits, even if a later row of this search needs a larger one. */
 function grow(
   trace: Int32Array<ArrayBuffer>,
-  dmax: number,
+  max: number,
 ): Int32Array<ArrayBuffer> {
-  let next = new Int32Array(
-    Math.min(trace.length * 4, ((dmax + 1) * (dmax + 2)) / 2),
-  );
+  let next = new Int32Array(Math.min(trace.length * 4, max));
   next.set(trace);
   if (next.length <= KEEP) scratch = next;
   return next;
@@ -313,9 +311,14 @@ function grow(
  * linear-space search when D is small. Each edit changes the length by one, so
  * the length difference alone can rule out a solution within `dmax` edits.
  *
- * Row d starts at d*(d+1)/2. Of the 2*d+1 diagonals only d+1 have the right
- * parity: p deletions and d-p insertions put us on k=2*p-d. Read the previous
- * row directly instead of allocating a frontier and copying it at every depth.
+ * At depth d, p deletions and d-p insertions put us on diagonal k=2*p-d.
+ * To finish within the budget, p and d-p must each fit their final counts:
+ * deletes + inserts <= dmax, deletes - inserts = n - m. No predecessor of a
+ * retained point is pruned, since the counts can only increase.
+ *
+ * Pack those rows consecutively. For index base+p the base moves by
+ * last(d-1) + 1 - first(d), also used in reverse by backtrack. The total
+ * storage is at most (deletes+1)*(inserts+1), one slot per feasible pair.
  * The three loops differ only in how they extend a match; keep them monomorphic.
  */
 export function greedy(
@@ -326,17 +329,26 @@ export function greedy(
   let n = a.length,
     m = b.length;
   if (Math.abs(n - m) > dmax) return;
+  let deletes = (dmax + n - m) >> 1,
+    inserts = (dmax + m - n) >> 1;
   let trace = scratch;
   let base = 0;
-  for (let d = 0; d <= dmax; d++) {
-    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
-    for (let p = 0; p <= d; p++) {
+  for (let d = 0; d <= deletes + inserts; d++) {
+    let first = Math.max(0, d - inserts),
+      last = Math.min(d, deletes);
+    let prev = base;
+    base += Math.min(d, deletes + 1) - first;
+    if (base + last >= trace.length)
+      trace = grow(trace, (deletes + 1) * (inserts + 1));
+    let left = first ? trace[prev + first - 1]! : -1;
+    for (let p = first; p <= last; p++) {
       let k = 2 * p - d;
-      let down = p < d ? trace[base - d + p]! : -1,
-        right = p > 0 ? trace[base - d + p - 1]! : -1;
-      if (down >= 0 && down - k > m) down = -1;
+      let down = p < d ? trace[prev + p]! : -1,
+        right = left;
+      left = down;
+      if (down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
-      let x = d === 0 ? 0 : down >= right ? down : right;
+      let x = d === 0 ? 0 : Math.max(down, right);
       if (x < 0) {
         trace[base + p] = -1;
         continue;
@@ -344,42 +356,65 @@ export function greedy(
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       trace[base + p] = x;
-      if (x === n && y === m) return backtrack(trace, d, n, m);
+      if (x === n && y === m)
+        return backtrack(trace, d, n, m, base, deletes, inserts);
     }
-    base += d + 1;
   }
 }
 
-/** `greedy` for UTF-16 code units. Half the memory of `Int32Array`; a separate copy keeps both monomorphic. */
-export function greedy16(
-  a: Uint16Array,
-  b: Uint16Array,
+/** Walk the original strings. Only a failed greedy search needs integer copies. */
+export function greedyChars(
+  a: string,
+  b: string,
+  lo: number,
+  n: number,
+  m: number,
   dmax: number,
 ): Int32Array | undefined {
-  let n = a.length,
-    m = b.length;
   if (Math.abs(n - m) > dmax) return;
+  let deletes = (dmax + n - m) >> 1,
+    inserts = (dmax + m - n) >> 1;
+  let endA = lo + n,
+    endB = lo + m;
   let trace = scratch;
   let base = 0;
-  for (let d = 0; d <= dmax; d++) {
-    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
-    for (let p = 0; p <= d; p++) {
+  for (let d = 0; d <= deletes + inserts; d++) {
+    let first = Math.max(0, d - inserts),
+      last = Math.min(d, deletes);
+    let prev = base;
+    base += Math.min(d, deletes + 1) - first;
+    if (base + last >= trace.length)
+      trace = grow(trace, (deletes + 1) * (inserts + 1));
+    let left = first ? trace[prev + first - 1]! : -1;
+    for (let p = first; p <= last; p++) {
       let k = 2 * p - d;
-      let down = p < d ? trace[base - d + p]! : -1,
-        right = p > 0 ? trace[base - d + p - 1]! : -1;
-      if (down >= 0 && down - k > m) down = -1;
+      let down = p < d ? trace[prev + p]! : -1,
+        right = left;
+      left = down;
+      if (down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
-      let x = d === 0 ? 0 : down >= right ? down : right;
+      let x = d === 0 ? 0 : Math.max(down, right);
       if (x < 0) {
         trace[base + p] = -1;
         continue;
       }
+      x += lo;
       let y = x - k;
-      while (x < n && y < m && a[x] === b[y]) (x++, y++);
-      trace[base + p] = x;
-      if (x === n && y === m) return backtrack(trace, d, n, m);
+      // Most diagonals fail immediately. Only probe blocks once a run looks long.
+      let probe = x + 24;
+      while (x < endA && y < endB && a.charCodeAt(x) === b.charCodeAt(y)) {
+        x++;
+        y++;
+        if (x === probe && x + 512 <= endA && y + 512 <= endB) {
+          let skip = blocks(a, b, x, y, Math.min(endA - x, endB - y));
+          x += skip;
+          y += skip;
+        }
+      }
+      trace[base + p] = x - lo;
+      if (x === endA && y === endB)
+        return backtrack(trace, d, n, m, base, deletes, inserts);
     }
-    base += d + 1;
   }
 }
 
@@ -392,17 +427,26 @@ export function greedyText(
   let n = a.length,
     m = b.length;
   if (Math.abs(n - m) > dmax) return;
+  let deletes = (dmax + n - m) >> 1,
+    inserts = (dmax + m - n) >> 1;
   let trace = scratch;
   let base = 0;
-  for (let d = 0; d <= dmax; d++) {
-    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
-    for (let p = 0; p <= d; p++) {
+  for (let d = 0; d <= deletes + inserts; d++) {
+    let first = Math.max(0, d - inserts),
+      last = Math.min(d, deletes);
+    let prev = base;
+    base += Math.min(d, deletes + 1) - first;
+    if (base + last >= trace.length)
+      trace = grow(trace, (deletes + 1) * (inserts + 1));
+    let left = first ? trace[prev + first - 1]! : -1;
+    for (let p = first; p <= last; p++) {
       let k = 2 * p - d;
-      let down = p < d ? trace[base - d + p]! : -1,
-        right = p > 0 ? trace[base - d + p - 1]! : -1;
-      if (down >= 0 && down - k > m) down = -1;
+      let down = p < d ? trace[prev + p]! : -1,
+        right = left;
+      left = down;
+      if (down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
-      let x = d === 0 ? 0 : down >= right ? down : right;
+      let x = d === 0 ? 0 : Math.max(down, right);
       if (x < 0) {
         trace[base + p] = -1;
         continue;
@@ -410,9 +454,9 @@ export function greedyText(
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
       trace[base + p] = x;
-      if (x === n && y === m) return backtrack(trace, d, n, m);
+      if (x === n && y === m)
+        return backtrack(trace, d, n, m, base, deletes, inserts);
     }
-    base += d + 1;
   }
 }
 
@@ -425,17 +469,21 @@ function backtrack(
   dmax: number,
   n: number,
   m: number,
+  base: number,
+  deletes: number,
+  inserts: number,
 ): Int32Array {
   let x = n,
     y = m;
+  // dmax is the actual distance; deletes and inserts are the original limits.
   let steps = new Int32Array(dmax);
   for (let d = dmax; d > 0; d--) {
     let k = x - y;
     let p = (d + k) >> 1;
-    let base = ((d - 1) * d) / 2;
+    base -= Math.min(d, deletes + 1) - Math.max(0, d - inserts);
     let down = p < d ? trace[base + p]! : -1;
     let right = p > 0 ? trace[base + p - 1]! : -1;
-    if (down >= 0 && down - k > m) down = -1;
+    if (down - k > m) down = -1;
     if (right >= 0) right = right + 1 > n ? -1 : right + 1;
     if (down >= right) {
       x = down;
