@@ -2,7 +2,7 @@
 
 Fast, small text diff for chars, words, and lines.
 
-4.5KB min+gz, no dependencies, ESM only.
+5.4KB min+gz for `chars`, `words`, and `lines`. No dependencies, ESM only.
 
 ## Install
 
@@ -34,7 +34,7 @@ Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (
 - When an insertion or deletion could sit in several equally small places, `chars` and `words` pick the most readable one, such as the start of a line.
 - `words` compares tokens. A token is a run of letters, digits, and `_`, a run of whitespace other than line breaks, or one other character, such as a line break. Unicode letters count as letters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
-- `file` diffs by line first, then by word inside each changed block, like a code review. Changes never cross into lines that did not change. A changed block over 16KB stays as whole lines. This is the fast choice for whole files.
+- `file` diffs by line first, then by word inside each changed block, like a code review. Changes never cross into lines that did not change. Blocks over 16,384 UTF-16 units or 40,000 candidate line pairs stay as whole lines. This is the fast choice for whole files.
 
 ### Minimal diffs
 
@@ -48,13 +48,10 @@ N is the input size and D is the number of changed tokens. Small diffs are alway
 
 ### How it works
 
-1. Trim the common prefix and suffix. Back off to a token boundary.
-2. For `lines` and `words`, run greedy forward Myers on the token strings. When D is small, this finishes with no hashing, and each equal run is walked once.
-3. If D grows past about √N, turn each token into an integer ID.
-4. Drop tokens that occur on one side only. They must be edits.
-5. Run greedy forward Myers on the IDs. If D is still too large, switch to linear-space Myers with git's xdiff heuristics. Unless `minimal` is set, these bound the cost of very different inputs.
-
-`chars` starts at step 5, since characters are already small integers.
+1. Skip the common prefix and suffix, comparing long runs in blocks. Back off to a token boundary.
+2. Run greedy forward Myers on the input strings. `words` and `lines` use token offsets. When D is small, build the result directly from the edits, without hashing or marking every token.
+3. If the search exceeds its budget (about √N), intern word or line tokens as integer IDs. Discard tokens that occur on one side only: they must be edits. Retry the greedy search if that shortened the inputs.
+4. For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. `chars` only copies the remaining span to integer arrays when it needs this search.
 
 ### Patches
 
@@ -72,58 +69,56 @@ patch.parse(diff); //=> { from, to, hunks }
 
 ## Benchmarks
 
-Operations per second, shown as Bun 1.4.4 / Node v26.12.1, on an Apple M1 Max. Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. [bench/README.md](bench/README.md) has the method, all 15 libraries, `@lukeed/diff` with and without `minimal`, edit-cost checks, and sizes.
+Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. [bench/README.md](bench/README.md) has the method, all libraries, `@lukeed/diff` with and without `minimal`, edit-cost checks, and sizes.
 
 **chars**
 
-| library              |       64B, 1 edit |     1KB, 5 edits |   16KB, 20 edits | 256KB, 50 edits |  32KB, 2000 edits | 2KB unrelated |
-| -------------------- | ----------------: | ---------------: | ---------------: | --------------: | ----------------: | ------------: |
-| **textdiff**         | **8.08M / 2.70M** | **144K / 91.9K** | **10.3K / 6.2K** |   **933 / 517** |       **42 / 32** | **185 / 138** |
-| diff                 |       415K / 271K |    12.7K / 10.1K |        866 / 697 |         84 / 61 | skipped / skipped |   3.31 / 4.70 |
-| fast-diff            |     1.97M / 1.95M |    53.5K / 81.3K |      1.4K / 2.0K |         67 / 77 | skipped / skipped |       19 / 26 |
-| diff-match-patch-es  |     1.99M / 1.28M |    51.1K / 59.4K |      4.8K / 5.1K |       284 / 393 | skipped / skipped |       10 / 25 |
-| @jest/diff-sequences |     5.66M / 3.06M |    59.1K / 22.2K |       2.2K / 925 |        152 / 52 |       1.21 / 1.01 |       24 / 21 |
+| library              |       64B, 1 edit |     1KB, 5 edits |    16KB, 20 edits | 256KB, 50 edits |  32KB, 2000 edits | 2KB unrelated |
+| -------------------- | ----------------: | ---------------: | ----------------: | --------------: | ----------------: | ------------: |
+| **@lukeed/diff**     | **7.93M / 3.18M** | **173K / 90.4K** | **15.3K / 10.6K** | **2.6K / 1.8K** |       **52 / 38** | **236 / 175** |
+| diff                 |       234K / 208K |      9.8K / 8.8K |         640 / 575 |         61 / 48 | skipped / skipped |   2.20 / 3.55 |
+| fast-diff            |      918K / 1.52M |    28.6K / 59.9K |        763 / 1.8K |         36 / 60 | skipped / skipped |     9.70 / 23 |
+| diff-match-patch-es  |       945K / 762K |    31.4K / 45.4K |       2.8K / 1.9K |       210 / 381 | skipped / skipped |     9.08 / 23 |
+| @jest/diff-sequences |     4.53M / 3.04M |    42.3K / 22.2K |        1.7K / 846 |         86 / 51 |       1.51 / 1.00 |       20 / 19 |
 
 **words**
 
-| library                     |      1KB, 5 edits | 256KB, 50 edits |  64KB, 3000 edits |  2KB unrelated |
-| --------------------------- | ----------------: | --------------: | ----------------: | -------------: |
-| **textdiff**                | **79.0K / 50.9K** |   **227 / 150** |       **86 / 65** | **1.2K / 883** |
-| diff (`diffWords`)          |     11.8K / 12.2K |         50 / 46 | skipped / skipped |        45 / 50 |
-| diff (`diffWordsWithSpace`) |     20.0K / 18.8K |        106 / 98 | skipped / skipped |        26 / 34 |
-| @jest/diff-sequences        |     32.4K / 28.2K |         66 / 66 |       1.61 / 2.04 |      134 / 159 |
+| library                     |      1KB, 5 edits | 256KB, 50 edits |  64KB, 3000 edits |   2KB unrelated |
+| --------------------------- | ----------------: | --------------: | ----------------: | --------------: |
+| **@lukeed/diff**            | **63.3K / 51.1K** |   **276 / 165** |       **88 / 69** | **1.4K / 1.1K** |
+| diff (`diffWords`)          |      8.2K / 10.3K |         32 / 28 | skipped / skipped |         35 / 40 |
+| diff (`diffWordsWithSpace`) |     16.0K / 15.6K |         79 / 81 | skipped / skipped |         18 / 27 |
+| @jest/diff-sequences        |     29.4K / 28.6K |         60 / 62 |       1.57 / 1.85 |       108 / 154 |
 
 **lines**
 
-| library              | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
-| -------------------- | -----------------: | -------------------: | --------------------: | -----------------------------: | ---------------------: |
-| **textdiff**         |    **212K / 130K** |      **6.7K / 5.2K** |       **2.1K / 1.7K** |                    **89 / 73** |            **48 / 37** |
-| **textdiff**         |        216K / 128K |          5.4K / 4.3K |            1.1K / 839 |                        75 / 60 |                33 / 25 |
-| diff                 |      54.2K / 45.5K |          1.6K / 1.6K |               39 / 48 |                    5.46 / 7.39 |      skipped / skipped |
-| diff-match-patch-es  |      58.7K / 47.2K |          1.0K / 1.6K |              73 / 290 |                      9.89 / 30 |      skipped / skipped |
-| fast-myers-diff      |       180K / 78.0K |          3.2K / 1.8K |             286 / 199 |                        33 / 21 |      skipped / skipped |
-| @jest/diff-sequences |        210K / 105K |          2.8K / 2.1K |             256 / 255 |                        35 / 30 |      skipped / skipped |
+| library                 | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
+| ----------------------- | -----------------: | -------------------: | --------------------: | -----------------------------: | ---------------------: |
+| **@lukeed/diff**        |    **225K / 142K** |     **10.9K / 7.7K** |       **2.1K / 1.8K** |                    **96 / 76** |            **48 / 36** |
+| @lukeed/diff (`file()`) |        214K / 136K |          7.7K / 6.2K |            1.1K / 854 |                        78 / 65 |                33 / 24 |
+| diff                    |      35.5K / 33.3K |          1.0K / 1.3K |               28 / 39 |                    3.46 / 5.27 |      timeout / timeout |
+| diff-match-patch-es     |      34.9K / 38.0K |           660 / 1.3K |              45 / 246 |                      7.31 / 26 |      skipped / skipped |
+| fast-myers-diff         |       143K / 71.2K |          3.3K / 1.7K |             220 / 172 |                        28 / 18 |      skipped / skipped |
+| @jest/diff-sequences    |        185K / 101K |          2.5K / 2.1K |             249 / 252 |                        28 / 27 |      skipped / skipped |
 
-Every result above is a valid edit script. When there are few edits, all libraries produce edits of the same size. When there are many edits, the default gives up to 1.2% more changed text than the minimum here to stay fast. On real file pairs with heavy edits it can give much more, so use `file` for whole files. `diff-match-patch` is much less exact there: on the heavy `chars` and `lines` cases, its diffs are 6–8× larger than the minimum. Use `{ minimal: true }` when you need the exact minimum.
+`diffWords` is not an exact edit script; see `diffWordsWithSpace` for a lossless comparison. `file()` adds word detail inside changed lines. For the `checker.ts` version pair it marked 77,343 UTF-16 units as changed, compared with 115,503 for `lines` alone.
 
-`@lukeed/diff` is fastest in every case above except one: on Node, `@jest/diff-sequences` is 1.13× faster on `chars` with 64B and 1 edit. Both spend most of that time in V8's `charCodeAt`. In the [full results](bench/README.md), `difflib` is also faster on 2000 unrelated lines (1.39× on Node), with a less exact diff.
-
-`file()` does a line diff plus word detail inside changed lines, so it costs more than `lines` alone: about the same on small edits, 1.2–2× on larger ones, and up to 6× on files that share little. It is still faster than every other library in every case above, except `difflib` on 2000 unrelated lines.
+The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10,651 units as changed, versus 10,525 with `{ minimal: true }`. See the [full results](bench/README.md) for edit costs and minimal-mode timings.
 
 **Memory** (bytes one warm call allocates, result included, measured in Node; lower is better):
 
 | library                 | chars 64B, 1 edit | chars 16KB, 20 edits | chars 256KB, 50 edits | words 1KB, 5 edits | words 256KB, 50 edits | lines 100 lines, 3 edits | lines 2000 lines, 30 edits | lines checker.ts 5.8→5.9 (53k lines) |
 | ----------------------- | ----------------: | -------------------: | --------------------: | -----------------: | --------------------: | -----------------------: | -------------------------: | -----------------------------------: |
-| **@lukeed/diff**        |         **656 B** |            **80 KB** |           **1.05 MB** |          **23 KB** |           **5.29 MB** |                **10 KB** |                 **180 KB** |                          **9.57 MB** |
-| @lukeed/diff (`file()`) |                 – |                    – |                     – |                  – |                     – |                    12 KB |                     307 KB |                              12.0 MB |
+| **@lukeed/diff**        |         **632 B** |            **12 KB** |             **34 KB** |         **6.1 KB** |            **894 KB** |               **6.5 KB** |                 **130 KB** |                          **6.46 MB** |
+| @lukeed/diff (`file()`) |                 – |                    – |                     – |                  – |                     – |                   8.0 KB |                     174 KB |                              7.62 MB |
 | diff                    |            8.8 KB |              2.37 MB |               32.0 MB |             195 KB |               46.4 MB |                    57 KB |                    1.62 MB |                             137.8 MB |
 | fast-diff               |            1.6 KB |              1.42 MB |               34.0 MB |                  – |                     – |                        – |                          – |                                    – |
-| diff-match-patch-es     |            2.1 KB |               371 KB |               4.51 MB |                  – |                     – |                    47 KB |                    1.54 MB |                              38.5 MB |
-| @jest/diff-sequences    |            1.1 KB |                13 KB |                 24 KB |              36 KB |               8.66 MB |                    12 KB |                     251 KB |                              6.71 MB |
+| diff-match-patch-es     |            2.2 KB |               367 KB |               4.51 MB |                  – |                     – |                    47 KB |                    1.54 MB |                              38.5 MB |
+| @jest/diff-sequences    |            1.1 KB |               9.3 KB |                 24 KB |              36 KB |               8.66 MB |                    12 KB |                     251 KB |                              6.71 MB |
 
-"–" means the library has no such mode. `@lukeed/diff` allocates 2.4× to 850× less than `diff`, `fast-diff`, and `diff-match-patch` in every case. `@jest/diff-sequences` allocates less on large `chars` inputs and on heavy-edit or unrelated inputs, because it reports matches through callbacks and builds no strings. Large `chars` inputs cost `@lukeed/diff` about 4 bytes per character, for two `Uint16Array` copies of the text. Warm calls reuse one trace buffer, which stays allocated between calls, up to 1MB.
+"–" means the library has no such mode. The figures estimate allocation per warm call, not peak or retained memory. `chars` reads the strings directly on the greedy path. The packed trace is reused across calls, with at most 1 MiB retained. `words` caches non-ASCII character classes in lazily allocated pages.
 
-**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 4.5KB for `chars`, `words`, and `lines`, or 3.4KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 5.4KB for `chars`, `words`, and `lines`, or 3.9KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
 
 ## License
 
