@@ -562,6 +562,50 @@ describe("fallback past the greedy limit", () => {
 });
 
 describe("file", () => {
+  test("pairing keeps diagonal ties and unpaired lines on either side", () => {
+    let a = "let a = 1;\nlet a = 2;\n",
+      b = "other!\nlet a = 3;\n";
+    expect(diff.file(a, b)).toEqual([
+      [-1, "let a = 1;\n"],
+      [1, "other!\n"],
+      [0, "let a = "],
+      [-1, "2"],
+      [1, "3"],
+      [0, ";\n"],
+    ]);
+  });
+
+  test("too many pairs stays whole even below the text size limit", () => {
+    let a = "x = 123;\n".repeat(201),
+      b = "x = 124;\n".repeat(200);
+    expect(diff.file(a, b)).toEqual([
+      [-1, a],
+      [1, b],
+    ]);
+  });
+
+  test("a single pair still requires 60% bigram overlap", () => {
+    let a = "aaa + xyz\n",
+      b = "aaa + 123\n";
+    expect(diff.file(a, b)).toEqual([
+      [-1, a],
+      [1, b],
+    ]);
+    let c = "aaa + xy\n",
+      d = "aaa + 12\n";
+    expect(diff.file(c, d)).toEqual([
+      [0, "aaa + "],
+      [-1, "xy"],
+      [1, "12"],
+      [0, "\n"],
+    ]);
+    expect(diff.file("   \n", "\t\n")).toEqual([
+      [-1, "   "],
+      [1, "\t"],
+      [0, "\n"],
+    ]);
+  });
+
   test("examples", () => {
     expect(diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n")).toEqual([
       [0, "a\nfoo "],
