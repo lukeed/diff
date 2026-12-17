@@ -58,22 +58,25 @@ function split(
   kvdb[bmid + k] = lim1;
 
   for (let ec = 1; ; ec++) {
-    let gotSnake = false;
+    let track = !needMin && ec > env.heurMin,
+      gotSnake = false;
 
     if (fmin > dmin) kvdf[--fmin - 1 + k] = -1;
     else ++fmin;
     if (fmax < dmax) kvdf[++fmax + 1 + k] = -1;
     else --fmax;
 
+    // Consecutive diagonals are two apart, so the left neighbor becomes
+    // the next right neighbor. Only measure snakes when we can use a heuristic.
+    let right = kvdf[fmax + 1 + k]!;
     for (d = fmax; d >= fmin; d -= 2) {
-      i1 =
-        kvdf[d - 1 + k]! >= kvdf[d + 1 + k]!
-          ? kvdf[d - 1 + k]! + 1
-          : kvdf[d + 1 + k]!;
+      let left = kvdf[d - 1 + k]!;
+      i1 = Math.max(left + 1, right);
+      right = left;
       prev1 = i1;
       i2 = i1 - d;
       while (i1 < lim1 && i2 < lim2 && ha1[i1] === ha2[i2]) (i1++, i2++);
-      if (i1 - prev1 > env.snakeCnt) gotSnake = true;
+      if (track && i1 - prev1 > env.snakeCnt) gotSnake = true;
       kvdf[d + k] = i1;
       if (odd && bmin <= d && d <= bmax && kvdb[d + k]! <= i1) {
         splitI1 = i1;
@@ -88,16 +91,16 @@ function split(
     if (bmax < dmax) kvdb[++bmax + 1 + k] = MAX;
     else --bmax;
 
+    right = kvdb[bmax + 1 + k]!;
     for (d = bmax; d >= bmin; d -= 2) {
-      i1 =
-        kvdb[d - 1 + k]! < kvdb[d + 1 + k]!
-          ? kvdb[d - 1 + k]!
-          : kvdb[d + 1 + k]! - 1;
+      let left = kvdb[d - 1 + k]!;
+      i1 = Math.min(left, right - 1);
+      right = left;
       prev1 = i1;
       i2 = i1 - d;
       while (i1 > off1 && i2 > off2 && ha1[i1 - 1] === ha2[i2 - 1])
         (i1--, i2--);
-      if (prev1 - i1 > env.snakeCnt) gotSnake = true;
+      if (track && prev1 - i1 > env.snakeCnt) gotSnake = true;
       kvdb[d + k] = i1;
       if (!odd && fmin <= d && d <= fmax && i1 <= kvdf[d + k]!) {
         splitI1 = i1;
@@ -109,7 +112,7 @@ function split(
 
     if (needMin) continue;
 
-    if (gotSnake && ec > env.heurMin) {
+    if (gotSnake) {
       let best = 0;
       for (d = fmax; d >= fmin; d -= 2) {
         let dd = d > fmid ? d - fmid : fmid - d;
