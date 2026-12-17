@@ -300,6 +300,28 @@ function trivial(a: string, b: string): Change[] | undefined {
   if (!b) return [[DELETE, a]];
 }
 
+/** Only build the code-unit bitmap if the first unit alone didn't prove overlap. */
+function disjoint(
+  a: string,
+  b: string,
+  lo: number,
+  n: number,
+  m: number,
+): boolean {
+  let at = b.indexOf(a[lo]!, lo);
+  if (at >= 0 && at < lo + m) return false;
+  let seen = new Uint32Array(2048);
+  for (let i = lo; i < lo + n; i++) {
+    let c = a.charCodeAt(i);
+    seen[c >>> 5]! |= 1 << (c & 31);
+  }
+  for (let i = lo; i < lo + m; i++) {
+    let c = b.charCodeAt(i);
+    if (seen[c >>> 5]! & (1 << (c & 31))) return false;
+  }
+  return true;
+}
+
 /**
  * Diffs two strings by UTF-16 code unit, never splitting a surrogate pair.
  *
@@ -345,6 +367,9 @@ export function chars(a: string, b: string, options?: Options): Change[] {
 
   let steps = core.greedyChars(a, b, lo, n, m, core.limit(n + m));
   if (steps) return slide(hunks(a, b, lo, steps), unitCut);
+
+  if (n + m >= 1024 && disjoint(a, b, lo, n, m))
+    return replace(a, b, lo, lo + n, lo + m);
 
   let xa = new Int32Array(n);
   let xb = new Int32Array(m);
