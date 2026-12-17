@@ -9,7 +9,7 @@ const MAX = 0x7fffffff;
 const K_HEUR = 4;
 const KEEP = 1 << 18;
 
-/** Greedy trace buffer, reused across calls so warm calls allocate none. Kept up to `KEEP` slots (1MB). */
+/** Greedy trace buffer, shared across searches up to `KEEP` slots (1 MiB). */
 let scratch = new Int32Array(1024);
 
 let splitI1 = 0;
@@ -292,10 +292,28 @@ export function blocks(
   return n;
 }
 
+/** Keep the last buffer that fits, even if a later row of this search needs a larger one. */
+function grow(
+  trace: Int32Array<ArrayBuffer>,
+  dmax: number,
+): Int32Array<ArrayBuffer> {
+  let next = new Int32Array(
+    Math.min(trace.length * 4, ((dmax + 1) * (dmax + 2)) / 2),
+  );
+  next.set(trace);
+  if (next.length <= KEEP) scratch = next;
+  return next;
+}
+
 /**
  * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
  * linear-space search when D is small. Each edit changes the length by one, so
  * the length difference alone can rule out a solution within `dmax` edits.
+ *
+ * Row d starts at d*(d+1)/2. Of the 2*d+1 diagonals only d+1 have the right
+ * parity: p deletions and d-p insertions put us on k=2*p-d. Read the previous
+ * row directly instead of allocating a frontier and copying it at every depth.
+ * The three loops differ only in how they extend a match; keep them monomorphic.
  */
 export function greedy(
   a: Int32Array,
@@ -305,44 +323,28 @@ export function greedy(
   let n = a.length,
     m = b.length;
   if (Math.abs(n - m) > dmax) return;
-  let off = dmax + 1;
-  let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
-  v[off + 1] = 0;
-
+  let base = 0;
   for (let d = 0; d <= dmax; d++) {
-    let kmin = Math.max(-d, -m),
-      kmax = Math.min(d, n);
-    if ((kmin + d) & 1) kmin++;
-    if ((kmax + d) & 1) kmax--;
-    for (let k = kmin; k <= kmax; k += 2) {
-      let down = v[off + k + 1]!,
-        right = v[off + k - 1]!;
+    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
+    for (let p = 0; p <= d; p++) {
+      let k = 2 * p - d;
+      let down = p < d ? trace[base - d + p]! : -1,
+        right = p > 0 ? trace[base - d + p - 1]! : -1;
       if (down >= 0 && down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
       let x = d === 0 ? 0 : down >= right ? down : right;
       if (x < 0) {
-        v[off + k] = -1;
+        trace[base + p] = -1;
         continue;
       }
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
-      v[off + k] = x;
-      if (x === n && y === m) {
-        if (trace.length <= KEEP) scratch = trace;
-        return backtrack(trace, d, n, m);
-      }
+      trace[base + p] = x;
+      if (x === n && y === m) return backtrack(trace, d, n, m);
     }
-    if ((d + 1) * (d + 1) > trace.length) {
-      let next = new Int32Array(
-        Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)),
-      );
-      next.set(trace);
-      trace = next;
-    }
-    trace.set(v.subarray(off - d, off + d + 1), d * d);
+    base += d + 1;
   }
-  if (trace.length <= KEEP) scratch = trace;
 }
 
 /** `greedy` for UTF-16 code units. Half the memory of `Int32Array`; a separate copy keeps both monomorphic. */
@@ -354,44 +356,28 @@ export function greedy16(
   let n = a.length,
     m = b.length;
   if (Math.abs(n - m) > dmax) return;
-  let off = dmax + 1;
-  let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
-  v[off + 1] = 0;
-
+  let base = 0;
   for (let d = 0; d <= dmax; d++) {
-    let kmin = Math.max(-d, -m),
-      kmax = Math.min(d, n);
-    if ((kmin + d) & 1) kmin++;
-    if ((kmax + d) & 1) kmax--;
-    for (let k = kmin; k <= kmax; k += 2) {
-      let down = v[off + k + 1]!,
-        right = v[off + k - 1]!;
+    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
+    for (let p = 0; p <= d; p++) {
+      let k = 2 * p - d;
+      let down = p < d ? trace[base - d + p]! : -1,
+        right = p > 0 ? trace[base - d + p - 1]! : -1;
       if (down >= 0 && down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
       let x = d === 0 ? 0 : down >= right ? down : right;
       if (x < 0) {
-        v[off + k] = -1;
+        trace[base + p] = -1;
         continue;
       }
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
-      v[off + k] = x;
-      if (x === n && y === m) {
-        if (trace.length <= KEEP) scratch = trace;
-        return backtrack(trace, d, n, m);
-      }
+      trace[base + p] = x;
+      if (x === n && y === m) return backtrack(trace, d, n, m);
     }
-    if ((d + 1) * (d + 1) > trace.length) {
-      let next = new Int32Array(
-        Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)),
-      );
-      next.set(trace);
-      trace = next;
-    }
-    trace.set(v.subarray(off - d, off + d + 1), d * d);
+    base += d + 1;
   }
-  if (trace.length <= KEEP) scratch = trace;
 }
 
 /** `greedy` for strings. A separate copy keeps each one monomorphic, which engines run far faster. */
@@ -403,44 +389,28 @@ export function greedyText(
   let n = a.length,
     m = b.length;
   if (Math.abs(n - m) > dmax) return;
-  let off = dmax + 1;
-  let v = new Int32Array(2 * dmax + 3).fill(-1);
   let trace = scratch;
-  v[off + 1] = 0;
-
+  let base = 0;
   for (let d = 0; d <= dmax; d++) {
-    let kmin = Math.max(-d, -m),
-      kmax = Math.min(d, n);
-    if ((kmin + d) & 1) kmin++;
-    if ((kmax + d) & 1) kmax--;
-    for (let k = kmin; k <= kmax; k += 2) {
-      let down = v[off + k + 1]!,
-        right = v[off + k - 1]!;
+    if (base + d + 1 > trace.length) trace = grow(trace, dmax);
+    for (let p = 0; p <= d; p++) {
+      let k = 2 * p - d;
+      let down = p < d ? trace[base - d + p]! : -1,
+        right = p > 0 ? trace[base - d + p - 1]! : -1;
       if (down >= 0 && down - k > m) down = -1;
       if (right >= 0) right = right + 1 > n ? -1 : right + 1;
       let x = d === 0 ? 0 : down >= right ? down : right;
       if (x < 0) {
-        v[off + k] = -1;
+        trace[base + p] = -1;
         continue;
       }
       let y = x - k;
       while (x < n && y < m && a[x] === b[y]) (x++, y++);
-      v[off + k] = x;
-      if (x === n && y === m) {
-        if (trace.length <= KEEP) scratch = trace;
-        return backtrack(trace, d, n, m);
-      }
+      trace[base + p] = x;
+      if (x === n && y === m) return backtrack(trace, d, n, m);
     }
-    if ((d + 1) * (d + 1) > trace.length) {
-      let next = new Int32Array(
-        Math.min(trace.length * 4, (dmax + 1) * (dmax + 1)),
-      );
-      next.set(trace);
-      trace = next;
-    }
-    trace.set(v.subarray(off - d, off + d + 1), d * d);
+    base += d + 1;
   }
-  if (trace.length <= KEEP) scratch = trace;
 }
 
 /**
@@ -458,9 +428,10 @@ function backtrack(
   let steps = new Int32Array(dmax);
   for (let d = dmax; d > 0; d--) {
     let k = x - y;
-    let base = (d - 1) * (d - 1) + (d - 1);
-    let down = k + 1 > d - 1 ? -1 : trace[base + k + 1]!;
-    let right = k - 1 < 1 - d ? -1 : trace[base + k - 1]!;
+    let p = (d + k) >> 1;
+    let base = ((d - 1) * d) / 2;
+    let down = p < d ? trace[base + p]! : -1;
+    let right = p > 0 ? trace[base + p - 1]! : -1;
     if (down >= 0 && down - k > m) down = -1;
     if (right >= 0) right = right + 1 > n ? -1 : right + 1;
     if (down >= right) {
