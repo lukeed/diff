@@ -52,6 +52,20 @@ describe("words", () => {
     }
   });
 
+  test("same byte in distant Unicode pages does not alias", () => {
+    let s = "a\u0100\u2000z\u{1f600}\u{20000}a";
+    for (let i = 0; i < 2; i++) {
+      let starts = tokens.words(s, 0, s.length);
+      expect(tokens.slices(s, starts)).toEqual([
+        "a\u0100",
+        "\u2000",
+        "z",
+        "\u{1f600}",
+        "\u{20000}a",
+      ]);
+    }
+  });
+
   test("splits by class", () => {
     let s = "foo_1  bar,\tété \u{1D49C}x!?";
     let starts = tokens.words(s, 0, s.length);
