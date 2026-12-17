@@ -665,6 +665,37 @@ describe("file", () => {
 });
 
 describe("slide", () => {
+  test("rotates the edit without rebuilding long unchanged neighbors", () => {
+    let left = "abc. ".repeat(4000) + "x,\n",
+      right = "  ];\n" + "xyz. ".repeat(4000);
+    let a = left + right,
+      b = left + "  y,\n" + right;
+    expect(diff.words(a, b)).toEqual([
+      [0, left],
+      [1, "  y,\n"],
+      [0, right],
+    ]);
+    expect(diff.words(b, a)).toEqual([
+      [0, left],
+      [-1, "  y,\n"],
+      [0, right],
+    ]);
+  });
+
+  test("can shift farther than the length of an edit", () => {
+    let a = " a.a,.,.\na ",
+      b = "\na.a,.,.,.\na ";
+    for (let fn of [diff.chars, diff.words]) {
+      expect(fn(a, b)).toEqual([
+        [-1, " "],
+        [1, "\n"],
+        [0, "a.a,.,."],
+        [1, ",."],
+        [0, "\na "],
+      ]);
+    }
+  });
+
   test("puts inserted lines on line starts", () => {
     expect(diff.words("x,\n  ];", "x,\n  y,\n  ];")).toEqual([
       [0, "x,\n"],
