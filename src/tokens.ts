@@ -140,14 +140,6 @@ function grow(
   return next;
 }
 
-/** Materialize only the line lists needed for pairing in file(). */
-export function slices(s: string, starts: Int32Array): string[] {
-  let n = starts.length - 1;
-  let out = new Array<string>(n);
-  for (let i = 0; i < n; i++) out[i] = s.slice(starts[i]!, starts[i + 1]!);
-  return out;
-}
-
 /** Splits `s[start..end)` into lines, each with its `\n`. Returns the start offsets, plus the end. */
 export function lines(s: string, start: number, end: number): Int32Array {
   let starts = new Int32Array(

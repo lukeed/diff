@@ -490,67 +490,112 @@ const SIMILAR = 0.6;
 const PAIRS_MAX = 40_000;
 
 /** A line's non-space text as sorted character pairs (bigrams). A single character counts as one pair. */
-function bigrams(line: string): Int32Array {
-  let keys = new Int32Array(line.length);
+function bigrams(
+  line: string,
+  start = 0,
+  end = line.length,
+  keys = new Int32Array(end),
+): Int32Array {
   let prev = -1,
-    count = 0;
-  for (let k = 0; k < line.length; k++) {
+    count = start;
+  for (let k = start; k < end; k++) {
     let c = line.charCodeAt(k);
-    if (c === 32 || (c >= 9 && c <= 13)) continue;
+    if (isSpace(c)) continue;
     if (prev >= 0) keys[count++] = prev * 65536 + c;
     prev = c;
   }
-  if (count === 0 && prev >= 0) keys[count++] = prev;
-  return keys.subarray(0, count).sort();
+  if (count === start && prev >= 0) keys[count++] = prev;
+  return keys.subarray(start, count).sort();
 }
 
-/** Dice similarity of two sorted bigram lists. Two blank lines match fully. */
+/** All lines on a side share a buffer, with disjoint space for each sorted list. */
+function lineBigrams(text: string, starts: Int32Array): Int32Array[] {
+  let keys = new Int32Array(text.length);
+  let out = new Array<Int32Array>(starts.length - 1);
+  for (let i = 0; i < out.length; i++)
+    out[i] = bigrams(text, starts[i]!, starts[i + 1]!, keys);
+  return out;
+}
+
+/** Exact Dice score for eligible pairs. Two blank lines match fully. */
 function similarity(x: Int32Array, y: Int32Array): number {
   let nx = x.length,
     ny = y.length;
   if (nx + ny === 0) return 1;
-  if (2 * Math.min(nx, ny) < SIMILAR * (nx + ny)) return 0;
-  let common = 0;
+  let need = Math.ceil((SIMILAR * (nx + ny)) / 2);
+  if (Math.min(nx, ny) < need) return 0;
+  // A line can miss at most length - need pairs and still qualify.
+  let dx = nx - need,
+    dy = ny - need,
+    common = 0;
   for (let i = 0, j = 0; i < nx && j < ny;) {
-    if (x[i] === y[j]) (common++, i++, j++);
-    else if (x[i]! < y[j]!) i++;
-    else j++;
+    if (x[i]! < y[j]!) {
+      if (--dx < 0) return 0;
+      i++;
+    } else if (x[i]! > y[j]!) {
+      if (--dy < 0) return 0;
+      j++;
+    } else (i++, j++, common++);
   }
   return (2 * common) / (nx + ny);
 }
 
-/**
- * Pairs the lines of one changed block, then word-diffs each pair on its own.
- * Lines are paired one to one, in order, maximizing total similarity; unpaired lines stay whole.
- * So words never match across unrelated lines.
- */
-function refine(del: string, ins: string): Change[] {
-  let ol = tokens.slices(del, tokens.lines(del, 0, del.length));
-  let nl = tokens.slices(ins, tokens.lines(ins, 0, ins.length));
-  let n = ol.length,
-    m = nl.length;
-  if (n * m > PAIRS_MAX)
-    return [
-      [DELETE, del],
-      [INSERT, ins],
-    ];
+/** A single candidate only needs to meet the threshold, not an exact score. */
+function similarLine(a: string, b: string): boolean {
+  let n = a.length,
+    m = b.length,
+    max = Math.min(n, m);
+  let lo = 0,
+    hi = 0,
+    head = 0,
+    tail = 0;
+  while (lo < max && a.charCodeAt(lo) === b.charCodeAt(lo)) {
+    if (!isSpace(a.charCodeAt(lo))) head++;
+    lo++;
+  }
+  while (
+    lo + hi < max &&
+    a.charCodeAt(n - 1 - hi) === b.charCodeAt(m - 1 - hi)
+  ) {
+    if (!isSpace(a.charCodeAt(n - 1 - hi))) tail++;
+    hi++;
+  }
 
-  let ob = ol.map(bigrams),
-    nb = nl.map(bigrams);
+  // The disjoint ends guarantee these matching bigrams even if every unit
+  // in the middle contributes a new, unmatched bigram. Otherwise score as usual.
+  let common = Math.max(0, head - 1) + Math.max(0, tail - 1);
+  let spaces = lo + hi - head - tail;
+  let upper = n + m - 2 * spaces - 2;
+  if (common && 2 * common >= SIMILAR * upper) return true;
+  return similarity(bigrams(a), bigrams(b)) >= SIMILAR;
+}
 
+/** Return the highest scoring ordered pairs, last to first. */
+function pair(ob: Int32Array[], nb: Int32Array[]): [number, number][] {
+  let n = ob.length,
+    m = nb.length;
   let w = m + 1;
-  let best = new Float64Array((n + 1) * w);
+  // Traceback needs all the choices but only a single row of scores.
+  let best = new Float64Array(w);
   let pick = new Uint8Array((n + 1) * w);
   for (let i = 1; i <= n; i++) {
+    let prev = 0,
+      left = 0,
+      at = i * w;
+    let x = ob[i - 1]!;
     for (let j = 1; j <= m; j++) {
-      let up = best[(i - 1) * w + j]!,
-        left = best[i * w + j - 1]!;
-      let s = similarity(ob[i - 1]!, nb[j - 1]!);
-      let diag = s >= SIMILAR ? best[(i - 1) * w + j - 1]! + s : -1;
-      if (diag >= up && diag >= left)
-        ((best[i * w + j] = diag), (pick[i * w + j] = 3));
-      else if (up >= left) ((best[i * w + j] = up), (pick[i * w + j] = 1));
-      else ((best[i * w + j] = left), (pick[i * w + j] = 2));
+      let up = best[j]!;
+      let score = similarity(x, nb[j - 1]!);
+      let diag = score >= SIMILAR ? prev + score : -1;
+      prev = up;
+      if (diag >= up && diag >= left) {
+        left = diag;
+        pick[at + j] = 3;
+      } else if (up >= left) {
+        left = up;
+        pick[at + j] = 1;
+      } else pick[at + j] = 2;
+      best[j] = left;
     }
   }
 
@@ -561,7 +606,40 @@ function refine(del: string, ins: string): Change[] {
     else if (p === 1) i--;
     else j--;
   }
-  pairs.reverse();
+  return pairs;
+}
+
+/**
+ * Pairs the lines of one changed block, then word-diffs each pair on its own.
+ * Lines are paired one to one, in order, maximizing total similarity; unpaired lines stay whole.
+ * So words never match across unrelated lines.
+ */
+function refine(del: string, ins: string): Change[] {
+  if (oneLine(del, 0, del.length) && oneLine(ins, 0, ins.length)) {
+    return similarLine(del, ins)
+      ? words(del, ins, { minimal: true })
+      : [
+          [DELETE, del],
+          [INSERT, ins],
+        ];
+  }
+
+  let old = tokens.lines(del, 0, del.length);
+  let next = tokens.lines(ins, 0, ins.length);
+  let n = old.length - 1,
+    m = next.length - 1;
+  if (n * m > PAIRS_MAX)
+    return [
+      [DELETE, del],
+      [INSERT, ins],
+    ];
+
+  let pairs = pair(lineBigrams(del, old), lineBigrams(ins, next));
+  if (!pairs.length)
+    return [
+      [DELETE, del],
+      [INSERT, ins],
+    ];
 
   let out: Change[] = [];
   let dels = "",
@@ -578,11 +656,19 @@ function refine(del: string, ins: string): Change[] {
   };
   let i = 0,
     j = 0;
-  for (let [pi, pj] of [...pairs, [n, m] as [number, number]]) {
-    push(DELETE, ol.slice(i, pi).join(""));
-    push(INSERT, nl.slice(j, pj).join(""));
+  // Pairs are in reverse order. Finish with the unpaired tails.
+  for (let k = pairs.length - 1; k >= -1; k--) {
+    let pi = k < 0 ? n : pairs[k]![0],
+      pj = k < 0 ? m : pairs[k]![1];
+    if (i < pi) push(DELETE, del.slice(old[i]!, old[pi]!));
+    if (j < pj) push(INSERT, ins.slice(next[j]!, next[pj]!));
     if (pi < n)
-      for (let [o, t] of words(ol[pi]!, nl[pj]!, { minimal: true })) push(o, t);
+      for (let [o, t] of words(
+        del.slice(old[pi]!, old[pi + 1]!),
+        ins.slice(next[pj]!, next[pj + 1]!),
+        { minimal: true },
+      ))
+        push(o, t);
     i = pi + 1;
     j = pj + 1;
   }
