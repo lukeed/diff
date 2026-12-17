@@ -11,6 +11,19 @@ describe("table", () => {
     expect(ids.size()).toBe(3);
   });
 
+  test("retains IDs across resizes even with many more distinct tokens than hinted", () => {
+    let ids = tokens.table(80);
+    for (let i = 0; i < 512; i++) {
+      let word = `word${i}`;
+      expect(ids.id(word, word, 0)).toBe(i);
+    }
+    for (let i = 511; i >= 0; i--) {
+      let word = `word${i}`;
+      expect(ids.id(word, "abc" + word, 3)).toBe(i);
+    }
+    expect(ids.size()).toBe(512);
+  });
+
   test("survives strings that differ only between samples", () => {
     let ids = tokens.table(0);
     let rows = Array.from(
