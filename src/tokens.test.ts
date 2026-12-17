@@ -27,12 +27,24 @@ describe("table", () => {
 });
 
 describe("words", () => {
+  test("keeps the sentinel when token density changes", () => {
+    let long = "long_identifier ".repeat(480),
+      dense = "!".repeat(8000);
+    for (let part of [long + dense, dense + long, dense, ""]) {
+      let s = "..." + part + "...";
+      let starts = tokens.words(s, 3, 3 + part.length);
+      expect(starts[0]).toBe(3);
+      expect(starts[starts.length - 1]).toBe(3 + part.length);
+      expect(tokens.slices(s, starts)).toEqual(part.match(/\w+|./g) ?? []);
+    }
+  });
+
   test("splits by class", () => {
     let s = "foo_1  bar,\tété \u{1D49C}x!?";
-    let [parts, starts] = tokens.words(s, 0, s.length);
-    expect(
-      Array.from(parts, (_, i) => s.slice(starts[i], starts[i + 1])),
-    ).toEqual(parts);
+    let starts = tokens.words(s, 0, s.length);
+    let parts = tokens.slices(s, starts);
+    expect(starts[0]).toBe(0);
+    expect(starts[starts.length - 1]).toBe(s.length);
     expect(parts).toEqual([
       "foo_1",
       "  ",
@@ -51,7 +63,7 @@ describe("words", () => {
 describe("words with line breaks", () => {
   test("each line break is its own token", () => {
     let s = "a \n  b\n\nc";
-    let [parts] = tokens.words(s, 0, s.length);
+    let parts = tokens.slices(s, tokens.words(s, 0, s.length));
     expect(parts).toEqual(["a", " ", "\n", "  ", "b", "\n", "\n", "c"]);
   });
 });
@@ -59,10 +71,10 @@ describe("words with line breaks", () => {
 describe("lines", () => {
   test("keeps newlines", () => {
     let s = "a\n\nb\nc";
-    let [parts, starts] = tokens.lines(s, 0, s.length);
-    expect(
-      Array.from(parts, (_, i) => s.slice(starts[i], starts[i + 1])),
-    ).toEqual(parts);
+    let starts = tokens.lines(s, 0, s.length);
+    let parts = tokens.slices(s, starts);
+    expect(starts[0]).toBe(0);
+    expect(starts[starts.length - 1]).toBe(s.length);
     expect(parts).toEqual(["a\n", "\n", "b\n", "c"]);
   });
 });
