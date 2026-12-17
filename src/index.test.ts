@@ -495,6 +495,22 @@ describe("greedy trace", () => {
 });
 
 describe("fallback past the greedy limit", () => {
+  test("scatters matches between discarded tokens on both sides", () => {
+    let gone = "gone\n".repeat(48),
+      added = "added\n".repeat(49);
+    let a = "same\n" + gone + "A\nB\n" + gone + "tail\n";
+    let b = "same\n" + added + "B\nA\n" + added + "tail\n";
+    expect(diff.lines(a, b)).toEqual([
+      [0, "same\n"],
+      [-1, gone + "A\n"],
+      [1, added],
+      [0, "B\n"],
+      [-1, gone],
+      [1, "A\n" + added],
+      [0, "tail\n"],
+    ]);
+  });
+
   test("a large length difference can disappear after filtering one-sided tokens", () => {
     let gone = "gone\n".repeat(70);
     expect(diff.lines(gone + "left\nright\n", "right\nleft\n")).toEqual([

@@ -531,17 +531,42 @@ export function limit(tokens: number): number {
   return Math.min(tokens, Math.max(64, Math.ceil(Math.sqrt(tokens))));
 }
 
+/** Compact private ID lists in place. Use the output flags as the index map. */
+function filter(
+  ids: Int32Array,
+  seen: Uint8Array,
+  flags: Uint8Array,
+  off: number,
+): Int32Array {
+  let kept = 0;
+  for (let i = 0; i < ids.length; i++) {
+    let id = ids[i]!;
+    if (seen[id]) ids[kept++] = id;
+    else flags[off + i] = 1;
+  }
+  return kept === ids.length ? ids : ids.subarray(0, kept);
+}
+
+/** Copy flags for surviving IDs into the unmarked positions. */
+function scatter(
+  flags: Uint8Array,
+  off: number,
+  end: number,
+  kept: Uint8Array,
+): void {
+  for (let i = off, j = 0; i < end; i++) if (!flags[i]) flags[i] = kept[j++]!;
+}
+
 /**
  * Marks every changed token of `a` and `b`. Unmarked tokens form a common subsequence, in order.
- * Tokens are integer IDs in [0, size). A zero `size` skips the pass that drops tokens unique to one side.
- * `tried` says the caller's greedy pass already failed, so it is skipped unless that pass dropped tokens.
+ * Called after the initial greedy search fails. ID lists in [0, size) may be compacted.
+ * A zero size denotes raw code units: don't discard or overwrite them.
  */
 export function compare(
   a: Int32Array,
   b: Int32Array,
   size: number,
   minimal: boolean,
-  tried = false,
 ): [Uint8Array, Uint8Array] {
   let n = a.length,
     m = b.length;
@@ -565,8 +590,6 @@ export function compare(
 
   let ha1 = a.subarray(off, la);
   let ha2 = b.subarray(off, lb);
-  let ix1: Int32Array | undefined;
-  let ix2: Int32Array | undefined;
 
   if (size > 0) {
     let seen1 = new Uint8Array(size);
@@ -574,41 +597,21 @@ export function compare(
     for (let i = 0; i < ha1.length; i++) seen1[ha1[i]!] = 1;
     for (let i = 0; i < ha2.length; i++) seen2[ha2[i]!] = 1;
 
-    let n1 = 0,
-      n2 = 0;
-    for (let i = 0; i < ha1.length; i++) if (seen2[ha1[i]!]) n1++;
-    for (let i = 0; i < ha2.length; i++) if (seen1[ha2[i]!]) n2++;
-
-    if (n1 < ha1.length || n2 < ha2.length) {
-      let r1 = new Int32Array(n1),
-        x1 = new Int32Array(n1);
-      let r2 = new Int32Array(n2),
-        x2 = new Int32Array(n2);
-      for (let i = 0, j = 0; i < ha1.length; i++) {
-        if (seen2[ha1[i]!]) ((r1[j] = ha1[i]!), (x1[j++] = off + i));
-        else ca[off + i] = 1;
-      }
-      for (let i = 0, j = 0; i < ha2.length; i++) {
-        if (seen1[ha2[i]!]) ((r2[j] = ha2[i]!), (x2[j++] = off + i));
-        else cb[off + i] = 1;
-      }
-      ha1 = r1;
-      ha2 = r2;
-      ix1 = x1;
-      ix2 = x2;
-    }
+    ha1 = filter(ha1, seen2, ca, off);
+    ha2 = filter(ha2, seen1, cb, off);
   }
 
   let n1 = ha1.length,
     n2 = ha2.length;
-  let rc1 = ix1 ? new Uint8Array(n1) : ca.subarray(off, off + n1);
-  let rc2 = ix2 ? new Uint8Array(n2) : cb.subarray(off, off + n2);
+  let drop1 = n1 !== la - off,
+    drop2 = n2 !== lb - off;
+  let rc1 = drop1 ? new Uint8Array(n1) : ca.subarray(off, la);
+  let rc2 = drop2 ? new Uint8Array(n2) : cb.subarray(off, lb);
 
+  // Retry only if filtering might have reduced the edit distance.
   let steps =
-    n1 === 0 || n2 === 0 || (tried && !ix1)
-      ? undefined
-      : greedy(ha1, ha2, limit(n1 + n2));
-  if (n1 === 0 || n2 === 0) {
+    n1 && n2 && (drop1 || drop2) ? greedy(ha1, ha2, limit(n1 + n2)) : undefined;
+  if (!n1 || !n2) {
     rc1.fill(1);
     rc2.fill(1);
   } else if (steps) {
@@ -635,7 +638,7 @@ export function compare(
     );
   }
 
-  if (ix1) for (let i = 0; i < n1; i++) if (rc1[i]) ca[ix1[i]!] = 1;
-  if (ix2) for (let i = 0; i < n2; i++) if (rc2[i]) cb[ix2[i]!] = 1;
+  if (drop1) scatter(ca, off, la, rc1);
+  if (drop2) scatter(cb, off, lb, rc2);
   return [ca, cb];
 }
