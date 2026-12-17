@@ -69,7 +69,7 @@ patch.parse(diff); //=> { from, to, hunks }
 
 ## Benchmarks
 
-Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. [bench/README.md](bench/README.md) has the method, all libraries, `@lukeed/diff` with and without `minimal`, edit-cost checks, and sizes.
+Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. [bench/readme.md](bench/readme.md) has the method, all libraries, `@lukeed/diff` with and without `minimal`, edit-cost checks, and sizes.
 
 **chars**
 
@@ -103,7 +103,7 @@ Operations per second, shown as Bun 1.4.5 / Node v26.15.0, on a Linux x64 VM (AM
 
 `diffWords` is not an exact edit script; see `diffWordsWithSpace` for a lossless comparison. `file()` adds word detail inside changed lines. For the `checker.ts` version pair it marked 77,343 UTF-16 units as changed, compared with 115,503 for `lines` alone.
 
-The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10,651 units as changed, versus 10,525 with `{ minimal: true }`. See the [full results](bench/README.md) for edit costs and minimal-mode timings.
+The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10,651 units as changed, versus 10,525 with `{ minimal: true }`. See the [full results](bench/readme.md) for edit costs and minimal-mode timings.
 
 **Memory** (bytes one warm call allocates, result included, measured in Node; lower is better):
 
