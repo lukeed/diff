@@ -391,6 +391,38 @@ describe("lines trimming", () => {
   });
 });
 
+describe("greedy trace", () => {
+  test("reuses scratch across large and small distances", () => {
+    let gap = "-".repeat(1024);
+    for (let count of [32, 257, 362, 2]) {
+      let a = Array(count).fill("a").join(gap);
+      let b = Array(count).fill("b").join(gap);
+      let changes = diff.chars(a, b);
+      expect(changes.length).toBe(3 * count - 1);
+      expect(cost(changes, charsOf)).toBe(2 * count);
+      expect(source(changes)).toBe(a);
+      expect(target(changes)).toBe(b);
+    }
+  });
+
+  test("can reach either edge of a row exactly at the limit", () => {
+    let left = "x\n".repeat(20),
+      right = "y\n".repeat(44);
+    let a = "middle\n",
+      b = left + a + right;
+    expect(diff.lines(a, b)).toEqual([
+      [1, left],
+      [0, a],
+      [1, right],
+    ]);
+    expect(diff.lines(b, a)).toEqual([
+      [-1, left],
+      [0, a],
+      [-1, right],
+    ]);
+  });
+});
+
 describe("fallback past the greedy limit", () => {
   test("a large length difference can disappear after filtering one-sided tokens", () => {
     let gone = "gone\n".repeat(70);
