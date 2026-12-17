@@ -120,7 +120,7 @@ function sequence(
     xa[i] = ids.id(a.slice(ta[i]!, ta[i + 1]!), a, ta[i]!);
   for (let i = 0; i < m; i++)
     xb[i] = ids.id(b.slice(tb[i]!, tb[i + 1]!), b, tb[i]!);
-  let [ca, cb] = core.compare(xa, xb, ids.size(), minimal, true);
+  let [ca, cb] = core.compare(xa, xb, ids.size(), minimal);
   return emit(a, b, 0, ca, cb, ta, tb);
 }
 
@@ -381,7 +381,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
   for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
 
-  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal, true);
+  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal);
 
   for (let i = 0, j = 0; i < n && j < m;) {
     if (ca[i]) i++;
