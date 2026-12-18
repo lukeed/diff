@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="./brand/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./brand/wordmark-on-dark.svg">
+      <img src="./brand/wordmark-on-light.svg" alt="diff brand assets" width="246" height="96">
+    </picture>
+  </a>
+</p>
+
 # @lukeed/diff
 
 Fast, small text diff for chars, words, and lines.
