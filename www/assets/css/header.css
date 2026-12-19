@@ -87,7 +87,9 @@
   padding: 0 8px;
   border: 1px solid var(--rule);
   border-radius: var(--r-ctl);
-  font: 500 12px var(--mono);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
   color: var(--ink-soft);
   text-decoration: none;
 }

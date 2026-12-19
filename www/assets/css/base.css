@@ -95,7 +95,10 @@ body {
   flex-direction: column;
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.6 var(--sans);
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -215,7 +218,9 @@ kbd {
   border: 0;
   border-radius: 2px;
   background: none;
-  font: 500 13px var(--mono);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--ink-soft);
   cursor: pointer;
 }
@@ -285,7 +290,9 @@ kbd {
   border: 1px solid var(--rule);
   border-radius: var(--r-ctl);
   background: var(--bg-2);
-  font: 500 15px var(--mono);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 500;
   white-space: nowrap;
 }
 

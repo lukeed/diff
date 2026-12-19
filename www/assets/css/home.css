@@ -43,7 +43,8 @@
 
 .race-top .case,
 .race-top .src {
-  font: 13px var(--mono);
+  font-family: var(--mono);
+  font-size: 13px;
   color: var(--ink-faint);
   white-space: nowrap;
 }
@@ -72,7 +73,10 @@
 
 .lane .sign {
   grid-area: sign;
-  font: 700 22px/32px var(--mono);
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
 }
 
 .lane.del .sign,
@@ -117,7 +121,8 @@
 }
 
 .lane .count small {
-  font: 12px var(--mono);
+  font-family: var(--mono);
+  font-size: 12px;
   color: var(--ink-faint);
 }
 
@@ -229,7 +234,9 @@
   gap: 10px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--rule-strong);
-  font: 600 15px var(--mono);
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
   letter-spacing: 0;
 }
 
@@ -242,7 +249,9 @@
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
-  font: 13px/1.5 var(--mono);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .board col.s {
@@ -312,7 +321,9 @@
 }
 
 .live output {
-  font: 500 28px var(--mono);
+  font-family: var(--mono);
+  font-size: 28px;
+  font-weight: 500;
   letter-spacing: 0.02em;
 }
 
@@ -375,7 +386,9 @@
   content: counter(step);
   display: block;
   margin-bottom: 14px;
-  font: 600 14px var(--mono);
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 600;
   color: var(--ins);
 }
 
@@ -398,7 +411,10 @@
 
 .sizes b {
   display: block;
-  font: 600 32px/1.2 var(--mono);
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 
@@ -430,7 +446,9 @@
 .mem th {
   padding: 0 0 10px 20px;
   border-bottom: 1px solid var(--rule-strong);
-  font: 400 12.5px var(--mono);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 400;
   color: var(--ink-faint);
   text-align: right;
   white-space: nowrap;
@@ -446,7 +464,8 @@
   border-bottom: 1px solid var(--rule);
   vertical-align: baseline;
   text-align: right;
-  font: 14px var(--mono);
+  font-family: var(--mono);
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -454,7 +473,8 @@
 .mem td:first-child {
   padding-left: 0;
   text-align: left;
-  font: 15px var(--sans);
+  font-family: var(--sans);
+  font-size: 15px;
   color: var(--ink-soft);
   white-space: normal;
 }
@@ -473,7 +493,9 @@
   border: 1px solid var(--rule);
   border-radius: var(--r-panel);
   background: var(--bg-2);
-  font: 13px/1.75 var(--mono);
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.75;
 }
 
 .unified header {
