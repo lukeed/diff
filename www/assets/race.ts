@@ -1,0 +1,318 @@
+import * as diff from "../../src/index";
+
+import { edit, lines, rng } from "./rng";
+
+type Kind = "chars" | "words" | "lines";
+type Run = (a: string, b: string) => unknown;
+type Lane = { px: HTMLElement; fn: HTMLElement; cells: HTMLElement[] };
+
+const GLYPHS: Record<string, string[]> = {
+  "0": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
+  "2": [".###.", "#...#", "....#", "...#.", "..#..", ".#...", "#####"],
+  "3": ["####.", "....#", "....#", ".###.", "....#", "....#", "####."],
+  "4": ["...#.", "..##.", ".#.#.", "#..#.", "#####", "...#.", "...#."],
+  "5": ["#####", "#....", "####.", "....#", "....#", "#...#", ".###."],
+  "6": ["..##.", ".#...", "#....", "####.", "#...#", "#...#", ".###."],
+  "7": ["#####", "....#", "...#.", "..#..", ".#...", ".#...", ".#..."],
+  "8": [".###.", "#...#", "#...#", ".###.", "#...#", "#...#", ".###."],
+  "9": [".###.", "#...#", "#...#", ".####", "....#", "...#.", ".##.."],
+  ".": ["..", "..", "..", "..", "..", "##", "##"],
+  K: ["#...#", "#..#.", "#.#..", "##...", "#.#..", "#..#.", "#...#"],
+  M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+  "×": [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+};
+
+const CELLS = 40;
+const KINDS: Kind[] = ["chars", "words", "lines"];
+
+/**
+ * Text drawn in 5×7 pixel glyphs, as an SVG that takes the text color.
+ *
+ * @example
+ *   pixels("17.7×", 6);
+ */
+function pixels(text: string, cell: number): string {
+  let x = 0;
+  let d = "";
+  for (let ch of text) {
+    let rows = GLYPHS[ch];
+    if (!rows) continue;
+    let w = rows[0]!.length;
+    rows.forEach((row, r) => {
+      for (let c = 0; c < w; c++)
+        if (row[c] === "#") d += `M${x + c} ${r}h1v1h-1z`;
+    });
+    x += w + 1;
+  }
+  let w = Math.max(x - 1, 1);
+  return `<svg viewBox="0 0 ${w} 7" width="${w * cell}" height="${7 * cell}" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+}
+
+function ops(n: number): string {
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e5) return Math.round(n / 1e3) + "K";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+  if (n >= 10) return String(Math.round(n));
+  return n.toFixed(2);
+}
+
+const times = (r: number) => (r >= 100 ? Math.round(r) : r.toFixed(1)) + "×";
+
+const WORDS =
+  "it is a truth universally acknowledged that single man in possession of good fortune must be want wife however little known the feelings or views such may on his first entering neighbourhood this so well fixed minds surrounding families he considered rightful property some one other their daughters my dear said lady to him day have you heard netherfield park let at last replied had not but returned she for long has just been here and told me all about".split(
+    " ",
+  );
+
+function prose(bytes: number, seed: number): string {
+  let rand = rng(seed);
+  let out = "";
+  while (out.length < bytes) {
+    let n = 6 + Math.floor(rand() * 12);
+    let words: string[] = [];
+    for (let i = 0; i < n; i++)
+      words.push(WORDS[Math.floor(rand() * WORDS.length)]!);
+    words[0] = words[0]![0]!.toUpperCase() + words[0]!.slice(1);
+    out += words.join(" ") + (rand() < 0.2 ? ", " : ". ");
+    if (rand() < 0.08) out += "\n\n";
+  }
+  return out.slice(0, bytes);
+}
+
+const IDS =
+  "node type symbol flags links target source signature checker result declaration members index kind parent text expr".split(
+    " ",
+  );
+const FNS =
+  "getTypeOfSymbol resolveName checkExpression getSignaturesOfType isTypeAssignableTo getApparentType createDiagnostic getNodeLinks".split(
+    " ",
+  );
+const FLAGS = "Object Union Intersection Literal Any Unknown Never Index".split(
+  " ",
+);
+
+function code(count: number, seed: number): string {
+  let rand = rng(seed);
+  let rows: string[] = [];
+  let depth = 1;
+  let pick = (list: string[]) => list[Math.floor(rand() * list.length)]!;
+  for (let i = 0; i < count; i++) {
+    let pad = "    ".repeat(depth);
+    let k = rand();
+    if (k < 0.12 && depth < 4) {
+      rows.push(`${pad}if (${pick(IDS)}.flags & TypeFlags.${pick(FLAGS)}) {`);
+      depth++;
+    } else if (k < 0.22 && depth > 1) {
+      depth--;
+      rows.push("    ".repeat(depth) + "}");
+    } else if (k < 0.5)
+      rows.push(
+        `${pad}const ${pick(IDS)}${i % 97} = ${pick(FNS)}(${pick(IDS)}, ${pick(IDS)});`,
+      );
+    else if (k < 0.65)
+      rows.push(`${pad}return ${pick(FNS)}(${pick(IDS)}.${pick(IDS)});`);
+    else if (k < 0.75)
+      rows.push(`${pad}// ${pick(IDS)} ${pick(IDS)} ${pick(IDS)}`);
+    else rows.push(`${pad}${pick(IDS)}.${pick(IDS)} = ${pick(IDS)}${i % 89};`);
+  }
+  return rows.join("\n") + "\n";
+}
+
+const INPUTS: Record<Kind, () => { a: string; b: string }> = {
+  chars() {
+    let a = prose(1024, 2);
+    return { a, b: edit(a, 5, 2) };
+  },
+  words() {
+    let a = prose(1024, 5);
+    return { a, b: edit(a, 5, 5) };
+  },
+  lines() {
+    let a = code(2000, 8);
+    return { a, b: lines(a, 30, 9) };
+  },
+};
+
+const CALLS: Record<Kind, [ours: string, theirs: string]> = {
+  chars: ["chars(a, b)", "diffChars(a, b)"],
+  words: ["words(a, b)", "diffWordsWithSpace(a, b)"],
+  lines: ["lines(a, b)", "diffLines(a, b)"],
+};
+
+function time(fn: Run, a: string, b: string, ms: number, max: number) {
+  let n = 0;
+  let start = performance.now();
+  let spent = 0;
+  do {
+    fn(a, b);
+    n++;
+    spent = performance.now() - start;
+  } while (spent < ms && n < max);
+  return [n, spent] as const;
+}
+
+const frame = () => new Promise((r) => requestAnimationFrame(r));
+
+/**
+ * Wire up the home page race: show the recorded numbers per case, and race
+ * both libraries in this tab on demand. Returns a disposer.
+ *
+ * @example
+ *   let race = mount(document.querySelector("[data-race]"));
+ *   race.dispose();
+ */
+export function mount(root: HTMLElement): { dispose(): void } {
+  let recorded: Record<Kind, [number, number]> = JSON.parse(
+    root.dataset.rec ?? "{}",
+  );
+  let labels: Record<Kind, string> = JSON.parse(root.dataset.labels ?? "{}");
+  let tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-case]")];
+  let label = root.querySelector<HTMLElement>("[data-label]")!;
+  let src = root.querySelector<HTMLElement>("[data-src]")!;
+  let ratio = root.querySelector<HTMLElement>("[data-ratio]")!;
+  let words = root.querySelector<HTMLElement>("[data-ratio-text]")!;
+  let go = root.querySelector<HTMLButtonElement>("[data-go]")!;
+  let small = matchMedia("(max-width: 560px)");
+
+  let lane = (name: "ours" | "theirs"): Lane => {
+    let el = root.querySelector<HTMLElement>(`[data-lane="${name}"]`)!;
+    let bar = el.querySelector<HTMLElement>("[data-bar]")!;
+    bar.innerHTML = "<i></i>".repeat(CELLS);
+    return {
+      px: el.querySelector<HTMLElement>("[data-px]")!,
+      fn: el.querySelector<HTMLElement>("[data-fn]")!,
+      cells: [...bar.querySelectorAll<HTMLElement>("i")],
+    };
+  };
+  let lanes = { ours: lane("ours"), theirs: lane("theirs") };
+
+  let results: Partial<Record<Kind, [number, number]>> = {};
+  let inputs: Partial<Record<Kind, { a: string; b: string }>> = {};
+  let current: Kind = "chars";
+  let racing = false;
+  let alive = true;
+
+  let paint = (lane: Lane, rate: number, share: number) => {
+    lane.px.innerHTML = pixels(ops(rate), small.matches ? 4 : 5);
+    let on = share > 0 ? Math.max(1, Math.round(share * CELLS)) : 0;
+    lane.cells.forEach((cell, i) => cell.classList.toggle("on", i < on));
+  };
+
+  let verdict = (ours: number, theirs: number) => {
+    let faster = ours >= theirs;
+    let r = faster ? ours / theirs : theirs / ours;
+    ratio.innerHTML = pixels(times(r), small.matches ? 5 : 6);
+    words.innerHTML = `${faster ? "faster" : "slower"} than <span class="pkg">diff</span>`;
+  };
+
+  let show = (kind: Kind) => {
+    current = kind;
+    for (let tab of tabs)
+      tab.setAttribute("aria-selected", String(tab.dataset.case === kind));
+    label.textContent = labels[kind] ?? "";
+    lanes.ours.fn.textContent = CALLS[kind][0];
+    lanes.theirs.fn.textContent = CALLS[kind][1];
+    let live = results[kind];
+    let [ours, theirs] = live ?? recorded[kind];
+    paint(lanes.ours, ours, 1);
+    paint(lanes.theirs, theirs, theirs / ours);
+    verdict(ours, theirs);
+    src.textContent = live ? "Live in this tab" : "Recorded in Bun 1.4.5";
+    go.textContent = live ? "Race again" : "Race in this tab";
+  };
+
+  let race = async () => {
+    if (racing) return;
+    racing = true;
+    let kind = current;
+    let { a, b } = (inputs[kind] ??= INPUTS[kind]());
+    go.disabled = true;
+    go.textContent = "Racing";
+    for (let tab of tabs) tab.disabled = true;
+    src.textContent = "Warming up";
+    let js = await import("diff");
+    let ours: Run = { chars: diff.chars, words: diff.words, lines: diff.lines }[
+      kind
+    ];
+    let theirs: Run = {
+      chars: js.diffChars,
+      words: js.diffWordsWithSpace,
+      lines: js.diffLines,
+    }[kind];
+    await frame();
+
+    for (let i = 0; i < 30; i++) {
+      ours(a, b);
+      theirs(a, b);
+    }
+    let [n, spent] = time(ours, a, b, 150, Infinity);
+    let goal = (n / spent) * 1400;
+    let place = 10 ** Math.max(0, Math.floor(Math.log10(goal)) - 1);
+    let target = Math.max(10, Math.round(goal / place) * place);
+    src.textContent = `Racing to ${target.toLocaleString("en-US")} diffs`;
+
+    let us = { n: 0, t: 0 };
+    let them = { n: 0, t: 0 };
+    while (alive && us.n < target) {
+      let [n1, t1] = time(ours, a, b, 8, target - us.n);
+      us.n += n1;
+      us.t += t1;
+      let [n2, t2] = time(theirs, a, b, 8, Infinity);
+      them.n += n2;
+      them.t += t2;
+      let rateUs = (us.n / us.t) * 1e3;
+      let rateThem = (them.n / them.t) * 1e3;
+      paint(lanes.ours, rateUs, us.n / target);
+      paint(lanes.theirs, rateThem, them.n / target);
+      verdict(rateUs, rateThem);
+      await frame();
+    }
+    if (!alive) return;
+
+    results[kind] = [(us.n / us.t) * 1e3, (them.n / them.t) * 1e3];
+    racing = false;
+    go.disabled = false;
+    for (let tab of tabs) tab.disabled = false;
+    show(kind);
+  };
+
+  let kind = (tab: HTMLElement | undefined) =>
+    KINDS.find((k) => k === tab?.dataset.case);
+
+  let click = (event: Event) => {
+    let target = event.target instanceof Element ? event.target : null;
+    let picked = kind(target?.closest<HTMLElement>("[data-case]") ?? undefined);
+    if (picked && !racing) return show(picked);
+    if (target?.closest("[data-go]")) race();
+  };
+
+  let keys = (event: KeyboardEvent) => {
+    let at = tabs.findIndex((tab) => tab === event.target);
+    if (at < 0 || racing) return;
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    let next =
+      tabs[
+        (at + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length
+      ];
+    let picked = kind(next);
+    if (!next || !picked) return;
+    next.focus();
+    show(picked);
+  };
+
+  let resize = () => !racing && show(current);
+
+  root.addEventListener("click", click);
+  root.addEventListener("keydown", keys);
+  small.addEventListener("change", resize);
+  show("chars");
+
+  return {
+    dispose() {
+      alive = false;
+      root.removeEventListener("click", click);
+      root.removeEventListener("keydown", keys);
+      small.removeEventListener("change", resize);
+    },
+  };
+}

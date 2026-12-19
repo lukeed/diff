@@ -1,0 +1,310 @@
+---
+title: "@lukeed/diff"
+summary: Fast, small text diff for chars, words, and lines. 5.4KB min+gz, no dependencies, ESM only.
+---
+
+{{#var copy = '<svg class="dup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5H4v12h4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}}
+{{#var boards = $data.bench.boards}}
+{{#var bun = (board, role) => board.rows.find((row) => row.role === role).bun}}
+{{#var rec = JSON.stringify(
+  Object.fromEntries(
+    boards.map((board) => [
+      board.kind,
+      [bun(board, "us"), bun(board, "them")],
+    ]),
+  ),
+)}}
+{{#var labels = JSON.stringify(
+  Object.fromEntries(
+    boards.map((board) => [board.kind, board.label]),
+  ),
+)}}
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Fast, small text diff for chars, words, and lines.</h1>
+        <p class="lede">Get the edits between two strings as plain
+          <code class="chip">[op, text]</code>
+          tuples. 5.4KB min+gz, no dependencies, ESM only.</p>
+        <div class="actions">
+          <div class="cmd"><span><i>$</i> bun add @lukeed/diff</span><button
+              class="cp"
+              type="button"
+              aria-label="Copy the install command"
+              data-copy="bun add @lukeed/diff"
+            >{{{ copy }}}</button></div>
+          <a class="btn" href="/playground/">Open the playground</a>
+        </div>
+      </div>
+
+      <div class="arena">
+        <section
+          class="race"
+          aria-label="Race @lukeed/diff against diff in this tab"
+          data-race
+          data-rec="{{ rec }}"
+          data-labels="{{ labels }}"
+        >
+          <div class="race-top">
+            <div class="seg" role="tablist" aria-label="Benchmark case">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-case="chars"
+              >chars</button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-case="words"
+              >words</button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-case="lines"
+              >lines</button>
+            </div>
+            <span class="case" data-label>{{ boards[0].label }}</span>
+            <span class="src" data-src>Recorded in Bun 1.4.5</span>
+          </div>
+          <div class="lane del" data-lane="theirs">
+            <span class="sign" aria-hidden="true">−</span>
+            <div class="who"><span class="pkg">diff</span><code
+                data-fn
+              >diffChars(a, b)</code></div>
+            <div class="count"><span data-px></span><small>ops/s</small></div>
+            <div class="bar" data-bar></div>
+          </div>
+          <div class="lane ins" data-lane="ours">
+            <span class="sign" aria-hidden="true">+</span>
+            <div class="who"><span class="pkg">@lukeed/diff</span><code
+                data-fn
+              >chars(a, b)</code></div>
+            <div class="count"><span data-px></span><small>ops/s</small></div>
+            <div class="bar" data-bar></div>
+          </div>
+          <div class="race-foot">
+            <div class="verdict" aria-live="polite">
+              <span data-ratio></span>
+              <p data-ratio-text>faster than <span class="pkg">diff</span></p>
+            </div>
+            <button class="btn go" type="button" data-go>Race in this tab</button>
+          </div>
+        </section>
+        <p class="fine">The race builds its inputs in this tab from a fixed
+          seed, so every visitor diffs the same text. Each library gets equal
+          time slices. Your numbers depend on your browser and device.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="scoreboard">
+    <div class="wrap">
+      <div class="head">
+        <h2>The scoreboard</h2>
+        <p class="sub">Operations per second in Bun 1.4.5 and Node v26.15.0, on
+          a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better. Each
+          library runs with its defaults.</p>
+      </div>
+      <div class="body boards">
+        {{#each boards as board}}
+          <div class="board">
+            <h3>{{ board.kind }}<span>{{ board.label }}</span></h3>
+            <table>
+              <colgroup><col class="s" /><col /><col class="n" /><col
+                  class="n"
+                /></colgroup>
+              <thead><tr><th scope="col"><span class="sr">Role</span></th><th
+                    scope="col"
+                  ><span class="sr">Library</span></th><th
+                    scope="col"
+                  >Bun</th><th scope="col">Node</th></tr></thead>
+              <tbody>
+                {{#each board.rows as row}}
+                  <tr {{#if row.role}} class="{{ row.role }}"{{/if}}><td
+                      class="s"
+                      aria-hidden="true"
+                    >{{
+                      row.role === "us" ? "+" : row.role === "them" ? "−" : ""
+                    }}</td><td class="lib">{{ row.name }}{{#if row.fn}}
+                        <span class="fn">{{ row.fn }}</span>{{/if}}</td><td
+                      class="n"
+                    >{{ $utils.ops(row.bun) }}</td><td
+                      class="n"
+                    >{{ $utils.ops(row.node) }}</td></tr>
+                {{/each}}
+              </tbody>
+            </table>
+          </div>
+        {{/each}}
+      </div>
+      <a class="more" href="/benchmarks/">Every case, edit costs, and the method</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>Edits come back as tuples</h2>
+        <p class="sub">Each result is a list of
+          <code class="chip">[op, text]</code>
+          tuples.
+          <code class="chip">op</code>
+          is
+          <code class="chip">DELETE</code>
+          (−1),
+          <code class="chip">EQUAL</code>
+          (0), or
+          <code class="chip">INSERT</code>
+          (1). Join every
+          <code class="chip">op &lt;= 0</code>
+          text to get the old string, and every
+          <code class="chip">op &gt;= 0</code>
+          text to get the new one.</p>
+      </div>
+      <div class="body usage">
+        <figure
+          class="code"
+        >{{{ $utils.highlight($data.usage.core, "ts") }}}</figure>
+        <div>
+          <div class="live"><output
+              aria-label="kitten to sitting, as a character diff"
+            >{{#each $data.usage.kitten as change}}{{#if change[0] < 0}}<del
+                  >{{ change[1] }}</del>{{#elif change[0] > 0}}<ins
+                  >{{ change[1] }}</ins>{{#else}}{{ change[1] }}{{/if}}{{/each}}</output><code
+            >diff.chars("kitten", "sitting")</code></div>
+          <ul class="fns">
+            <li><span class="pkg">chars</span><span>Compares UTF-16 code units.
+                It never splits a surrogate pair.</span></li>
+            <li><span class="pkg">words</span><span>Compares runs of letters,
+                digits, and
+                <code class="chip">_</code>, runs of whitespace, and single
+                other characters.</span></li>
+            <li><span class="pkg">lines</span><span>Compares lines. Each line
+                keeps its trailing
+                <code class="chip">\n</code>.</span></li>
+            <li><span class="pkg">file</span><span>Diffs by line, then by word
+                inside each changed block, like a code review.</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>How it works</h2>
+        <p class="sub">Most diffs are small, so the fast path comes first. The
+          heavy search only runs when the cheap steps run out of budget.
+          <a href="/how-it-works/">How it works</a></p>
+      </div>
+      <ol class="steps">
+        <li><h3>Trim the ends</h3><p>Skip the common prefix and suffix,
+            comparing long runs in blocks. Back off to a token boundary.</p></li>
+        <li><h3>Search greedily</h3><p>Run greedy forward Myers on the input
+            strings. When the diff is small, build the result straight from the
+            edits, without hashing every token.</p></li>
+        <li><h3>Intern tokens</h3><p>Past a budget of about √N, map word or line
+            tokens to integer IDs. Tokens on one side only must be edits, so
+            drop them and retry.</p></li>
+        <li><h3>Split the search</h3><p>For larger diffs, switch to linear-space
+            Myers. Unless
+            <code class="chip">minimal</code>
+            is set, git's xdiff heuristics limit the search.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>Small to ship, light to run</h2>
+        <p class="sub">The core import holds
+          <code class="chip">chars</code>,
+          <code class="chip">words</code>,
+          <code class="chip">lines</code>, and
+          <code class="chip">file</code>. Patches live in their own import, so
+          you only ship them when you use them.</p>
+      </div>
+      <div class="body two">
+        <div>
+          <div class="sizes">
+            <div><b>5.4KB</b><span>min+gz, every mode</span></div>
+            <div><b>3.9KB</b><span>min+gz, chars only</span></div>
+          </div>
+          <p class="prose-sm">For scale,
+            <span class="pkg">diff</span>
+            is 2.7KB,
+            <span class="pkg">fast-diff</span>
+            3.3KB, and
+            <span class="pkg">diff-match-patch</span>
+            6.5KB.</p>
+        </div>
+        <table class="mem">
+          <caption>Bytes one warm call allocates, result included, measured in
+            Node. Lower is better.</caption>
+          <thead><tr><th scope="col">Case</th><th
+                scope="col"
+              >@lukeed/diff</th><th scope="col">diff</th></tr></thead>
+          <tbody>
+            {{#each $data.bench.memory as row}}
+              <tr><td>{{ row.label }}</td><td class="us">{{ row.us }}</td><td
+                  class="them"
+                >{{ row.them }}</td></tr>
+            {{/each}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head">
+        <h2>Patches, when you need them</h2>
+        <p class="sub">Create a unified patch, apply it, or parse it into hunks.
+          <code class="chip">apply</code>
+          finds hunks that moved, but each hunk must still match exactly. It
+          returns
+          <code class="chip">undefined</code>
+          when a hunk does not fit.
+          <a href="/patches/">Patches</a></p>
+      </div>
+      <div class="body two">
+        <figure
+          class="code"
+        >{{{ $utils.highlight($data.usage.patch.code, "ts") }}}</figure>
+        <figure
+          class="unified"
+          aria-label="The patch that patch.create returns"
+        >
+          <header><span>old.txt to new.txt</span><span
+            >{{ $data.usage.patch.hunks }}
+              {{ $data.usage.patch.hunks === 1 ? "hunk" : "hunks" }}</span></header>
+          <pre>{{#each $data.usage.patch.text
+              .replace(/\n$/, "")
+              .split("\n") as line}}<span
+                class="{{
+                    line.startsWith('@@')
+                      ? 'h'
+                      : /^(---|\+\+\+) /.test(line)
+                        ? 'f'
+                        : line[0] === '-'
+                          ? 'd'
+                          : line[0] === '+'
+                            ? 'a'
+                            : ''
+                  }}"
+              >{{ line }}</span>{{/each}}</pre>
+          <footer><code>patch.apply</code>
+            gives back
+            <b>{{ $data.usage.patch.applied }}</b></footer>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
