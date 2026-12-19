@@ -38,7 +38,9 @@
     "typescript": "^7.0.2"
   },
   "workspaces": [
-    "bench"
+    "bench",
+    "www"
   ],
-  "repository": "lukeed/diff"
+  "repository": "lukeed/diff",
+  "homepage": "https://diff.lukeed.com"
 }
