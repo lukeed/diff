@@ -1,0 +1,71 @@
+{{#var docs = !!$page.params.group}}
+{{#var home = $page.path === "/"}}
+{{#var title = docs ? $page.title : home ? "" : $page.title}}
+{{#var long = title.length > 18}}
+<style>
+  @font-face {
+    font-family: Space Grotesk;
+    src: url(fonts/space-grotesk-700.woff) format("woff");
+    font-weight: 700;
+  }
+  @font-face {
+    font-family: Space Grotesk;
+    src: url(fonts/space-grotesk-500.woff) format("woff");
+    font-weight: 500;
+  }
+  @font-face {
+    font-family: JetBrains Mono;
+    src: url(fonts/jetbrains-mono-700.woff) format("woff");
+    font-weight: 700;
+  }
+</style>
+<div
+  style="display: flex; flex-direction: column; align-items: center; position: relative; width: 1200px; height: 630px; box-sizing: border-box; background: #17132B"
+>
+  <img
+    src="img/og-field.svg"
+    width="1200"
+    height="630"
+    style="position: absolute; left: 0; top: 0"
+  />
+  {{#if home}}
+    <div
+      style="display: flex; margin-top: 78px; color: #FFF4DB; font-family: JetBrains Mono; font-weight: 700; font-size: 27px"
+    >@lukeed/diff</div>
+    <img
+      src="img/wordmark-dark.svg"
+      width="656"
+      height="256"
+      style="margin-top: 52px"
+    />
+    <div
+      style="display: flex; margin-top: 56px; color: #FFF4DB; font-family: Space Grotesk; font-weight: 500; font-size: 36px"
+    >Fast, small text diff for chars, words, and lines.</div>
+  {{#else}}
+    <div
+      style="display: flex; flex-direction: column; width: 720px; height: 630px; padding: 68px 0 60px"
+    >
+      <div
+        style="display: flex; justify-content: space-between; align-items: center"
+      >
+        <img src="img/wordmark-dark.svg" width="164" height="64" />
+        {{#if docs}}
+          <div
+            style="display: flex; padding: 8px 16px; border: 2px solid #322A55; color: #C9C0D9; font-family: JetBrains Mono; font-weight: 700; font-size: 20px"
+          >{{ $page.params.group }}</div>
+        {{/if}}
+      </div>
+      <div
+        style="display: flex; margin-top: 64px; color: #FFF4DB; font-family: Space Grotesk; font-weight: 700; font-size: {{ long ? 68 : 88 }}px; letter-spacing: -2.5px; line-height: 1.04"
+      >{{ title }}</div>
+      <div
+        style="display: flex; margin-top: 22px; color: #C9C0D9; font-family: Space Grotesk; font-weight: 500; font-size: 26px; line-height: 1.4"
+      >{{
+        $utils.excerpt($utils.plain($page.summary || $site.description), 96)
+      }}</div>
+      <div
+        style="display: flex; margin-top: auto; color: #69F29D; font-family: JetBrains Mono; font-weight: 700; font-size: 22px"
+      >{{ $page.url.replace(/^https?:\/\//, "").replace(/\/$/, "") }}</div>
+    </div>
+  {{/if}}
+</div>
