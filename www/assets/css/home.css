@@ -172,15 +172,13 @@
   line-height: 1;
 }
 
-.head.wide {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px 48px;
-  align-items: end;
-  margin-bottom: 52px;
+.head {
+  margin-bottom: 44px;
 }
 
 .sub {
+  max-width: 42em;
+  margin-top: 18px;
   font-size: 17px;
   color: var(--ink-soft);
 }
@@ -643,13 +641,12 @@
 }
 
 @media (max-width: 860px) {
-  .head.wide,
   .facts,
   .two {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .head.wide {
+  .head {
     margin-bottom: 36px;
   }
 }
