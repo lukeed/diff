@@ -48,11 +48,30 @@ function patch(code: string): string {
   return `<pre class="twinkleplop"><code>${body.join("\n")}</code></pre>`;
 }
 
+const highlightTS = typescript();
+
+/**
+ * TypeScript, with the delete and insert tuples of a `//=>` result in the
+ * brand colors.
+ *
+ * @example
+ *   ts('diff.chars("a", "b"); //=> [[-1, "a"], [1, "b"]]');
+ */
+function ts(code: string): string {
+  return highlightTS(code).replace(/\/\/=(?:>|&gt;)[^\n]*/g, (result) =>
+    result.replace(
+      /\[(-?1), ("|&quot;)(.*?)\2\]/g,
+      (tuple, op: string) =>
+        `<span class="${op === "1" ? "ins" : "del"}">${tuple}</span>`,
+    ),
+  );
+}
+
 const HIGHLIGHTERS: Record<string, (code: string) => string> = {
   bash: bash(),
   diff: patch,
   json: json(),
-  typescript: typescript(),
+  typescript: ts,
 };
 
 const ALIASES: Record<string, string> = {
@@ -83,7 +102,8 @@ export function highlight(code: string, lang: string): string {
 const COPY = '<button class="copy" type="button" data-copy-code>Copy</button>';
 
 /**
- * A title bar with the file name or the language, and a copy button.
+ * A title bar with the file name or the language, and a copy button. A single
+ * line has the button alone.
  *
  * @example
  *   markdown({ highlighter, fence });
@@ -91,6 +111,8 @@ const COPY = '<button class="copy" type="button" data-copy-code>Copy</button>';
 export const fence: Fence = (html, block) => {
   if (!block.lang)
     return `<figure class="code"><pre class="twinkleplop"><code>${escape(block.code)}</code></pre></figure>`;
+  if (!block.filename && !block.code.trim().includes("\n"))
+    return `<figure class="code one">${html}${COPY}</figure>`;
   let name = NAMES[block.lang] ?? escape(block.lang);
   let label = block.filename
     ? `<span>${escape(block.filename)}</span><span class="lang">${name}</span>`

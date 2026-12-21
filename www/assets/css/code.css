@@ -34,8 +34,11 @@
   margin-left: auto;
 }
 
-.bar .copy {
+.code .bar .copy {
   margin-left: auto;
+}
+
+.code .copy {
   height: 26px;
   padding: 0 9px;
   border: 1px solid var(--rule);
@@ -53,11 +56,11 @@
   margin-left: 0;
 }
 
-.bar .copy:hover {
+.code .copy:hover {
   color: var(--ink);
 }
 
-.bar .copy.done {
+.code .copy.done {
   color: var(--ins);
 }
 
@@ -138,4 +141,19 @@
 .twinkleplop .ins {
   background: color-mix(in srgb, var(--ins) 16%, transparent);
   color: var(--ins);
+}
+
+.tok .del,
+.tok .ins {
+  background: none;
+}
+
+.code.one .twinkleplop {
+  padding: 13px 76px 13px 20px;
+}
+
+.code.one .copy {
+  position: absolute;
+  top: 9px;
+  right: 9px;
 }
