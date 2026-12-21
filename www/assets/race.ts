@@ -4,7 +4,12 @@ import { edit, lines, rng } from "./rng";
 
 type Kind = "chars" | "words" | "lines";
 type Run = (a: string, b: string) => unknown;
-type Lane = { px: HTMLElement; fn: HTMLElement; cells: HTMLElement[] };
+type Lane = {
+  root: HTMLElement;
+  px: HTMLElement[];
+  fn: HTMLElement[];
+  share: number;
+};
 
 const GLYPHS: Record<string, string[]> = {
   "0": [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
@@ -23,7 +28,8 @@ const GLYPHS: Record<string, string[]> = {
   "×": [".....", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
 };
 
-const CELLS = 40;
+// How far each row of a band runs ahead of or behind its length, in pixels of the drawing.
+const STEPS = [1, -2, 0, 3, -1, 2, -3, 1, -1, 2, 0, -2];
 const KINDS: Kind[] = ["chars", "words", "lines"];
 
 /**
@@ -173,15 +179,23 @@ export function mount(root: HTMLElement): { dispose(): void } {
   let words = root.querySelector<HTMLElement>("[data-ratio-text]")!;
   let go = root.querySelector<HTMLButtonElement>("[data-go]")!;
   let small = matchMedia("(max-width: 560px)");
+  let calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   let lane = (name: "ours" | "theirs"): Lane => {
     let el = root.querySelector<HTMLElement>(`[data-lane="${name}"]`)!;
-    let bar = el.querySelector<HTMLElement>("[data-bar]")!;
-    bar.innerHTML = "<i></i>".repeat(CELLS);
+    let face = el.querySelector<HTMLElement>("[data-face]")!;
+    // The filled band is a second copy in reverse, clipped to the band's shape.
+    let over = face.cloneNode(true);
+    if (over instanceof HTMLElement) {
+      over.classList.add("over");
+      over.setAttribute("aria-hidden", "true");
+      el.append(over);
+    }
     return {
-      px: el.querySelector<HTMLElement>("[data-px]")!,
-      fn: el.querySelector<HTMLElement>("[data-fn]")!,
-      cells: [...bar.querySelectorAll<HTMLElement>("i")],
+      root: el,
+      px: [...el.querySelectorAll<HTMLElement>("[data-px]")],
+      fn: [...el.querySelectorAll<HTMLElement>("[data-fn]")],
+      share: 0,
     };
   };
   let lanes = { ours: lane("ours"), theirs: lane("theirs") };
@@ -191,17 +205,53 @@ export function mount(root: HTMLElement): { dispose(): void } {
   let current: Kind = "chars";
   let racing = false;
   let alive = true;
+  let turn = 0;
+
+  let draw = (lane: Lane) => {
+    let { width, height } = lane.root.getBoundingClientRect();
+    let cell = small.matches ? 8 : 16;
+    let end = lane.share * width;
+    // A short band has a flat edge, so it stays clear of the name beside it.
+    let jag = Math.max(0, Math.min(1, end / cell / 6 - 1));
+    let points = ["0 0"];
+    for (let row = 0; row * cell < height; row++) {
+      let step = lane.share < 1 ? STEPS[row % STEPS.length]! * jag : 0;
+      let x = Math.max(1, Math.round(end / cell + step)) * cell;
+      points.push(`${x}px ${row * cell}px`, `${x}px ${(row + 1) * cell}px`);
+    }
+    points.push("0 100%");
+    lane.root.style.setProperty("--shape", `polygon(${points.join()})`);
+  };
 
   let paint = (lane: Lane, rate: number, share: number) => {
-    lane.px.innerHTML = pixels(ops(rate), small.matches ? 4 : 5);
-    let on = share > 0 ? Math.max(1, Math.round(share * CELLS)) : 0;
-    lane.cells.forEach((cell, i) => cell.classList.toggle("on", i < on));
+    let svg = pixels(ops(rate), small.matches ? 5 : 8);
+    for (let el of lane.px) el.innerHTML = svg;
+    lane.share = share;
+    draw(lane);
+  };
+
+  // Run both bands from where they are to their new length.
+  let slide = (ours: number, theirs: number) => {
+    let id = ++turn;
+    let from = [lanes.ours.share, lanes.theirs.share] as const;
+    let start = performance.now();
+    let step = () => {
+      if (!alive || id !== turn) return;
+      let t = calm.matches ? 1 : Math.min(1, (performance.now() - start) / 700);
+      let ease = 1 - (1 - t) ** 4;
+      lanes.ours.share = from[0] + (ours - from[0]) * ease;
+      lanes.theirs.share = from[1] + (theirs - from[1]) * ease;
+      draw(lanes.ours);
+      draw(lanes.theirs);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    step();
   };
 
   let verdict = (ours: number, theirs: number) => {
     let faster = ours >= theirs;
     let r = faster ? ours / theirs : theirs / ours;
-    ratio.innerHTML = pixels(times(r), small.matches ? 5 : 6);
+    ratio.innerHTML = pixels(times(r), small.matches ? 6 : 10);
     words.innerHTML = `${faster ? "faster" : "slower"} than <span class="pkg">diff</span>`;
   };
 
@@ -210,12 +260,13 @@ export function mount(root: HTMLElement): { dispose(): void } {
     for (let tab of tabs)
       tab.setAttribute("aria-selected", String(tab.dataset.case === kind));
     label.textContent = labels[kind] ?? "";
-    lanes.ours.fn.textContent = CALLS[kind][0];
-    lanes.theirs.fn.textContent = CALLS[kind][1];
+    for (let el of lanes.ours.fn) el.textContent = CALLS[kind][0];
+    for (let el of lanes.theirs.fn) el.textContent = CALLS[kind][1];
     let live = results[kind];
     let [ours, theirs] = live ?? recorded[kind];
-    paint(lanes.ours, ours, 1);
-    paint(lanes.theirs, theirs, theirs / ours);
+    paint(lanes.ours, ours, lanes.ours.share);
+    paint(lanes.theirs, theirs, lanes.theirs.share);
+    slide(1, theirs / ours);
     verdict(ours, theirs);
     src.textContent = live ? "Live in this tab" : "Recorded in Bun 1.4.5";
     go.textContent = live ? "Race again" : "Race in this tab";
@@ -224,6 +275,7 @@ export function mount(root: HTMLElement): { dispose(): void } {
   let race = async () => {
     if (racing) return;
     racing = true;
+    turn++;
     let kind = current;
     let { a, b } = (inputs[kind] ??= INPUTS[kind]());
     go.disabled = true;
@@ -301,15 +353,22 @@ export function mount(root: HTMLElement): { dispose(): void } {
   };
 
   let resize = () => !racing && show(current);
+  let redraw = () => {
+    draw(lanes.ours);
+    draw(lanes.theirs);
+  };
+  let size = new ResizeObserver(redraw);
 
   root.addEventListener("click", click);
   root.addEventListener("keydown", keys);
   small.addEventListener("change", resize);
+  size.observe(root);
   show("chars");
 
   return {
     dispose() {
       alive = false;
+      size.disconnect();
       root.removeEventListener("click", click);
       root.removeEventListener("keydown", keys);
       small.removeEventListener("change", resize);

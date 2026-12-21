@@ -57,8 +57,12 @@ const boards: Board[] = [
   },
 ];
 
+// 32.0 MB in units of 34 KB, for the drawing on the home page.
+const squares = Math.round((32.0 * 1024) / 34);
+
 export default {
   boards,
+  squares,
   memory: [
     { label: "chars, 64B, 1 edit", us: "632 B", them: "8.8 KB" },
     { label: "chars, 256KB, 50 edits", us: "34 KB", them: "32.0 MB" },

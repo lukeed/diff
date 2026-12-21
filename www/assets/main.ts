@@ -22,6 +22,12 @@ function mount(): void {
       race,
       import("./race").then((mod) => mod.mount(race)),
     );
+  let demo = document.querySelector<HTMLElement>("[data-demo]");
+  if (demo && !live.has(demo))
+    live.set(
+      demo,
+      import("./demo").then((mod) => mod.mount(demo)),
+    );
   let play = document.querySelector<HTMLElement>("[data-play]");
   if (play && !live.has(play))
     live.set(
