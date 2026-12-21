@@ -9,7 +9,6 @@
 
 .play .intro p {
   margin-top: 10px;
-  max-width: 64ch;
   color: var(--ink-soft);
 }
 
@@ -501,7 +500,6 @@
 
 .play .fine {
   margin-top: 18px;
-  max-width: 80ch;
   font-size: 14px;
   color: var(--ink-faint);
 }

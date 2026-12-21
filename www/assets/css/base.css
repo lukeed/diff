@@ -400,7 +400,6 @@ kbd {
 }
 
 .lost p {
-  max-width: 30em;
   color: var(--ink-soft);
 }
 

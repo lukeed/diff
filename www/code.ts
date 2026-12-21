@@ -121,7 +121,7 @@ export const fence: Fence = (html, block) => {
 };
 
 // A code span this short never wraps, so a comma after it stays on its line.
-const SHORT = 30;
+const SHORT = 24;
 
 /**
  * Let wide tables scroll, and mark each short code span and each table cell of

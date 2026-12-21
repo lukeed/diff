@@ -177,7 +177,7 @@
 }
 
 .sub {
-  max-width: 42em;
+  max-width: 50em;
   margin-top: 18px;
   font-size: 17px;
   color: var(--ink-soft);
@@ -457,7 +457,6 @@
 }
 
 .facts p {
-  max-width: 34em;
   color: var(--ink-soft);
 }
 
