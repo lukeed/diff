@@ -469,7 +469,6 @@ export function mount(root: HTMLElement): { dispose(): void } {
       stat: (name: string) => $(`[data-stat="${name}"]`, scope),
       label: (name: string) => $(`[data-label="${name}"]`, scope),
       out: $("[data-out]", scope),
-      badge: $("[data-badge]", scope),
       call: $("[data-call]", scope),
     };
   };
@@ -501,7 +500,7 @@ export function mount(root: HTMLElement): { dispose(): void } {
 
   let fit = () => {
     let n = Math.max(count(old.value), count(neu.value), 1);
-    let max = matchMedia("(max-width: 760px)").matches ? 150 : 196;
+    let max = matchMedia("(max-width: 760px)").matches ? 140 : 160;
     let h = Math.min(max, Math.max(72, n * 20.8 + 26));
     old.style.height = neu.style.height = h + "px";
   };
@@ -517,10 +516,8 @@ export function mount(root: HTMLElement): { dispose(): void } {
       let min = CALLS[mode].min;
       c.call.textContent =
         id === "lukeed" && minimal && min ? min : CALLS[mode][id];
-      c.badge.classList.add("idle");
       c.label("changes").textContent = mode === "patch" ? "Hunks" : "Changes";
       c.label("check").textContent = mode === "patch" ? "Applies" : "Rebuilds";
-      c.stat("time").textContent = "…";
       if (c.out.childElementCount) c.root.classList.add("stale");
       else c.out.replaceChildren(el("p", "empty", "Diffing."));
       lanes[id].root.classList.remove("off");
@@ -561,8 +558,6 @@ export function mount(root: HTMLElement): { dispose(): void } {
     let big = $("[data-big]");
     let line = $("[data-line]");
     big.classList.toggle("wait", tl == null || tj == null);
-    for (let id of ["lukeed", "jsdiff"] as const)
-      col(id).badge.classList.add("idle");
     if (J.timeout && tl != null) {
       big.textContent = "∞";
       line.innerHTML = `${pkg("diff")} gave no result within ${J.timeout / 1000} s.`;
@@ -580,9 +575,6 @@ export function mount(root: HTMLElement): { dispose(): void } {
     let x = ratio >= 1 ? ratio : 1 / ratio;
     big.textContent = factor(x) + "×";
     line.innerHTML = `${ratio >= 1 ? "faster" : "slower"} than ${pkg("diff")} on this input${once}${sure ? "." : ", so far."}`;
-    let badge = col(ratio >= 1 ? "lukeed" : "jsdiff").badge;
-    badge.textContent = `${factor(x)}× faster`;
-    badge.classList.remove("idle");
   };
 
   let compare = (r: Run) => {
@@ -669,10 +661,6 @@ export function mount(root: HTMLElement): { dispose(): void } {
   let receive = (r: Run, msg: Message) => {
     if (msg.type === "done") {
       r.done = true;
-      for (let id of ["lukeed", "jsdiff"] as const) {
-        let median = r[id].median;
-        if (median != null) col(id).stat("time").textContent = duration(median);
-      }
     } else {
       let s = r[msg.id];
       let c = col(msg.id);
@@ -682,16 +670,11 @@ export function mount(root: HTMLElement): { dispose(): void } {
         show(r, msg.id);
       } else if (msg.type === "progress") {
         s.median = msg.median;
-        c.stat("time").innerHTML =
-          `${duration(msg.median)} <small>${msg.count} of ${msg.of}</small>`;
       } else if (msg.type === "slow") {
         s.slow = true;
-        c.stat("time").innerHTML =
-          `${duration(msg.first)} <small>one call</small>`;
       } else if (msg.type === "timeout") {
         s.timeout = msg.limit;
         c.root.classList.remove("stale");
-        c.stat("time").textContent = `over ${msg.limit / 1000} s`;
         for (let k of ["changes", "units", "check"])
           c.stat(k).textContent = "–";
         c.out.replaceChildren(
@@ -704,7 +687,7 @@ export function mount(root: HTMLElement): { dispose(): void } {
       } else {
         s.error = msg.message;
         c.root.classList.remove("stale");
-        for (let k of ["time", "changes", "units", "check"])
+        for (let k of ["changes", "units", "check"])
           c.stat(k).textContent = "–";
         c.out.replaceChildren(el("p", "msg bad", `It threw: ${msg.message}`));
       }

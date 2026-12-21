@@ -116,8 +116,6 @@ summary: Diff your own text with @lukeed/diff and diff side by side, by chars, w
                 class="sign {{ lib[2] }}"
                 aria-hidden="true"
               >{{ lib[3] }}</span>{{ lib[1] }}</h2>
-            <span class="badge idle" data-badge>–</span>
-            <code class="call" data-call></code>
             {{#if lib[0] === "lukeed"}}
               <label class="opt" data-opt><input
                   type="checkbox"
@@ -126,9 +124,9 @@ summary: Diff your own text with @lukeed/diff and diff side by side, by chars, w
             {{#else}}
               <span class="opt off" aria-hidden="true">Minimal</span>
             {{/if}}
+            <code class="call" data-call></code>
           </div>
           <dl class="stats">
-            <div><dt>Time per call</dt><dd data-stat="time">…</dd></div>
             <div><dt data-label="changes">Changes</dt><dd
                 data-stat="changes"
               >…</dd></div>
