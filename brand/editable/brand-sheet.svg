@@ -127,16 +127,15 @@
       />
     </g>
     <text
-      x="534.818"
+      x="800"
       y="492.224"
       font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
       font-size="32"
       font-weight="500"
       letter-spacing="-0.5"
       fill="#FFF4DB"
-      textLength="529.82"
-      lengthAdjust="spacingAndGlyphs"
-    >Fast, small text diffs for JavaScript.</text>
+      text-anchor="middle"
+    >Fast text diffs &amp; patches for chars, words, lines, and files.</text>
   </g>
   <g id="marks">
     <text
@@ -847,16 +846,25 @@
         />
       </g>
       <text
-        x="305.139"
-        y="529.252"
+        x="600"
+        y="499"
         font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
         font-size="36"
         font-weight="500"
         letter-spacing="-0.75"
         fill="#FFF4DB"
-        textLength="589.11"
-        lengthAdjust="spacingAndGlyphs"
-      >Fast, small text diffs for JavaScript.</text>
+        text-anchor="middle"
+      >Fast text diffs &amp; patches</text>
+      <text
+        x="600"
+        y="546"
+        font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+        font-size="36"
+        font-weight="500"
+        letter-spacing="-0.75"
+        fill="#FFF4DB"
+        text-anchor="middle"
+      >for chars, words, lines, and files.</text>
     </g>
     <text
       x="78.95"
@@ -971,16 +979,25 @@
         />
       </g>
       <text
-        x="305.139"
-        y="529.252"
+        x="600"
+        y="499"
         font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
         font-size="36"
         font-weight="500"
         letter-spacing="-0.75"
         fill="#172135"
-        textLength="589.11"
-        lengthAdjust="spacingAndGlyphs"
-      >Fast, small text diffs for JavaScript.</text>
+        text-anchor="middle"
+      >Fast text diffs &amp; patches</text>
+      <text
+        x="600"
+        y="546"
+        font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+        font-size="36"
+        font-weight="500"
+        letter-spacing="-0.75"
+        fill="#172135"
+        text-anchor="middle"
+      >for chars, words, lines, and files.</text>
     </g>
     <rect
       x="568"
@@ -1044,13 +1061,11 @@
         x="84.788"
         y="511.408"
         font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
-        font-size="44"
+        font-size="43.4"
         font-weight="500"
         letter-spacing="-1.25"
         fill="#FFF4DB"
-        textLength="414.7"
-        lengthAdjust="spacingAndGlyphs"
-      >Fast, small text diffs.</text>
+      >Fast text diffs &amp; patches.</text>
       <g id="github-social-word-comparison">
         <rect x="762" y="100" width="136" height="16" fill="#332E40" />
         <rect x="917" y="100" width="92" height="16" fill="#332E40" />
