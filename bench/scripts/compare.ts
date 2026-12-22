@@ -77,6 +77,12 @@ if (typeof before.arrays === "function") {
   let items = ids.slice(0, 10_000);
   let dense = items.map((i) => (i % 2 ? -i : i));
   compare("arrays: 10K items, 5K edits", (build) => build.arrays(items, dense));
+  let ones = new Array<number>(40_000).fill(1);
+  let left = [0, ...ones, 0];
+  let right = [2, ...ones, 2];
+  compare("arrays: edits around repeated items", (build) =>
+    build.arrays(left, right),
+  );
 }
 
 let checker = inputs.lines[4]!;

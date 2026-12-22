@@ -432,7 +432,8 @@ export function same(a: unknown, b: unknown): boolean {
  * At depth d, p deletions and d-p insertions put us on diagonal k=2*p-d. To
  * finish within the budget, p and d-p must each fit their final counts: deletes +
  * inserts <= dmax, deletes - inserts = n - m. No predecessor of a retained
- * point is pruned, since the counts can only increase.
+ * point is pruned, since the counts can only increase. Keeping x-p matches
+ * tightens both limits without moving the original trace rows.
  *
  * Pack those rows consecutively. For index base+p the base moves by last(d-1) +
  * 1 - first(d), also used in reverse by backtrack. The total storage is at most
@@ -450,15 +451,16 @@ export function greedy(
   if (Math.abs(n - m) > dmax) return;
   let deletes = (dmax + n - m) >> 1,
     inserts = (dmax + m - n) >> 1;
+  let kept = n - deletes;
   let trace = (scratch ??= new Int32Array(1024));
   if (lo !== undefined) scratch = undefined;
   let steps: Int32Array | undefined;
   let base = 0;
   search: for (let d = 0; d <= deletes + inserts; d++) {
-    let first = Math.max(0, d - inserts),
-      last = Math.min(d, deletes);
+    let first = Math.max(0, d + kept - m),
+      last = Math.min(d, n - kept);
     let prev = base;
-    base += Math.min(d, deletes + 1) - first;
+    base += Math.min(d, deletes + 1) - Math.max(0, d - inserts);
     if (base + last >= trace.length)
       trace = grow(trace, (deletes + 1) * (inserts + 1));
     let left = first ? trace[prev + first - 1]! : -1;
@@ -480,6 +482,7 @@ export function greedy(
       } else {
         while (x < n && y < m && same(a[lo + x], b[lo + y])) (x++, y++);
       }
+      kept = Math.max(kept, x - p);
       trace[base + p] = x;
       if (x === n && y === m) {
         steps = backtrack(trace, d, n, m, base, deletes, inserts);
