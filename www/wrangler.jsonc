@@ -13,7 +13,7 @@
   },
   "vars": {
     // The crowne.io site id. The key is a secret: wrangler secret put CROWNE_KEY
-    "CROWNE_SITE": "CROWNE_SITE_ID",
+    "CROWNE_SITE": "01MADJRVSRAVWG2YZA76V5MK8N",
   },
   "routes": [{ "pattern": "diff.lukeed.com", "custom_domain": true }],
 }
