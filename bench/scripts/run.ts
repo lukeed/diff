@@ -23,15 +23,16 @@ const WARMUP_MS = 250;
 
 let runtime =
   typeof Bun === "undefined" ? `node ${process.version}` : `bun ${Bun.version}`;
-let only = fixtures.KINDS.filter((kind) =>
+let only = fixtures.SELECTED.filter((kind) =>
   process.argv.slice(2).includes(kind),
 );
 
-let dir = join(process.cwd(), "results");
+let dir = fixtures.RESULTS;
 let checks: Check[] = JSON.parse(
   await readFile(join(dir, "verify.json"), "utf8"),
 );
-let cases = await fixtures.cases();
+let kinds = only.length ? only : fixtures.SELECTED;
+let cases = await fixtures.cases(kinds);
 let libs = await registry.libs();
 let rows: Result[] = [];
 let order: Result[] = [];
@@ -85,7 +86,7 @@ function register<K extends Kind>(kind: K) {
   }
 }
 
-for (let kind of only.length ? only : fixtures.KINDS) register(kind);
+for (let kind of kinds) register(kind);
 let { benchmarks } = await run();
 
 benchmarks.forEach((trial, i) => {

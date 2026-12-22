@@ -3,7 +3,18 @@ import { expect, test } from "bun:test";
 import * as diff from "../src";
 import * as arrays from "./arrays";
 import { arrayCost, skip } from "./check";
+import * as fixtures from "./fixtures";
 import * as registry from "./libs";
+
+test("an arrays-only run skips the text fixtures", async () => {
+  let cases = await fixtures.cases(["arrays"]);
+  expect(cases.chars).toHaveLength(0);
+  expect(cases.words).toHaveLength(0);
+  expect(cases.lines).toHaveLength(0);
+  expect(cases.arrays.map((c) => c.name)).toEqual(
+    arrays.cases.map((c) => c.name),
+  );
+});
 
 test("array cases replace the stated number of items", () => {
   let expected: [number, number][] = [

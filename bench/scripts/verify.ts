@@ -50,7 +50,7 @@ function verify<T>(run: () => T, cost?: (result: T) => number) {
 }
 
 let [lib, mode, index] = process.argv.slice(2);
-let cases = await fixtures.cases();
+let cases = await fixtures.cases(fixtures.SELECTED);
 let libs = await registry.libs();
 
 if (lib && mode && index) {
@@ -83,7 +83,7 @@ if (lib && mode && index) {
 }
 
 let results: Check[] = [];
-for (let kind of fixtures.KINDS) {
+for (let kind of fixtures.SELECTED) {
   console.log(`\n## ${kind}\n`);
   console.log(`| library | ${cases[kind].map((c) => c.name).join(" | ")} |`);
   console.log(`| --- | ${cases[kind].map(() => "---:").join(" | ")} |`);
@@ -116,6 +116,6 @@ for (let kind of fixtures.KINDS) {
   }
 }
 
-let dir = join(process.cwd(), "results");
+let dir = fixtures.RESULTS;
 await mkdir(dir, { recursive: true });
 await writeFile(join(dir, "verify.json"), JSON.stringify(results, null, "\t"));

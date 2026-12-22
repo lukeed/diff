@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import { KINDS } from "../fixtures";
+import { RESULTS, SELECTED } from "../fixtures";
 
 import type { Check } from "../check";
 import type { Kind } from "../fixtures";
@@ -10,7 +10,6 @@ import type { Memory } from "./memory";
 
 type Run = { runtime: string; rows: Result[] };
 
-const DIR = join(process.cwd(), "results");
 const BASE = "@lukeed/diff";
 /** Built into a runtime, so it is not compatible with the others. */
 const NATIVE = new Set(["Bun.diff"]);
@@ -18,7 +17,7 @@ const NATIVE = new Set(["Bun.diff"]);
 const label = (lib: string) => (NATIVE.has(lib) ? `${lib} †` : lib);
 
 async function json<T>(file: string): Promise<T> {
-  return JSON.parse(await readFile(join(DIR, file), "utf8"));
+  return JSON.parse(await readFile(join(RESULTS, file), "utf8"));
 }
 
 function rate(ns: number): string {
@@ -62,7 +61,7 @@ console.log(
   "> **Note:** The `†` denotes that the candidate is built into Bun 1.5+ and written in native code. It does not run in Node or in browsers.",
 );
 
-for (let kind of KINDS) {
+for (let kind of SELECTED) {
   let cases = [
     ...new Set(checks.filter((c) => c.kind === kind).map((c) => c.case)),
   ];

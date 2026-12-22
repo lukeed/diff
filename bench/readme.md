@@ -1,6 +1,6 @@
 # Benchmarks
 
-The [results](#results) report throughput, allocation and edit cost for each library. [results.md](results.md) has per-call times for `@lukeed/diff` alone, including the patch API.
+The [results](#results) cover characters, words, lines and arrays. Each table shows throughput, allocation or edit cost. [results.md](results.md) has per-call times for `@lukeed/diff` alone, including the patch API.
 
 Linux x64 VM, AMD EPYC 9V45, 8 vCPUs, 32 GB. Bun 1.5.0 and Node v26.15.1. [mitata](https://github.com/evanwashere/mitata) 1.0.34. The cross-library tables use each library’s defaults unless labeled otherwise.
 
@@ -15,11 +15,13 @@ bun bench calls   # time each call of @lukeed/diff, write results.md
 bun bench all     # verify, build, run, memory, report
 ```
 
+To run just the array cases, use `BENCH_KIND=arrays bun bench all`. It skips the text fixtures and writes to `results/arrays/`. Use `BENCH_KIND=arrays bun bench report` to print those tables again. On the same machine and runtime versions, `BENCH_KIND=arrays bun bench calls` updates the array rows in [results.md](results.md#arrays) and keeps the other measurements.
+
 `bench/` is its own workspace. The competitor libraries are its dev dependencies, so the root workspace stays free of them. Runnable entry points live in `scripts/`. Shared modules (`fixtures.ts`, `libs.ts`) stay at the top.
 
 ## Comparing two builds
 
-`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, and one localized edit in `checker.ts` with all four text diff methods. It also checks unrelated text at 2,048 and 2,049 UTF-16 units, emoji, sparse and dense array edits, and changes at both ends of repeated sequences.
+`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, and one localized edit in `checker.ts` with all four text diff methods. It also checks unrelated text at 2,048 and 2,049 UTF-16 units, emoji, all seven array cases and changes at both ends of repeated sequences.
 
 The patch cases cover creation, parsing and application, including moved and missing hunks on repeated lines. Both builds parse and apply the same prebuilt patch. This comparison doesn't need the other libraries or overwrite `results/`.
 
@@ -34,15 +36,16 @@ bun bench compare "$before/dist"
 (cd bench && node out/compare.js "$before/dist")
 ```
 
-For small differences, repeat the run and check both engines. This command reports in-process mitata averages. The [per-call results](results.md) use isolated processes and medians. The cross-library results below are from `bun bench all`.
+For small differences, repeat the run and check both engines. This command reports in-process mitata averages. The [per-call results](results.md) use isolated processes and medians. The cross-library results below come from `bun bench all`. We ran the array cases separately on the same machine with the same runtime versions.
 
 ## Method
 
-- **Inputs:** prose comes from a Project Gutenberg book, with seeded random edits. Code comes from TypeScript's `checker.ts`. The real case diffs `checker.ts` v5.8.3 against v5.9.2. Every runtime gets the same inputs. See `fixtures.ts`.
-- **Checks:** `scripts/verify.ts` runs each library once per case in a child process, with a 20s limit. It turns the output into edit ranges and confirms they turn `a` into `b`. "Cost" is the number of UTF-16 units marked as changed, so lower is better. When the edits are the same size, the cost should be the same for every library.
-- **Memory:** `scripts/memory.ts` runs each library and case in its own Node process, with `--expose-gc` and 256MB semi-space settings to reduce the chance of GC during measurement. After a warm-up, it records `heapUsed + arrayBuffers` before and after one call, takes the median of 7 calls, and subtracts the cost of measuring an empty call. This estimates warm allocation including typed arrays and the result, not peak or retained memory. Bun has no matching counter, so this is Node only. Array libraries are charged for splitting the text, as in the timing runs.
-- **Timing:** a case is skipped for a library if one call takes over 1s, times out, or errors. Every case is warmed up before mitata runs. The three `diff-match-patch` libraries also limit their search to 1s by default. When they reach that limit, edit cost can vary with machine load.
-- **Array libraries:** libraries that diff arrays (`fast-myers-diff`, `@jest/diff-sequences`, `fast-array-diff`, `mdiff`, `difflib`) use the splitters in `libs.ts`. For words, these group whitespace including line breaks; `@lukeed/diff` keeps line breaks separate. The time to split the text is included.
+- **Text inputs** come from a Project Gutenberg book with seeded random edits and TypeScript's `checker.ts`. The real case diffs `checker.ts` v5.8.3 against v5.9.2. See [fixtures.ts](fixtures.ts). When a library needs an array of tokens, the call includes the time and memory to split the text. The word splitter in [libs.ts](libs.ts) groups whitespace including line breaks. `@lukeed/diff` keeps line breaks separate.
+- **Array inputs** are ready before timing starts. Each edit replaces one item. The edits are evenly spaced from the first item to the last. The 10K cases with 50 edits change the same positions in all three types. Unchanged objects share a reference. Each replacement has the same fields as the old object and a new reference. See [arrays.ts](arrays.ts).
+- **Array results** include the items kept, removed and added. We use `diffArrays` for `diff` and `Bun.diff.arrays` for Bun. If a library returns indices, the measured call includes slicing the items out of the inputs. For `myers-diff` and `difflib`, it also includes assigning an ID to each distinct object reference. Both use object keys that would otherwise treat different objects as equal.
+- **Checks** run once per library and case in a child process with a 20s limit. [verify.ts](scripts/verify.ts) checks that text edits turn `a` into `b` where the library gives an exact script. For arrays it checks every item against both inputs, including object identity. Edit cost counts UTF-16 units or array items removed and added. One replacement costs two items.
+- **Memory** is measured by `scripts/memory.ts` in a separate Node process per library and case. It uses `--expose-gc` and 256MB semi-space settings to reduce the chance of GC during measurement. After a warm-up, it records `heapUsed + arrayBuffers` before and after one call, takes the median of 7 calls, and subtracts the cost of measuring an empty call. This estimates warm allocation including typed arrays and the result. It doesn't measure peak or retained memory. Bun has no matching counter.
+- **Timing** skips a library on a case if one call takes over 1s, times out, throws or fails verification. Every case is warmed up before mitata runs. The three `diff-match-patch` libraries also limit their search to 1s by default. When they reach that limit, edit cost can vary with machine load.
 - **`diff`:** `diffWords` takes whitespace in unchanged text from the new string, so it is not an exact a→b script. `diffWordsWithSpace` is exact, and it is listed apart.
 - **`Bun.diff` †:** it is built into Bun 1.5+ and written in native code, so it only has Bun results. It has no bundle size and no memory row, because the memory runs use Node.
 - **`@vscode/diff`:** it refines changed lines down to characters, so its line cost is lower by design. Its WASM backend failed on the cases above 100 lines in this run.
@@ -52,24 +55,26 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 ## Size
 
-| library                  | import                                                                                |    min | min+gz |
-| ------------------------ | ------------------------------------------------------------------------------------- | -----: | -----: |
-| @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 | 15.0KB |  6.2KB |
-| diff                     | `export { diffChars, diffWords, diffLines } from "diff";`                             |  7.2KB |  2.7KB |
-| fast-diff                | `export { default } from "fast-diff";`                                                |  8.4KB |  3.3KB |
-| diff-match-patch         | `export { default } from "diff-match-patch";`                                         | 19.9KB |  6.5KB |
-| @sanity/diff-match-patch | `export { makeDiff } from "@sanity/diff-match-patch";`                                |  8.8KB |  3.5KB |
-| diff-match-patch-es      | `export { diffMain, diffLinesToChars, diffCharsToLines } from "diff-match-patch-es";` |  7.5KB |  2.9KB |
-| fast-myers-diff          | `export { calcSlices } from "fast-myers-diff";`                                       |  4.1KB |  1.8KB |
-| @jest/diff-sequences     | `export { default } from "@jest/diff-sequences";`                                     |  5.1KB |  2.1KB |
-| fast-array-diff          | `export { getPatch } from "fast-array-diff";`                                         |  3.9KB |  1.6KB |
-| myers-diff               | `export { diff } from "myers-diff";`                                                  |  5.2KB |  2.2KB |
-| mdiff                    | `export { Diff } from "mdiff";`                                                       |  2.6KB |  1.2KB |
-| @jsonjoy.com/diff        | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.9KB | 17.7KB |
-| difflib                  | `export { SequenceMatcher } from "difflib";`                                          | 91.9KB | 29.0KB |
-| @vscode/diff             | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.9KB | 11.5KB |
-| @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               | 11.4KB |  4.8KB |
-| @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  9.4KB |  4.1KB |
+| library                   | import                                                                                |    min | min+gz |
+| ------------------------- | ------------------------------------------------------------------------------------- | -----: | -----: |
+| @lukeed/diff              | `export { chars, words, lines } from "@lukeed/diff";`                                 | 15.0KB |  6.2KB |
+| diff                      | `export { diffChars, diffWords, diffLines } from "diff";`                             |  7.2KB |  2.7KB |
+| fast-diff                 | `export { default } from "fast-diff";`                                                |  8.4KB |  3.3KB |
+| diff-match-patch          | `export { default } from "diff-match-patch";`                                         | 19.9KB |  6.5KB |
+| @sanity/diff-match-patch  | `export { makeDiff } from "@sanity/diff-match-patch";`                                |  8.8KB |  3.5KB |
+| diff-match-patch-es       | `export { diffMain, diffLinesToChars, diffCharsToLines } from "diff-match-patch-es";` |  7.5KB |  2.9KB |
+| fast-myers-diff           | `export { calcSlices } from "fast-myers-diff";`                                       |  4.1KB |  1.8KB |
+| @jest/diff-sequences      | `export { default } from "@jest/diff-sequences";`                                     |  5.1KB |  2.1KB |
+| fast-array-diff           | `export { getPatch } from "fast-array-diff";`                                         |  3.9KB |  1.6KB |
+| myers-diff                | `export { diff } from "myers-diff";`                                                  |  5.2KB |  2.2KB |
+| mdiff                     | `export { Diff } from "mdiff";`                                                       |  2.6KB |  1.2KB |
+| @jsonjoy.com/diff         | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.9KB | 17.7KB |
+| difflib                   | `export { SequenceMatcher } from "difflib";`                                          | 91.9KB | 29.0KB |
+| @vscode/diff              | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.9KB | 11.5KB |
+| @lukeed/diff: chars only  | `export { chars } from "@lukeed/diff";`                                               | 11.4KB |  4.8KB |
+| @lukeed/diff: lines only  | `export { lines } from "@lukeed/diff";`                                               |  9.4KB |  4.1KB |
+| @lukeed/diff: arrays only | `export { arrays } from "@lukeed/diff";`                                              |  6.7KB |  3.1KB |
+| diff: arrays only         | `export { diffArrays } from "diff";`                                                  |  2.9KB |  1.2KB |
 
 `@vscode/diff` also loads a 117.5KB `.wasm` file for its WASM backend.
 

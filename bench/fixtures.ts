@@ -18,6 +18,11 @@ export type Case<T = string> = {
 
 export type Cases = { [K in Kind]: Case<Input[K]>[] };
 
+let kind = process.env.BENCH_KIND;
+export const SELECTED = KINDS.filter((k) => !kind || kind === k);
+if (!SELECTED.length) throw new Error(`Unknown benchmark kind: ${kind}`);
+export const RESULTS = join(process.cwd(), "results", kind || "");
+
 const CACHE = join(process.cwd(), ".cache");
 
 const SOURCES = {
@@ -98,7 +103,13 @@ function sliceLines(text: string, start: number, count: number): string {
  * Builds every benchmark case. Deterministic, so all runtimes diff the same
  * inputs.
  */
-export async function cases(): Promise<Cases> {
+export async function cases(kinds: readonly Kind[] = KINDS): Promise<Cases> {
+  let samples = kinds.includes("arrays")
+    ? arrays.cases.map(({ name, create }) => ({ name, ...create() }))
+    : [];
+  if (kinds.length === 1 && kinds[0] === "arrays")
+    return { chars: [], words: [], lines: [], arrays: samples };
+
   let book = await load("book.txt");
   let older = await load("checker-5.8.3.ts");
   let newer = await load("checker-5.9.2.ts");
@@ -162,7 +173,7 @@ export async function cases(): Promise<Cases> {
         b: editLines(older, 8000, 14),
       },
     ],
-    arrays: arrays.cases.map(({ name, create }) => ({ name, ...create() })),
+    arrays: samples,
   };
 }
 

@@ -25,7 +25,7 @@ export type Memory = {
 };
 
 let [lib, mode, index] = process.argv.slice(2);
-let cases = await fixtures.cases();
+let cases = await fixtures.cases(fixtures.SELECTED);
 let libs = await registry.libs();
 
 function measure<K extends Kind>(kind: K) {
@@ -42,13 +42,13 @@ if (lib && mode && index) {
   process.exit(0);
 }
 
-let dir = join(process.cwd(), "results");
+let dir = fixtures.RESULTS;
 let checks: Check[] = JSON.parse(
   await readFile(join(dir, "verify.json"), "utf8"),
 );
 let rows: Memory[] = [];
 
-for (let kind of fixtures.KINDS) {
+for (let kind of fixtures.SELECTED) {
   for (let [i, c] of cases[kind].entries()) {
     for (let { name, impls } of libs) {
       if (!impls[kind]) continue;
