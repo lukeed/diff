@@ -21,7 +21,7 @@ If the search exceeds its budget (about √N), intern word or line tokens as int
 
 ## 4. Split the search
 
-For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. `chars` only copies the remaining span to integer arrays when it needs this search.
+For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. Parts that still have many edits are finished with a bit-parallel table, 32 cells at a time, which finds their smallest edit script. `chars` only copies the remaining span to integer arrays when it needs this search.
 
 ## Placement
 

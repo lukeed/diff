@@ -58,4 +58,4 @@ Bytes one warm call allocates, result included, measured in Node. Lower is bette
 
 ## Size
 
-Min+gz, measured with `bun build --minify`: `@lukeed/diff` 5.4KB for `chars`, `words`, and `lines`, or 3.9KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+Min+gz, measured with `bun build --minify`: `@lukeed/diff` 5.9KB for `chars`, `words`, and `lines`, or 4.4KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
