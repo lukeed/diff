@@ -11,7 +11,7 @@
 
 Fast text diffs & patches for chars, words, lines, and files.
 
-5.9KB min+gz for `chars`, `words`, and `lines`. No dependencies, ESM only.
+6.2KB min+gz for `chars`, `words`, and `lines`. No dependencies, ESM only.
 
 [Documentation](https://diff.lukeed.com/intro/) · [Playground](https://diff.lukeed.com/playground/) · [Benchmarks](bench/readme.md)
 
@@ -45,7 +45,7 @@ Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (
 - `words` compares words, runs of whitespace, and single other characters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
 - `file` diffs by line, then by word inside each changed block, like a code review.
-- `arrays` compares two arrays by item, with `===`.
+- `arrays` compares items with `===` and treats two `NaN` values as equal.
 
 See [Diff modes](https://diff.lukeed.com/modes/) for the exact rules, and [How it works](https://diff.lukeed.com/how-it-works/) for the algorithm.
 

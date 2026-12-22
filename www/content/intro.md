@@ -7,7 +7,7 @@ order: 1
 
 `@lukeed/diff` compares two strings and returns the edits that turn the first into the second. It diffs by character, by word, by line, or by line and then by word, like a code review. A separate import creates, parses, and applies unified patches.
 
-It is 5.9KB min+gz for `chars`, `words`, and `lines`, or 4.5KB for `chars` only. It has no dependencies, and it is ESM only.
+It is 6.2KB min+gz for `chars`, `words`, and `lines`, or 4.8KB for `chars` only. It has no dependencies, and it is ESM only.
 
 ## Install
 
