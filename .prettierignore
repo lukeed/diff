@@ -1,2 +1,0 @@
-# tempura templates, which the Handlebars parser cannot read
-*.hbs

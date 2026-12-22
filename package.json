@@ -10,6 +10,7 @@
   "scripts": {
     "bench": "bun run --cwd bench",
     "build": "bun scripts/build.ts",
+    "format": "tidy up",
     "test": "bun test src",
     "typecheck": "tsc"
   },
