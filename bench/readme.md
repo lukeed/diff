@@ -14,7 +14,7 @@ bun bench size    # bundle sizes
 bun bench all     # verify, build, run, memory, report
 ```
 
-`bench/` is its own workspace. The competitor libraries are its dev dependencies, so the root package stays free of them. Runnable entry points live in `scripts/`. Shared modules (`fixtures.ts`, `libs.ts`) stay at the top.
+`bench/` is its own workspace. The competitor libraries are its dev dependencies, so the root workspace stays free of them. Runnable entry points live in `scripts/`. Shared modules (`fixtures.ts`, `libs.ts`) stay at the top.
 
 ## Comparing two builds
 

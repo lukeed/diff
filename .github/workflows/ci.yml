@@ -92,13 +92,14 @@ jobs:
 
       - name: Check version
         run: |
-          version=$(jq -r .version package.json)
+          version=$(jq -r .version npm/package.json)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::package.json is v$version, but the tag is $GITHUB_REF_NAME"
+            echo "::error::npm/package.json is v$version, but the tag is $GITHUB_REF_NAME"
             exit 1
           fi
 
       - name: "Publish → npm"
+        working-directory: npm
         run: |
           tag=latest
           if [[ "$GITHUB_REF_NAME" == *-next.* ]]; then tag=next; fi

@@ -33,6 +33,10 @@
         "myers-diff": "^2.1.0",
       },
     },
+    "src": {
+      "name": "@lukeed/diff",
+      "version": "0.0.0",
+    },
     "www": {
       "name": "www",
       "devDependencies": {
@@ -193,7 +197,7 @@
 
     "@jsonjoy.com/diff": ["@jsonjoy.com/diff@18.30.0", "", { "peerDependencies": { "tslib": "*" } }, "sha512-76rdp0ZBOWF7dODlI+M8TOTFjBdUHgQlLKjCHIr89rjJ8F2dAx9rroC3KgZivqxTBxiC+sZr2W2vOWFWqPNvQA=="],
 
-    "@lukeed/diff": ["diff@root:", {}],
+    "@lukeed/diff": ["@lukeed/diff@workspace:src"],
 
     "@lukeed/html": ["@lukeed/html@1.0.2", "", { "dependencies": { "entities": "^8.1.0" } }, "sha512-WjYr6icU/YuTzjrMsF0mejoxM3BeJxbj433cGySiOn6YM6vgZG21PfJQn1zO4G4L8kgF54ddDgfKtCZfFZQ7ag=="],
 

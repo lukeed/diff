@@ -18,9 +18,9 @@ type Build = Awaited<ReturnType<typeof load>>;
 
 let [dir] = process.argv.slice(2);
 if (!dir)
-  throw new Error("Pass the absolute path to the previous dist directory");
+  throw new Error("Pass the absolute path to the previous build directory");
 let before = await load(dir);
-let after = await load(resolve(import.meta.dirname, "../../dist"));
+let after = await load(resolve(import.meta.dirname, "../../npm"));
 let inputs = await cases();
 
 function compare(name: string, input: Case, call: (build: Build) => unknown) {
