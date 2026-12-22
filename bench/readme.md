@@ -61,13 +61,13 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | @sanity/diff-match-patch | `export { makeDiff } from "@sanity/diff-match-patch";`                                |  8.8KB |  3.5KB |
 | diff-match-patch-es      | `export { diffMain, diffLinesToChars, diffCharsToLines } from "diff-match-patch-es";` |  7.5KB |  2.9KB |
 | fast-myers-diff          | `export { calcSlices } from "fast-myers-diff";`                                       |  4.1KB |  1.8KB |
-| @jest/diff-sequences     | `export { default } from "@jest/diff-sequences";`                                     |  5.0KB |  2.1KB |
+| @jest/diff-sequences     | `export { default } from "@jest/diff-sequences";`                                     |  5.1KB |  2.1KB |
 | fast-array-diff          | `export { getPatch } from "fast-array-diff";`                                         |  3.9KB |  1.6KB |
 | myers-diff               | `export { diff } from "myers-diff";`                                                  |  5.2KB |  2.2KB |
 | mdiff                    | `export { Diff } from "mdiff";`                                                       |  2.6KB |  1.2KB |
-| @jsonjoy.com/diff        | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.6KB | 17.8KB |
-| difflib                  | `export { SequenceMatcher } from "difflib";`                                          | 92.0KB | 29.3KB |
-| @vscode/diff             | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.8KB | 11.6KB |
+| @jsonjoy.com/diff        | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.9KB | 17.7KB |
+| difflib                  | `export { SequenceMatcher } from "difflib";`                                          | 91.9KB | 29.0KB |
+| @vscode/diff             | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.9KB | 11.5KB |
 | @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               | 11.4KB |  4.8KB |
 | @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  9.4KB |  4.1KB |
 
