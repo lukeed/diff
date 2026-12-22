@@ -39,7 +39,7 @@ jobs:
           no-cache: true
 
       - name: Install
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Format
         run: bun fmt --check
@@ -53,14 +53,35 @@ jobs:
       - name: Build
         run: bun run build
 
-      - name: (www) Build
-        run: bun run --cwd www build
+  www:
+    name: www
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: www
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
 
-      - name: (www) Check
-        run: bun run --cwd www types
+      - name: Install
+        run: bun install --frozen-lockfile
 
-      - name: (www) Lint
-        run: bun run --cwd www lint --format ci
+      - name: Build
+        run: bun run build
+
+      - name: Check
+        run: bun run types
+
+      - name: Lint
+        run: bun run lint --format ci
+
+      - name: Test
+        run: bun run test
 
   # https://docs.npmjs.com/trusted-publishers
   publish:
@@ -85,7 +106,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
 
       - name: Install
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Build
         run: bun run build
