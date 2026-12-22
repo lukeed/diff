@@ -34,6 +34,7 @@ export namespace Patch {
 }
 
 const MARKER = "\\ No newline at end of file";
+const MARKER_LF = MARKER + "\n";
 const HEADER = /^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/;
 
 function range(start: number, count: number): string {
@@ -91,7 +92,7 @@ export function create(a: string, b: string, options?: Patch.Options): string {
       if (op !== base.INSERT) oldLines++;
       if (op !== base.DELETE) newLines++;
       if (!end) {
-        body += `${prefix}${text.slice(start)}\n${MARKER}\n`;
+        body += `${prefix}${text.slice(start)}\n${MARKER_LF}`;
         return;
       }
       body += prefix + text.slice(start, end);
@@ -211,9 +212,12 @@ export function parse(text: string): Patch | undefined {
       else if (op === 43)
         newLeft--; // +
       else if (op === 92) {
+        if (line !== MARKER_LF && line !== MARKER && line !== MARKER + "\r\n")
+          return;
         let prev = hunk.lines.length - 1;
-        if (prev < 0) return;
-        hunk.lines[prev] = hunk.lines[prev]!.replace(/\n$/, "");
+        let body = hunk.lines[prev];
+        if (!body?.endsWith("\n")) return;
+        hunk.lines[prev] = body.slice(0, -1);
         continue;
       } else if (op === 10) {
         hunk.lines.push(" \n");

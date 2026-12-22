@@ -61,7 +61,7 @@ patch.parse("--- a\n+++ b\n@@ -1 +1 @@\n-x\n+y\n");
 //=> { from: "a", to: "b", hunks: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ["-x\n", "+y\n"] }] }
 ```
 
-Each line of a hunk keeps its `" "`, `"-"`, or `"+"` prefix and its own `\n`, if it had one.
+Each line of a hunk keeps its `" "`, `"-"`, or `"+"` prefix and its own `\n`, if it had one. The parser accepts one `\ No newline at end of file` marker per line. It rejects unknown and duplicate markers.
 
 ## Apply
 

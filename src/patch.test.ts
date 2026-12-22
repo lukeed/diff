@@ -118,6 +118,31 @@ describe("parse", () => {
     expect(patch.parse("@@ nope @@\n")).toBeUndefined();
     expect(patch.parse("--- a\n+++ b\n@@ -1,2 +1,2 @@\n-a\n")).toBeUndefined();
   });
+
+  test("rejects unknown, misplaced, and duplicate newline markers", () => {
+    let header = "--- a\n+++ b\n@@ -1 +1 @@\n";
+    let marker = "\\ No newline at end of file\n";
+    for (let body of [
+      "-a\n+b\n\\oops\n",
+      "-a\n+b\n\\ not a marker\n",
+      "-a\n+b\n\\ No newline at end of file!\n",
+      marker + "-a\n+b\n",
+      "-a\n" + marker + marker + "+b\n",
+      "-a\n+b\n" + marker + marker,
+    ]) {
+      expect(patch.parse(header + body)).toBeUndefined();
+      expect(patch.apply("a\n", header + body)).toBeUndefined();
+    }
+  });
+
+  test("accepts LF, CRLF, or EOF after the newline marker", () => {
+    let diff = patch.create("a\n", "b\r");
+    for (let ending of ["\n", "\r\n", ""]) {
+      let text = diff.slice(0, -1) + ending;
+      expect(patch.parse(text)?.hunks[0]?.lines).toEqual(["-a\n", "+b\r"]);
+      expect(patch.apply("a\n", text)).toBe("b\r");
+    }
+  });
 });
 
 describe("apply", () => {
