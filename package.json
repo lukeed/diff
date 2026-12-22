@@ -16,7 +16,7 @@
     "typecheck": "tsc"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.4",
+    "@types/bun": "^1.5.0",
     "bump": "^1.2.0",
     "typescript": "^7.1.2"
   }

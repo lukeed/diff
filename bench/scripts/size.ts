@@ -22,7 +22,7 @@ await mkdir(OUT, { recursive: true });
 let seen = new Set<string>();
 let entries = (await registry.libs())
   .map((lib) => ({ name: lib.name.replace(/ \(.*\)$/, ""), entry: lib.entry }))
-  .filter((lib) => !seen.has(lib.name) && seen.add(lib.name));
+  .filter((lib) => lib.entry && !seen.has(lib.name) && seen.add(lib.name));
 
 console.log("| library | import | min | min+gz |");
 console.log("| --- | --- | ---: | ---: |");

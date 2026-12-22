@@ -342,6 +342,31 @@ export async function libs(): Promise<Lib[]> {
         },
       },
     },
+    ...(typeof Bun !== "undefined" && Bun.diff
+      ? [
+          {
+            name: "Bun.diff",
+            entry: "",
+            impls: {
+              chars: {
+                run: Bun.diff.chars,
+                edits: (a: string, b: string) =>
+                  fromTuples(a, b, jsdiff(Bun.diff.chars(a, b))),
+              },
+              words: {
+                run: Bun.diff.words,
+                edits: (a: string, b: string) =>
+                  fromTuples(a, b, jsdiff(Bun.diff.words(a, b))),
+              },
+              lines: {
+                run: Bun.diff.lines,
+                edits: (a: string, b: string) =>
+                  fromTuples(a, b, jsdiff(Bun.diff.lines(a, b))),
+              },
+            },
+          },
+        ]
+      : []),
     {
       name: "fast-diff",
       entry: `export { default } from "fast-diff";`,
