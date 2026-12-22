@@ -45,7 +45,7 @@ Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (
 - `words` compares words, runs of whitespace, and single other characters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
 - `file` diffs by line, then by word inside each changed block, like a code review.
-- `arrays` compares items with `===` and treats two `NaN` values as equal.
+- `arrays` returns `[op, items]` tuples. It compares items with `===` and treats two `NaN` values as equal.
 
 See [Diff modes](https://diff.lukeed.com/modes/) for the exact rules, and [How it works](https://diff.lukeed.com/how-it-works/) for the algorithm.
 
@@ -83,8 +83,9 @@ Operations per second in Bun 1.5.0. Higher is better.
 | `words`, 1KB, 5 edits                     |     **154K** | 13.0K |         – |       194K |
 | `lines`, 2,000 lines, 30 edits            |    **15.0K** |  1.4K |         – |      44.2K |
 | `lines`, `checker.ts` 5.8→5.9 (53K lines) |      **127** |  5.09 |         – |        274 |
+| `arrays`, 10K integers, 50 edits          |    **11.0K** |  2.0K |         – |       2.0K |
 
-See [`bench`](bench/readme.md) for every case and library, Node results, memory, bundle sizes, and the method.
+For `arrays`, each library gets the same two arrays and returns the items kept, removed and added. The `diff` column uses `diffArrays`. See [`bench`](bench/readme.md) for every case and library, Node results, memory, bundle sizes, and the method.
 
 ## License
 

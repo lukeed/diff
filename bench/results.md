@@ -84,8 +84,29 @@ The edit counts are seeded mutations, not the length of the resulting edit scrip
 | `patch.apply` checker.ts, 8000 edits                 |             4,829 |            4,410 |         5,034 |        4,412 |           5,764,736 |
 | `patch.apply` checker.ts, 8000 edits, + read         |             5,298 |            5,075 |         5,324 |        5,713 |          11,514,824 |
 
+## Arrays
+
+Each process builds the arrays before timing. An edit replaces one item. The object case replaces items with new references that have the same fields.
+
+| Case                                     | Node elapsed (µs) | Bun elapsed (µs) | Node CPU (µs) | Bun CPU (µs) | Node allocation (B) |
+| :--------------------------------------- | ----------------: | ---------------: | ------------: | -----------: | ------------------: |
+| `arrays` 100 integers, 3 edits           |             0.397 |            0.393 |         0.410 |        0.476 |               2,320 |
+| `arrays` 100 integers, 3 edits, minimal  |             0.395 |            0.395 |         0.400 |        0.485 |               2,368 |
+| `arrays` 10K integers, 50 edits          |             43.12 |            34.97 |         43.76 |        41.50 |             101,920 |
+| `arrays` 10K integers, 50 edits, minimal |             43.68 |            36.35 |         44.51 |        42.83 |             101,968 |
+| `arrays` 10K integers, 5K edits          |             753.4 |            774.1 |         817.7 |        1,513 |           3,221,050 |
+| `arrays` 10K integers, 5K edits, minimal |             758.3 |            751.5 |         821.4 |        1,520 |           3,221,050 |
+| `arrays` 100K integers, 2 edits          |             140.8 |            172.8 |         141.4 |        238.1 |             801,120 |
+| `arrays` 100K integers, 2 edits, minimal |             140.1 |            179.5 |         141.7 |        247.4 |             801,168 |
+| `arrays` 2K unrelated integers           |             58.53 |            57.88 |         59.45 |        75.84 |             173,626 |
+| `arrays` 2K unrelated integers, minimal  |             58.39 |            56.99 |         59.67 |        74.74 |             173,674 |
+| `arrays` 10K strings, 50 edits           |             63.38 |            47.53 |         63.55 |        58.68 |             101,888 |
+| `arrays` 10K strings, 50 edits, minimal  |             62.00 |            47.11 |         63.48 |        54.74 |             101,936 |
+| `arrays` 10K objects, 50 edits           |             53.13 |            38.39 |         53.53 |        46.86 |             101,872 |
+| `arrays` 10K objects, 50 edits, minimal  |             52.53 |            39.33 |         52.94 |        47.12 |             101,920 |
+
 ## Method
 
 - **Timing:** 5 fresh processes per case and runtime. Each process warms up for at least 500 ms, then runs 9 calibrated batches. The tables report the median of the process medians. Imports and input preparation are outside the timed region.
 - **Allocation:** a separate Node process per case, measured as in the [cross-library memory runs](readme.md#method).
-- **Inputs:** see [fixtures.ts](fixtures.ts) for the seeded cases and [scripts/calls.ts](scripts/calls.ts) for the calls. The [cross-library results](readme.md#results) are mitata averages from one shared process, so they differ from these.
+- **Inputs:** see [fixtures.ts](fixtures.ts) for text, [arrays.ts](arrays.ts) for arrays, and [scripts/calls.ts](scripts/calls.ts) for the calls. The [cross-library results](readme.md#results) are mitata averages from one shared process, so they differ from these.
