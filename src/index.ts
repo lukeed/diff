@@ -11,10 +11,10 @@ export const INSERT = 1;
 export type Op = typeof DELETE | typeof EQUAL | typeof INSERT;
 
 /**
- * One diff segment. Deletions always come before insertions at the same
- * position.
+ * One diff segment: a string, or a `T[]` from `arrays`. Deletions always come
+ * before insertions at the same position.
  */
-export type Change = [op: Op, text: string];
+export type Change<T = string> = [op: Op, value: T];
 
 export type Options = {
   /**
@@ -506,6 +506,82 @@ export function lines(a: string, b: string): Change[] {
   let ta = tokens.lines(a, lo, hiA);
   let tb = tokens.lines(b, lo, hiB);
   return sequence(a, ta, b, tb, false);
+}
+
+/**
+ * Diffs two arrays by item. Items are equal when `===` says so, or when both
+ * are `NaN`. Objects therefore match by reference; map them to keys to match by
+ * content. The inputs are not changed.
+ *
+ * @example
+ *   ```ts
+ *   import * as diff from "@lukeed/diff";
+ *
+ *   diff.arrays([1, 2, 3], [1, 4, 3]);
+ *   //=> [[0, [1]], [-1, [2]], [1, [4]], [0, [3]]]
+ *   ```
+ */
+export function arrays<T>(
+  a: readonly T[],
+  b: readonly T[],
+  options?: Options,
+): Change<T[]>[] {
+  let n = a.length,
+    m = b.length;
+  let lo = 0,
+    max = Math.min(n, m);
+  while (lo < max && a[lo] === b[lo]) lo++;
+  let hiA = n,
+    hiB = m;
+  while (hiA > lo && hiB > lo && a[hiA - 1] === b[hiB - 1]) (hiA--, hiB--);
+
+  let out: Change<T[]>[] = [];
+  if (hiA === lo || hiB === lo) {
+    if (lo) out.push([EQUAL, a.slice(0, lo)]);
+    if (hiA > lo) out.push([DELETE, a.slice(lo, hiA)]);
+    if (hiB > lo) out.push([INSERT, b.slice(lo, hiB)]);
+    if (n > hiA) out.push([EQUAL, a.slice(hiA)]);
+    return out;
+  }
+
+  let ids = new Map<T, number>();
+  let intern = (items: readonly T[], end: number): Int32Array => {
+    let list = new Int32Array(end - lo);
+    for (let i = lo; i < end; i++) {
+      let id = ids.get(items[i]!);
+      if (id === undefined) ids.set(items[i]!, (id = ids.size));
+      list[i - lo] = id;
+    }
+    return list;
+  };
+  let xa = intern(a, hiA),
+    xb = intern(b, hiB);
+  let ca: Uint8Array, cb: Uint8Array;
+  let steps = core.greedy(xa, xb, core.limit(xa.length + xb.length));
+  if (steps) {
+    ca = new Uint8Array(xa.length);
+    cb = new Uint8Array(xb.length);
+    core.mark(steps, ca, cb);
+  } else {
+    [ca, cb] = core.compare(xa, xb, ids.size, !!options?.minimal);
+  }
+
+  let eq = 0;
+  for (let i = lo, j = lo; i < hiA || j < hiB;) {
+    let i0 = i,
+      j0 = j;
+    while (i < hiA && ca[i - lo]) i++;
+    while (j < hiB && cb[j - lo]) j++;
+    if (i > i0 || j > j0) {
+      if (i0 > eq) out.push([EQUAL, a.slice(eq, i0)]);
+      if (i > i0) out.push([DELETE, a.slice(i0, i)]);
+      if (j > j0) out.push([INSERT, b.slice(j0, j)]);
+      eq = i;
+    }
+    while (i < hiA && j < hiB && !ca[i - lo] && !cb[j - lo]) (i++, j++);
+  }
+  if (n > eq) out.push([EQUAL, a.slice(eq)]);
+  return out;
 }
 
 /**
