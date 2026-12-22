@@ -757,6 +757,33 @@ describe("slide", () => {
     ]);
   });
 
+  test("moves the only edit in chars", () => {
+    let a = "<li>one</li>\n<li>two</li>\n",
+      b = "<li>one</li>\n<li>new</li>\n<li>two</li>\n";
+    expect(diff.chars(a, b)).toEqual([
+      [0, "<li>one</li>\n"],
+      [1, "<li>new</li>\n"],
+      [0, "<li>two</li>\n"],
+    ]);
+    expect(diff.chars(b, a)).toEqual([
+      [0, "<li>one</li>\n"],
+      [-1, "<li>new</li>\n"],
+      [0, "<li>two</li>\n"],
+    ]);
+  });
+
+  test("moves both edits around a contained middle in chars", () => {
+    let a = "<a>\n<b>\n<c>\n",
+      b = "<a>\n<x>\n<b>\n<y>\n<c>\n";
+    expect(diff.chars(a, b)).toEqual([
+      [0, "<a>\n"],
+      [1, "<x>\n"],
+      [0, "<b>\n"],
+      [1, "<y>\n"],
+      [0, "<c>\n"],
+    ]);
+  });
+
   test("puts deleted lines on line starts", () => {
     expect(diff.words("x,\n  y,\n  ];", "x,\n  ];")).toEqual([
       [0, "x,\n"],

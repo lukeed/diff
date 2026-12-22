@@ -365,7 +365,7 @@ export function chars(a: string, b: string, options?: Options): Change[] {
     if (tail) out.push([EQUAL, a.slice(lo + 1)]);
     return out;
   }
-  if (!n || !m) return replace(a, b, lo, lo + n, lo + m);
+  if (!n || !m) return slide(replace(a, b, lo, lo + n, lo + m), unitCut);
   return charEdits(a, b, lo, n, m, options);
 }
 
@@ -391,7 +391,7 @@ function charEdits(
       add(out, EQUAL, long.slice(at, at + len));
       add(out, op, long.slice(at + len, lo + Math.max(n, m)));
       add(out, EQUAL, a.slice(lo + n));
-      return out;
+      return slide(out, unitCut);
     }
     if (len === 1) return replace(a, b, lo, lo + n, lo + m);
   }
