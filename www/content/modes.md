@@ -50,6 +50,17 @@ diff.words("a  b\nc", "a b\nc d");
 //=> [[0, "a"], [-1, "  "], [1, " "], [0, "b\nc"], [1, " d"]]
 ```
 
+To ignore spacing, as `diffWords` from `diff` does, drop those changes from the result. It keeps the spacing of the new string, so you can no longer rebuild the old one:
+
+```ts
+let changes = diff
+  .words(a, b)
+  .filter(([op, text]) => op !== diff.DELETE || text.trim())
+  .map(([op, text]) => [text.trim() ? op : diff.EQUAL, text]);
+```
+
+To show what changed in a file, use [`file`](#file) instead.
+
 Like `chars`, `words` picks the most readable place for an edit, and it takes the [`minimal`](/minimal/) option.
 
 ## lines
