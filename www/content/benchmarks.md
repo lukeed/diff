@@ -13,34 +13,34 @@ Operations per second, shown as Bun 1.5.0 / Node v26.15.1, on a Linux x64 VM (AM
 
 | library              |        64B, 1 edit |    1KB, 5 edits |    16KB, 20 edits | 256KB, 50 edits |  32KB, 2000 edits |   2KB unrelated |
 | -------------------- | -----------------: | --------------: | ----------------: | --------------: | ----------------: | --------------: |
-| **@lukeed/diff**     | **10.22M / 4.21M** | **243K / 142K** | **22.7K / 16.3K** | **3.7K / 2.9K** |      **103 / 75** | **2.5K / 3.1K** |
-| Bun.diff †           |          2.82M / – |        153K / – |          9.3K / – |         611 / – |           231 / – |        5.5K / – |
-| diff                 |        348K / 277K |   11.9K / 11.6K |         930 / 841 |         90 / 68 | skipped / skipped |     3.19 / 5.28 |
-| fast-diff            |      1.72M / 1.86M |   52.6K / 82.5K |       1.6K / 2.2K |         63 / 83 | skipped / skipped |         18 / 32 |
-| diff-match-patch-es  |      1.63M / 1.01M |   43.1K / 37.1K |       5.7K / 5.1K |       346 / 445 |       1.03 / 1.00 |         19 / 17 |
-| @jest/diff-sequences |      6.46M / 3.93M |   76.9K / 34.1K |       3.1K / 1.4K |        187 / 79 |       1.56 / 1.47 |         31 / 28 |
+| **@lukeed/diff**     | **11.00M / 3.92M** | **252K / 144K** | **23.5K / 16.7K** | **3.8K / 2.7K** |      **109 / 81** | **2.6K / 3.4K** |
+| Bun.diff †           |          2.89M / – |        163K / – |          9.5K / – |         631 / – |           239 / – |        5.5K / – |
+| diff                 |        363K / 270K |   12.5K / 11.4K |         923 / 877 |         90 / 64 | skipped / skipped |     3.22 / 5.27 |
+| fast-diff            |      1.80M / 2.02M |   55.5K / 88.1K |       1.4K / 2.0K |         66 / 77 | skipped / skipped |         19 / 32 |
+| diff-match-patch-es  |      1.62M / 1.03M |   44.8K / 39.5K |       5.8K / 5.5K |       349 / 448 |       1.05 / 1.00 |         18 / 17 |
+| @jest/diff-sequences |      7.11M / 3.93M |   72.9K / 35.2K |       3.2K / 1.4K |        172 / 75 |       1.73 / 1.46 |         28 / 28 |
 
 ## words
 
-| library                     |     1KB, 5 edits | 256KB, 50 edits |  64KB, 3000 edits |   2KB unrelated |
-| --------------------------- | ---------------: | --------------: | ----------------: | --------------: |
-| **@lukeed/diff**            | **156K / 96.1K** |   **336 / 244** |     **145 / 128** | **9.7K / 8.6K** |
-| Bun.diff †                  |         183K / – |         412 / – |           461 / – |       13.8K / – |
-| diff (`diffWords`)          |    12.5K / 15.3K |         49 / 45 | skipped / skipped |         48 / 51 |
-| diff (`diffWordsWithSpace`) |    25.3K / 26.1K |       108 / 112 | skipped / skipped |         26 / 37 |
-| @jest/diff-sequences        |    36.7K / 35.7K |         69 / 84 |       2.10 / 2.92 |       173 / 209 |
+| library                     |    1KB, 5 edits | 256KB, 50 edits |  64KB, 3000 edits |    2KB unrelated |
+| --------------------------- | --------------: | --------------: | ----------------: | ---------------: |
+| **@lukeed/diff**            | **154K / 101K** |   **340 / 247** |     **136 / 130** | **10.5K / 8.6K** |
+| Bun.diff †                  |        194K / – |         446 / – |           450 / – |        14.2K / – |
+| diff (`diffWords`)          |   13.0K / 14.8K |         50 / 44 | skipped / skipped |          49 / 54 |
+| diff (`diffWordsWithSpace`) |   24.8K / 26.0K |       104 / 105 | skipped / skipped |          26 / 38 |
+| @jest/diff-sequences        |   40.8K / 37.8K |         75 / 82 |       2.31 / 2.90 |        177 / 211 |
 
 ## lines
 
 | library                 | 100 lines, 3 edits | 2000 lines, 30 edits | 2000 lines, 400 edits | checker.ts 5.8→5.9 (53k lines) | checker.ts, 8000 edits |
 | ----------------------- | -----------------: | -------------------: | --------------------: | -----------------------------: | ---------------------: |
-| **@lukeed/diff**        |    **329K / 188K** |     **14.1K / 9.7K** |       **3.2K / 2.6K** |                  **121 / 115** |            **66 / 57** |
-| @lukeed/diff (`file()`) |        312K / 181K |         11.8K / 6.9K |           1.6K / 1.4K |                        94 / 89 |                44 / 34 |
-| Bun.diff †              |          1.07M / – |            43.3K / – |              9.7K / – |                        258 / – |                105 / – |
-| diff                    |      52.1K / 50.6K |          1.4K / 1.9K |               36 / 53 |                    4.88 / 7.78 |      skipped / skipped |
-| diff-match-patch-es     |      54.2K / 58.6K |          1.1K / 1.6K |              97 / 199 |                        12 / 21 |      skipped / skipped |
-| fast-myers-diff         |       209K / 93.7K |          4.2K / 2.3K |             282 / 237 |                        34 / 26 |      skipped / skipped |
-| @jest/diff-sequences    |        253K / 132K |          3.6K / 2.9K |             301 / 361 |                        42 / 35 |         0.84 / skipped |
+| **@lukeed/diff**        |    **325K / 193K** |     **15.0K / 9.7K** |       **3.0K / 2.7K** |                  **127 / 106** |            **62 / 57** |
+| @lukeed/diff (`file()`) |        312K / 186K |         11.7K / 7.5K |           1.6K / 1.4K |                        97 / 86 |                45 / 39 |
+| Bun.diff †              |          1.15M / – |            44.2K / – |              9.7K / – |                        274 / – |                106 / – |
+| diff                    |      52.9K / 54.8K |          1.4K / 1.9K |               40 / 56 |                    5.09 / 7.73 |      skipped / skipped |
+| diff-match-patch-es     |      55.3K / 57.9K |          1.2K / 1.6K |             103 / 197 |                        12 / 22 |      skipped / skipped |
+| fast-myers-diff         |       208K / 92.6K |          4.6K / 2.3K |             290 / 239 |                        35 / 24 |      skipped / skipped |
+| @jest/diff-sequences    |        255K / 136K |          4.5K / 3.0K |             391 / 354 |                        38 / 36 |         0.98 / skipped |
 
 `diffWords` is not an exact edit script; see `diffWordsWithSpace` for a lossless comparison. `file()` adds word detail inside changed lines. For the `checker.ts` version pair it marked 77,417 UTF-16 units as changed, compared with 115,503 for `lines` alone.
 
@@ -52,7 +52,7 @@ Bytes one warm call allocates, result included, measured in Node. Lower is bette
 
 | library                 | chars 64B, 1 edit | chars 16KB, 20 edits | chars 256KB, 50 edits | words 1KB, 5 edits | words 256KB, 50 edits | lines 100 lines, 3 edits | lines 2000 lines, 30 edits | lines checker.ts 5.8→5.9 (53k lines) |
 | ----------------------- | ----------------: | -------------------: | --------------------: | -----------------: | --------------------: | -----------------------: | -------------------------: | -----------------------------------: |
-| **@lukeed/diff**        |         **632 B** |            **11 KB** |             **37 KB** |         **5.4 KB** |            **896 KB** |               **6.5 KB** |                 **130 KB** |                          **6.53 MB** |
+| **@lukeed/diff**        |         **632 B** |            **11 KB** |             **37 KB** |         **5.4 KB** |            **896 KB** |               **6.5 KB** |                 **130 KB** |                          **6.55 MB** |
 | @lukeed/diff (`file()`) |                 – |                    – |                     – |                  – |                     – |                   8.0 KB |                     174 KB |                              7.69 MB |
 | diff                    |            8.8 KB |              2.38 MB |               32.0 MB |             192 KB |               46.3 MB |                    57 KB |                    1.62 MB |                             137.8 MB |
 | fast-diff               |            1.6 KB |              1.41 MB |               35.7 MB |                  – |                     – |                        – |                          – |                                    – |
