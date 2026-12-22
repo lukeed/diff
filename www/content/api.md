@@ -43,6 +43,25 @@ function file(a: string, b: string): Change[];
 
 Diffs two files: by line first, then by word inside each changed block. Changes stay inside the lines that changed. Lines that are mostly rewritten, and large rewrites, stay whole lines. See [file](/modes/#file).
 
+### `arrays(a, b, options?)`
+
+```ts
+function arrays<T>(
+  a: readonly T[],
+  b: readonly T[],
+  options?: Options,
+): Change<T[]>[];
+```
+
+Diffs two arrays by item. Each segment holds an array of items instead of a string.
+
+```ts
+diff.arrays([1, 2, 3], [1, 4, 3]);
+//=> [[0, [1]], [-1, [2]], [1, [4]], [0, [3]]]
+```
+
+Items are equal when `===` says so, or when both are `NaN`. Objects match by reference. To match them by content, map them to keys first, such as an ID or a JSON string.
+
 ### `Options`
 
 ```ts
@@ -67,7 +86,7 @@ const INSERT = 1; // text only in the new string
 
 ```ts
 type Op = typeof DELETE | typeof EQUAL | typeof INSERT;
-type Change = [op: Op, text: string];
+type Change<T = string> = [op: Op, value: T];
 ```
 
 One diff segment. Deletions always come before insertions at the same position. See [Read a result](/results/).

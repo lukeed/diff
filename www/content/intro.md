@@ -7,7 +7,7 @@ order: 1
 
 `@lukeed/diff` compares two strings and returns the edits that turn the first into the second. It diffs by character, by word, by line, or by line and then by word, like a code review. A separate import creates, parses, and applies unified patches.
 
-It is 5.9KB min+gz for `chars`, `words`, and `lines`, or 4.4KB for `chars` only. It has no dependencies, and it is ESM only.
+It is 5.9KB min+gz for `chars`, `words`, and `lines`, or 4.5KB for `chars` only. It has no dependencies, and it is ESM only.
 
 ## Install
 
@@ -50,7 +50,7 @@ See [Read a result](/results/) for more.
 - `lines` compares lines.
 - `file` diffs by line first, then by word inside each changed block, like a code review. This is the fast choice for whole files.
 
-See [Diff modes](/modes/) for the exact rules of each one.
+See [Diff modes](/modes/) for the exact rules of each one. To diff two arrays of any values, use [`arrays`](/api/#arraysa-b-options).
 
 ## Patches
 

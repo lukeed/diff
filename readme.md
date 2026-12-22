@@ -45,6 +45,7 @@ Each result is a list of `[op, text]` tuples. `op` is `DELETE` (`-1`), `EQUAL` (
 - `words` compares words, runs of whitespace, and single other characters.
 - `lines` compares lines. Each line keeps its trailing `\n`.
 - `file` diffs by line, then by word inside each changed block, like a code review.
+- `arrays` compares two arrays by item, with `===`.
 
 See [Diff modes](https://diff.lukeed.com/modes/) for the exact rules, and [How it works](https://diff.lukeed.com/how-it-works/) for the algorithm.
 
@@ -54,7 +55,7 @@ See [Diff modes](https://diff.lukeed.com/modes/) for the exact rules, and [How i
 diff.words(a, b, { minimal: true });
 ```
 
-When the inputs are very different, `chars` and `words` accept a slightly larger diff to stay fast. Pass `minimal` to always get the smallest one. See [Minimal diffs](https://diff.lukeed.com/minimal/).
+When the inputs are very different, `chars`, `words`, and `arrays` accept a slightly larger diff to stay fast. Pass `minimal` to always get the smallest one. See [Minimal diffs](https://diff.lukeed.com/minimal/).
 
 ### Patches
 

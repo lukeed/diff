@@ -1,6 +1,6 @@
 ---
 title: Minimal diffs
-summary: When chars and words return the smallest edit script, when they trade size for speed, and the minimal option that always asks for the smallest one.
+summary: When chars, words, and arrays return the smallest edit script, when they trade size for speed, and the minimal option that always asks for the smallest one.
 group: Guides
 order: 3
 ---
@@ -9,7 +9,7 @@ order: 3
 diff.words(a, b, { minimal: true });
 ```
 
-By default, `chars` and `words` are minimal for typical inputs. When the inputs are very different, they accept a larger diff to stay fast, with the cost bounded by git's heuristics: about O(N^1.5).
+By default, `chars`, `words`, and `arrays` are minimal for typical inputs. When the inputs are very different, they accept a larger diff to stay fast, with the cost bounded by git's heuristics: about O(N^1.5).
 
 Pass `{ minimal: true }` to always get the smallest edit script, at a worst case of O(N × D).
 
