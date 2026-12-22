@@ -74,18 +74,18 @@ function oneLine(s: string, start: number, end: number): boolean {
   return nl < 0 || nl + 1 === end;
 }
 
-function emit<T>(
-  a: Source<T>,
-  b: Source<T>,
+function emit(
+  a: string,
+  b: string,
   lo: number,
   ca: Uint8Array,
   cb: Uint8Array,
   ta?: Int32Array,
   tb?: Int32Array,
-): Change<T>[] {
+): Change[] {
   let n = ca.length,
     m = cb.length;
-  let out: Change<T>[] = [];
+  let out: Change[] = [];
   let eq = 0;
   let i = 0,
     j = 0;
@@ -613,7 +613,23 @@ export function arrays<T>(
     missing + 1,
     !!options?.minimal,
   );
-  return emit(a, b, lo, ca, cb);
+  let out: Change<T[]>[] = [];
+  let eq = 0;
+  for (let i = lo, j = lo; i < hiA || j < hiB;) {
+    let i0 = i,
+      j0 = j;
+    while (i < hiA && ca[i - lo]) i++;
+    while (j < hiB && cb[j - lo]) j++;
+    if (i > i0 || j > j0) {
+      if (i0 > eq) out.push([EQUAL, a.slice(eq, i0)]);
+      if (i > i0) out.push([DELETE, a.slice(i0, i)]);
+      if (j > j0) out.push([INSERT, b.slice(j0, j)]);
+      eq = i;
+    }
+    while (i < hiA && j < hiB && !ca[i - lo] && !cb[j - lo]) (i++, j++);
+  }
+  if (a.length > eq) out.push([EQUAL, a.slice(eq)]);
+  return out;
 }
 
 /**
