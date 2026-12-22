@@ -58,7 +58,7 @@ summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min
           {{/each}}
         </div>
         <span class="case" data-label>{{ boards[0].label }}</span>
-        <span class="src" data-src>Recorded in Bun 1.4.5</span>
+        <span class="src" data-src>Recorded in Bun {{ $data.bench.bun }}</span>
       </div>
       {{#each [
         ["theirs", "del", "−", "diff", "diffChars(a, b)"],
@@ -156,9 +156,12 @@ summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min
     <div class="wrap">
       <div class="head">
         <h2>The scoreboard</h2>
-        <p class="sub">Operations per second in Bun 1.4.5 and Node v26.15.0, on
-          a Linux x64 VM (AMD EPYC 9V74, 2 vCPUs). Higher is better, and bars
-          show Bun. Each library runs with its defaults.
+        <p class="sub">Operations per second in Bun
+          {{ $data.bench.bun }}
+          and Node
+          {{ $data.bench.node }}, on a Linux x64 VM ({{ $data.bench.cpu }}).
+          Higher is better, and bars show Bun. Each library runs with its
+          defaults.
           <a href="/benchmarks/">Every case and the method</a></p>
       </div>
       <div class="boards">
@@ -172,18 +175,25 @@ summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min
                   >Bun</th><th scope="col">Node</th></tr></thead>
               <tbody>
                 {{#each board.rows as row}}
-                  <tr class="{{ row.role || '' }}"><td
-                    >{{ row.name }}{{#if row.fn}}
+                  <tr class="{{ row.role || (row.native ? 'native' : '') }}"><td
+                    >{{ row.name }}{{#if row.native}}
+                        <span
+                          class="sym"
+                          title="Bun only, native code"
+                        >†</span>{{/if}}{{#if row.fn}}
                         <span class="fn">{{ row.fn }}</span>{{/if}}<i
                         style="--share: {{ (row.bun / top).toFixed(3) }}"
                       ></i></td><td>{{ $utils.ops(row.bun) }}</td><td
-                    >{{ $utils.ops(row.node) }}</td></tr>
+                    >{{ row.node ? $utils.ops(row.node) : "–" }}</td></tr>
                 {{/each}}
               </tbody>
             </table>
           </div>
         {{/each}}
       </div>
+      <p class="fine key"><span class="sym">†</span>
+        Built into Bun 1.5 and later, and written in native code. It does not
+        run in Node or in browsers.</p>
     </div>
   </section>
 
@@ -196,13 +206,13 @@ summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min
         <h2>Light on memory</h2>
         <p class="sub">This is what one warm
           <code class="chip">chars</code>
-          call allocates for 256KB of text with 50 edits. One square is 34 KB.</p>
+          call allocates for 256KB of text with 50 edits. One square is 37 KB.</p>
       </div>
       <figure class="scale">
         <figcaption class="ins"><span
             class="sign"
             aria-hidden="true"
-          >+</span>@lukeed/diff<b>34 KB</b></figcaption>
+          >+</span>@lukeed/diff<b>37 KB</b></figcaption>
         <svg viewBox="0 0 {{ cols }} 1" aria-hidden="true">
           <rect
             x="0.08"
@@ -243,7 +253,7 @@ summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min
                 >@lukeed/diff</th><th scope="col">diff</th></tr></thead>
             <tbody>
               {{#each $data.bench.memory.filter(
-                (row) => row.us !== "34 KB",
+                (row) => row.us !== "37 KB",
               ) as row}}
                 <tr><td>{{ row.label }}</td><td class="us">{{ row.us }}</td><td
                     class="them"

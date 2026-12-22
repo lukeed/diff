@@ -19,6 +19,6 @@ N is the input size and D is the number of changed tokens. Small diffs are alway
 
 ## What you trade
 
-The default aims for speed on heavy edits. In the 32KB `chars` benchmark, with 2,000 edits, the default marked 10,651 units as changed, compared with 10,525 with `{ minimal: true }`.
+The default aims for speed on heavy edits. In the 32KB `chars` benchmark, with 2,000 edits, the default marked 10,579 units as changed, compared with 10,505 with `{ minimal: true }`.
 
 The [full benchmark results](https://github.com/lukeed/diff/blob/main/bench/readme.md) list the edit costs and the timings of both settings.

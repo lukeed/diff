@@ -401,6 +401,15 @@
   color: var(--del);
 }
 
+.sym,
+.board .native i {
+  color: var(--syn-key);
+}
+
+.key {
+  margin-top: 32px;
+}
+
 .scale {
   display: grid;
   gap: 10px;

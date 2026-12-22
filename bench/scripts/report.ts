@@ -11,6 +11,10 @@ type Run = { runtime: string; rows: Result[] };
 const DIR = join(process.cwd(), "results");
 const KINDS: Kind[] = ["chars", "words", "lines"];
 const BASE = "@lukeed/diff";
+/** Built into a runtime, so it is not compatible with the others. */
+const NATIVE = new Set(["Bun.diff"]);
+
+const label = (lib: string) => (NATIVE.has(lib) ? `${lib} †` : lib);
 
 async function json<T>(file: string): Promise<T> {
   return JSON.parse(await readFile(join(DIR, file), "utf8"));
@@ -54,6 +58,10 @@ let runs = await Promise.all(
   ["bun.json", "node.json"].map((file) => json<Run>(file)),
 );
 
+console.log(
+  "> **Note:** The `†` denotes that the candidate is built into Bun 1.5+ and written in native code. It does not run in Node or in browsers.",
+);
+
 for (let kind of KINDS) {
   let cases = [
     ...new Set(checks.filter((c) => c.kind === kind).map((c) => c.case)),
@@ -70,7 +78,7 @@ for (let kind of KINDS) {
     console.log(`| --- | ${cases.map(() => "---:").join(" | ")} |`);
     for (let lib of libs)
       console.log(
-        `| ${lib} | ${cases.map((c) => cell(run, kind, c, lib)).join(" | ")} |`,
+        `| ${label(lib)} | ${cases.map((c) => cell(run, kind, c, lib)).join(" | ")} |`,
       );
   }
 
@@ -93,7 +101,7 @@ for (let kind of KINDS) {
             : "skipped";
       return lib === BASE ? `**${bytes(row.bytes)}**` : bytes(row.bytes);
     });
-    console.log(`| ${lib} | ${cells.join(" | ")} |`);
+    console.log(`| ${label(lib)} | ${cells.join(" | ")} |`);
   }
 
   console.log(
@@ -111,6 +119,6 @@ for (let kind of KINDS) {
         return check.failure.split(":")[0]!.replace(/ \(.*/, "");
       return check.cost!.toLocaleString("en");
     });
-    console.log(`| ${lib} | ${cells.join(" | ")} |`);
+    console.log(`| ${label(lib)} | ${cells.join(" | ")} |`);
   }
 }
