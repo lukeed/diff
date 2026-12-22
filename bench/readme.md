@@ -1,6 +1,6 @@
 # Benchmarks
 
-The [results](#results) report throughput, allocation and edit cost for each library. [results.md](results.md) has older per-call timings for `@lukeed/diff` alone, including the patch API. They come from another machine and an earlier build, so do not compare them with these.
+The [results](#results) report throughput, allocation and edit cost for each library. [results.md](results.md) has per-call times for `@lukeed/diff` alone, including the patch API.
 
 Linux x64 VM, AMD EPYC 9V45, 8 vCPUs, 32 GB. Bun 1.5.0 and Node v26.15.1. [mitata](https://github.com/evanwashere/mitata) 1.0.34. The cross-library tables use each library’s defaults unless labeled otherwise.
 
@@ -11,6 +11,7 @@ bun bench run     # mitata in bun, then node
 bun bench memory  # bytes allocated per call, in node
 bun bench report  # print these tables from results/
 bun bench size    # bundle sizes
+bun bench calls   # time each call of @lukeed/diff, write results.md
 bun bench all     # verify, build, run, memory, report
 ```
 
