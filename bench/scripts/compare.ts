@@ -78,4 +78,15 @@ for (let c of [local, checker, inputs.lines[5]!]) {
   compare(`apply: ${c.name}`, (build) => build.apply(c.a, text));
 }
 
+let repeated = "a\n".repeat(256);
+let patch = before.create(repeated + "x\n", "y\n");
+let missing = repeated.repeat(8);
+let moved = missing + "x\n";
+compare("apply: moved hunk on repeated lines", (build) =>
+  build.apply(moved, patch),
+);
+compare("apply: missing hunk on repeated lines", (build) =>
+  build.apply(missing, patch),
+);
+
 await run();

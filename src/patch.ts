@@ -228,17 +228,85 @@ export function parse(text: string): Patch | undefined {
   return patch;
 }
 
-/** End offset of a complete line-for-line match, or -1. */
+/** End offset of a complete match, or minus the number of rows checked. */
 function fit(source: string, pos: number, rows: string[]): number {
-  for (let row of rows) {
+  for (let i = 0; i < rows.length; i++) {
+    let row = rows[i]!;
     if (row.charCodeAt(0) === 43) continue; // +
-    if (pos >= source.length) return -1;
+    if (pos >= source.length) return -i - 1;
     let end = source.indexOf("\n", pos) + 1 || source.length;
     if (end - pos !== row.length - 1 || source.slice(pos, end) !== row.slice(1))
-      return -1;
+      return -i - 1;
     pos = end;
   }
   return pos;
+}
+
+function relocate(
+  source: string,
+  used: number,
+  done: number,
+  offset: number,
+  expected: number,
+  rows: string[],
+): { at: number; pos: number; end: number } | undefined {
+  // Check the earlier position first on ties. Never reuse consumed lines.
+  let lo = offset,
+    hi = offset;
+  let first = rows.find((row) => row.charCodeAt(0) !== 43)!.charCodeAt(1);
+  let budget = expected - done + rows.length;
+  for (let d = 1; budget > 0; d++) {
+    if (lo === used && hi === source.length) return;
+    if (lo > used) {
+      lo = lo < 2 ? 0 : source.lastIndexOf("\n", lo - 2) + 1;
+      let end = source.charCodeAt(lo) === first ? fit(source, lo, rows) : -1;
+      if (end >= 0) return { at: expected - d, pos: lo, end };
+      budget += end + 1;
+    }
+    if (hi < source.length) {
+      hi = source.indexOf("\n", hi) + 1 || source.length;
+      let end = source.charCodeAt(hi) === first ? fit(source, hi, rows) : -1;
+      if (end >= 0) return { at: expected + d, pos: hi, end };
+      budget += end + 1;
+    }
+  }
+
+  let old: string[] = [];
+  let size = 0;
+  for (let row of rows) {
+    if (row.charCodeAt(0) === 43) continue;
+    old.push(row.slice(1));
+    size += row.length - 1;
+  }
+  let prefix = new Int32Array(old.length);
+  for (let i = 1, k = 0; i < old.length; i++) {
+    while (k && old[i] !== old[k]) k = prefix[k - 1]!;
+    if (old[i] === old[k]) k++;
+    prefix[i] = k;
+  }
+
+  let pos = used,
+    at = -1,
+    end = -1,
+    nearest = Infinity;
+  for (
+    let i = done - old.length + 1, k = 0;
+    pos < source.length && i - expected < nearest;
+    i++
+  ) {
+    let next = source.indexOf("\n", pos) + 1 || source.length;
+    let line = source.slice(pos, next);
+    pos = next;
+    while (k && old[k] !== line) k = prefix[k - 1]!;
+    if (old[k] === line && ++k === old.length) {
+      at = i;
+      end = pos;
+      if (i >= expected) break;
+      nearest = expected - i;
+      k = prefix[k - 1]!;
+    }
+  }
+  if (end >= 0) return { at, pos: end - size, end };
 }
 
 /**
@@ -283,30 +351,11 @@ export function apply(
 
     let end = fit(source, pos, rows);
     if (end < 0) {
-      // Check the earlier position first on ties. Never reuse consumed lines.
-      let lo = pos,
-        hi = pos;
-      for (let d = 1; lo > used || hi < source.length; d++) {
-        if (lo > used) {
-          lo = lo < 2 ? 0 : source.lastIndexOf("\n", lo - 2) + 1;
-          end = fit(source, lo, rows);
-          if (end >= 0) {
-            pos = lo;
-            at -= d;
-            break;
-          }
-        }
-        if (hi < source.length) {
-          hi = source.indexOf("\n", hi) + 1 || source.length;
-          end = fit(source, hi, rows);
-          if (end >= 0) {
-            pos = hi;
-            at += d;
-            break;
-          }
-        }
-      }
-      if (end < 0) return;
+      let match = relocate(source, used, done, pos, at, rows);
+      if (!match) return;
+      at = match.at;
+      pos = match.pos;
+      end = match.end;
     }
 
     // Keep matching context in the pending source slice, even across hunks.

@@ -143,6 +143,50 @@ describe("apply", () => {
     expect(patch.apply("x\na\nx\nx\n", diff)).toBe("y\na\nz\nx\n");
   });
 
+  test("picks the nearest complete match across repeated lines", () => {
+    let block = "a\n".repeat(24) + "x\n";
+    let gap = "a\n".repeat(71);
+    let source = block + gap + block;
+    let diff = patch.parse(patch.create(block, "y\n"))!;
+    let hunk = diff.hunks[0]!;
+    hunk.oldStart = 49;
+    expect(patch.apply(source, diff)).toBe("y\n" + gap + block);
+    hunk.oldStart++;
+    expect(patch.apply(source, diff)).toBe(block + gap + "y\n");
+    hunk.oldStart = 300;
+    expect(patch.apply(source, diff)).toBe(block + gap + "y\n");
+    diff.hunks.push(hunk);
+    expect(patch.apply(source, diff)).toBeUndefined();
+  });
+
+  test("keeps overlapping matches when searching backward", () => {
+    let block = "a\n".repeat(24);
+    let diff = patch.parse(patch.create(block, "b\n"))!;
+    diff.hunks[0]!.oldStart = 49;
+    let source = "a\n".repeat(64) + "end\n" + block;
+    expect(patch.apply(source, diff)).toBe(
+      "a\n".repeat(40) + "b\nend\n" + block,
+    );
+  });
+
+  test("skips leading additions when finding a moved hunk", () => {
+    let diff =
+      "--- a\n+++ b\n@@ -1,25 +1 @@\n+y\n" + "-a\n".repeat(24) + "-x\n";
+    let prefix = "a\n".repeat(48);
+    expect(patch.apply(prefix + "a\n".repeat(24) + "x\n", diff)).toBe(
+      prefix + "y\n",
+    );
+  });
+
+  test("matches moved context including CRLF and the final line ending", () => {
+    let context = "a\r\n".repeat(24);
+    let diff = patch.create(context + "old", context + "new", { context: 24 });
+    let prefix = context.repeat(4);
+    expect(patch.apply(prefix + "old", diff)).toBe(prefix + "new");
+    expect(patch.apply(prefix + "old\n", diff)).toBeUndefined();
+    expect(patch.apply(prefix + "older", diff)).toBeUndefined();
+  });
+
   test("relocates from EOF without matching a partial line or reusing a line", () => {
     let header = "--- a\n+++ b\n@@ -8 +8 @@\n";
     expect(patch.apply("\nx\nlast", header + "-x\n+y\n")).toBe("\ny\nlast");
