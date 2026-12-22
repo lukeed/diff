@@ -79,10 +79,10 @@ Operations per second in Bun 1.5.0. Higher is better.
 
 | ops/sec                                   | @lukeed/diff |  diff | fast-diff | Bun.diff † |
 | ----------------------------------------- | -----------: | ----: | --------: | ---------: |
-| `chars`, 1KB, 5 edits                     |     **230K** | 12.4K |     55.0K |       161K |
-| `words`, 1KB, 5 edits                     |     **153K** | 13.3K |         – |       195K |
-| `lines`, 2,000 lines, 30 edits            |    **14.9K** |  1.5K |         – |      44.2K |
-| `lines`, `checker.ts` 5.8→5.9 (53K lines) |      **126** |  5.33 |         – |        279 |
+| `chars`, 1KB, 5 edits                     |     **243K** | 11.9K |     52.6K |       153K |
+| `words`, 1KB, 5 edits                     |     **156K** | 12.5K |         – |       183K |
+| `lines`, 2,000 lines, 30 edits            |    **14.1K** |  1.4K |         – |      43.3K |
+| `lines`, `checker.ts` 5.8→5.9 (53K lines) |      **121** |  4.88 |         – |        258 |
 
 See [`bench`](bench/readme.md) for every case and library, Node results, memory, bundle sizes, and the method.
 
