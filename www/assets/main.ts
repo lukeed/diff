@@ -36,20 +36,24 @@ function mount(): void {
     );
 }
 
+function closePanels(): void {
+  document.body.classList.remove("nav-open", "toc-open");
+  for (let pill of document.querySelectorAll('.subbar [aria-expanded="true"]'))
+    pill.setAttribute("aria-expanded", "false");
+}
+
 function toggle(name: string, button: Element): void {
+  let open = document.body.classList.contains(name);
+  closePanels();
+  if (open) return;
   let bar = document.querySelector(".subbar");
   if (bar)
     document.body.style.setProperty(
       "--below",
       bar.getBoundingClientRect().bottom + "px",
     );
-  let open = document.body.classList.toggle(name);
-  button.setAttribute("aria-expanded", String(open));
-  if (!open) return;
-  for (let other of ["nav-open", "toc-open"].filter((other) => other !== name))
-    document.body.classList.remove(other);
-  for (let pill of document.querySelectorAll(".subbar [aria-expanded]"))
-    if (pill !== button) pill.setAttribute("aria-expanded", "false");
+  document.body.classList.add(name);
+  button.setAttribute("aria-expanded", "true");
 }
 
 function done(button: HTMLElement, label?: string): void {
@@ -167,17 +171,13 @@ document.addEventListener("click", (event) => {
     return done(button, "Copied");
   }
 
-  if (target.closest(".toc a, .side a")) {
-    document.body.classList.remove("nav-open", "toc-open");
-    for (let pill of document.querySelectorAll(".subbar [aria-expanded]"))
-      pill.setAttribute("aria-expanded", "false");
-  }
+  if (target.closest(".toc a, .side a")) closePanels();
 });
 
 document.addEventListener("keydown", (event) => {
   if (search.key(event, navigate)) return;
   if (event.key === "Escape") {
-    document.body.classList.remove("nav-open", "toc-open");
+    closePanels();
     menu(false, !!document.activeElement?.closest(".cp-menu"));
   }
   let items = [
