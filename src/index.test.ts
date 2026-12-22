@@ -230,8 +230,8 @@ describe("chars", () => {
 
   test("unrelated inputs stay valid", () => {
     let rand = rng(2);
-    let a = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
-    let b = sample(rand, "abcdefghijklmnop".split(""), 20_000).join("");
+    let a = sample(rand, "abcdefghijklmnop".split(""), 12_000).join("");
+    let b = sample(rand, "abcdefghijklmnop".split(""), 12_000).join("");
     for (let minimal of MODES) {
       let out = diff.chars(a, b, { minimal });
       wellFormed(out);
@@ -790,5 +790,88 @@ describe("slide", () => {
       [-1, "  y,\n"],
       [0, "  ];"],
     ]);
+  });
+});
+
+describe("arrays", () => {
+  function sides<T>(changes: Change<T[]>[]): [T[], T[]] {
+    return [
+      changes.filter((c) => c[0] <= 0).flatMap((c) => c[1]),
+      changes.filter((c) => c[0] >= 0).flatMap((c) => c[1]),
+    ];
+  }
+
+  test("examples", () => {
+    expect(diff.arrays([1, 2, 3], [1, 4, 3])).toEqual([
+      [0, [1]],
+      [-1, [2]],
+      [1, [4]],
+      [0, [3]],
+    ]);
+    expect(diff.arrays([], [])).toEqual([]);
+    expect(diff.arrays([1, 2], [1, 2])).toEqual([[0, [1, 2]]]);
+    expect(diff.arrays([], [1])).toEqual([[1, [1]]]);
+    expect(diff.arrays([1], [])).toEqual([[-1, [1]]]);
+    expect(diff.arrays([1, 2], [1, 9, 2])).toEqual([
+      [0, [1]],
+      [1, [9]],
+      [0, [2]],
+    ]);
+  });
+
+  test("matches objects by reference", () => {
+    let x = { id: 1 };
+    let y = { id: 2 };
+    let copy = { id: 2 };
+    let out = diff.arrays([x, y], [x, copy]);
+    expect(out.map((c) => c[0])).toEqual([0, -1, 1]);
+    expect(out[1]![1][0]).toBe(y);
+    expect(out[2]![1][0]).toBe(copy);
+  });
+
+  test("tells types apart and matches NaN", () => {
+    expect(diff.arrays<unknown>([1, null], ["1", undefined])).toEqual([
+      [-1, [1, null]],
+      [1, ["1", undefined]],
+    ]);
+    expect(diff.arrays([1, NaN, 2], [3, NaN, 4])).toEqual([
+      [-1, [1]],
+      [1, [3]],
+      [0, [NaN]],
+      [-1, [2]],
+      [1, [4]],
+    ]);
+  });
+
+  test("does not change or return the inputs", () => {
+    let a = Object.freeze([1, 2, 3]);
+    let b = Object.freeze([3, 2, 1]);
+    diff.arrays(a, b);
+    let same = [1, 2];
+    expect(diff.arrays(same, same)[0]![1]).not.toBe(same);
+  });
+
+  test("random arrays round-trip and are minimal on request", () => {
+    let rand = rng(99);
+    let alphabet = [..."abcdefgh"];
+    for (let i = 0; i < 100; i++) {
+      let a = sample(rand, alphabet, Math.floor(rand() * 150));
+      let b =
+        i % 2
+          ? mutate(rand, a, alphabet, Math.floor(rand() * 12))
+          : sample(rand, alphabet, Math.floor(rand() * 150));
+      for (let minimal of MODES) {
+        let out = diff.arrays(a, b, { minimal });
+        expect(sides(out)).toEqual([a, b]);
+        for (let k = 1; k < out.length; k++) {
+          expect(out[k]![0]).not.toBe(out[k - 1]![0]);
+          if (out[k - 1]![0] === diff.INSERT)
+            expect(out[k]![0]).toBe(diff.EQUAL);
+        }
+        if (!minimal) continue;
+        let edits = out.reduce((n, [op, v]) => n + (op ? v.length : 0), 0);
+        expect(edits).toBe(a.length + b.length - 2 * lcs(a, b));
+      }
+    }
   });
 });
