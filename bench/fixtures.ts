@@ -2,13 +2,21 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-export type Kind = "chars" | "words" | "lines";
+import * as arrays from "./arrays";
 
-export type Case = {
-  name: string;
-  a: string;
-  b: string;
+export const KINDS = ["chars", "words", "lines", "arrays"] as const;
+export type Kind = (typeof KINDS)[number];
+export type Input = Record<Exclude<Kind, "arrays">, string> & {
+  arrays: unknown[];
 };
+
+export type Case<T = string> = {
+  name: string;
+  a: T;
+  b: T;
+};
+
+export type Cases = { [K in Kind]: Case<Input[K]>[] };
 
 const CACHE = join(process.cwd(), ".cache");
 
@@ -90,7 +98,7 @@ function sliceLines(text: string, start: number, count: number): string {
  * Builds every benchmark case. Deterministic, so all runtimes diff the same
  * inputs.
  */
-export async function cases(): Promise<Record<Kind, Case[]>> {
+export async function cases(): Promise<Cases> {
   let book = await load("book.txt");
   let older = await load("checker-5.8.3.ts");
   let newer = await load("checker-5.9.2.ts");
@@ -154,6 +162,7 @@ export async function cases(): Promise<Record<Kind, Case[]>> {
         b: editLines(older, 8000, 14),
       },
     ],
+    arrays: arrays.cases.map(({ name, create }) => ({ name, ...create() })),
   };
 }
 

@@ -14,6 +14,14 @@ const EXTRA = [
     name: "@lukeed/diff: lines only",
     entry: `export { lines } from "@lukeed/diff";`,
   },
+  {
+    name: "@lukeed/diff: arrays only",
+    entry: `export { arrays } from "@lukeed/diff";`,
+  },
+  {
+    name: "diff: arrays only",
+    entry: `export { diffArrays } from "diff";`,
+  },
 ];
 
 await rm(OUT, { recursive: true, force: true });

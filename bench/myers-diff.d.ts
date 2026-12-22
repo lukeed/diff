@@ -8,4 +8,12 @@ declare module "myers-diff" {
     ignoreAccents?: boolean;
   };
   export function diff(lhs: string, rhs: string, options?: Options): Change[];
+  export function diff(
+    lhs: unknown[],
+    rhs: unknown[],
+    options: { compare: "chars" },
+  ): {
+    lhs: { at: number; del: number };
+    rhs: { at: number; add: number };
+  }[];
 }

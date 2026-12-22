@@ -1,6 +1,12 @@
 import { createRequire } from "node:module";
 
-import { diffChars, diffLines, diffWords, diffWordsWithSpace } from "diff";
+import {
+  diffArrays,
+  diffChars,
+  diffLines,
+  diffWords,
+  diffWordsWithSpace,
+} from "diff";
 import fastDiff from "fast-diff";
 import DiffMatchPatch from "diff-match-patch";
 import { makeDiff } from "@sanity/diff-match-patch";
@@ -19,21 +25,26 @@ import { createDiffComputer } from "@vscode/diff";
 
 import * as ours from "../src";
 
-import type { Kind } from "./fixtures";
+import type { ArrayChange } from "diff";
+
+import type { Input, Kind } from "./fixtures";
 
 /** A replaced range: `a[0..1)` becomes `b[2..3)`, in UTF-16 offsets. */
 export type Edit = [aStart: number, aEnd: number, bStart: number, bEnd: number];
 
-export type Impl = {
-  run: (a: string, b: string) => unknown;
-  edits?: (a: string, b: string) => Edit[];
+type Segment = ours.Change<unknown[]>;
+export type ArrayResult = Segment[] | ArrayChange<unknown>[];
+
+export type Impl<K extends Kind> = {
+  run: (a: Input[K], b: Input[K]) => K extends "arrays" ? ArrayResult : unknown;
+  edits?: (a: Input[K], b: Input[K]) => Edit[];
 };
 
 export type Lib = {
   name: string;
   /** The import the bundle size is measured on. */
   entry: string;
-  impls: Partial<Record<Kind, Impl>>;
+  impls: { [K in Kind]?: Impl<K> };
 };
 
 const diffSequences: typeof import("@jest/diff-sequences").default =
@@ -135,6 +146,77 @@ function jsdiff(
 
 function slices<T>(xs: T[], ys: T[]) {
   return [...calcSlices(xs, ys)];
+}
+
+function segments(
+  a: unknown[],
+  b: unknown[],
+  scan: (emit: (...range: Edit) => void) => void,
+): Segment[] {
+  let out: Segment[] = [];
+  let at = 0;
+  scan((as, ae, bs, be) => {
+    if (at < as) out.push([0, a.slice(at, as)]);
+    if (as < ae) out.push([-1, a.slice(as, ae)]);
+    if (bs < be) out.push([1, b.slice(bs, be)]);
+    at = ae;
+  });
+  if (at < a.length) out.push([0, a.slice(at)]);
+  return out;
+}
+
+function jestArrays(a: unknown[], b: unknown[]): Segment[] {
+  return segments(a, b, (emit) => {
+    let pa = 0,
+      pb = 0;
+    diffSequences(
+      a.length,
+      b.length,
+      (i, j) => a[i] === b[j],
+      (len, i, j) => {
+        if (pa < i || pb < j) emit(pa, i, pb, j);
+        pa = i + len;
+        pb = j + len;
+      },
+    );
+    if (pa < a.length || pb < b.length) emit(pa, a.length, pb, b.length);
+  });
+}
+
+function patchArrays(a: unknown[], b: unknown[]): Segment[] {
+  let out: Segment[] = [];
+  let at = 0;
+  for (let { type, oldPos, items } of getPatch(a, b)) {
+    if (at < oldPos) out.push([0, a.slice(at, oldPos)]);
+    out.push([type === "remove" ? -1 : 1, items]);
+    at = oldPos + (type === "remove" ? items.length : 0);
+  }
+  if (at < a.length) out.push([0, a.slice(at)]);
+  return out;
+}
+
+function referenceKeys(a: unknown[], b: unknown[]): [unknown[], unknown[]] {
+  if (typeof a[0] !== "object" && typeof b[0] !== "object") return [a, b];
+  let ids = new Map<unknown, number>();
+  let key = (item: unknown) => {
+    let id = ids.get(item);
+    if (id === undefined) ids.set(item, (id = ids.size));
+    return id;
+  };
+  return [a.map(key), b.map(key)];
+}
+
+function myersArrays(a: unknown[], b: unknown[]): Segment[] {
+  let [x, y] = referenceKeys(a, b);
+  return segments(a, b, (emit) => {
+    let delta = 0;
+    for (let { lhs, rhs } of myers.diff(x, y, { compare: "chars" })) {
+      let i = lhs.del ? lhs.at : rhs.at - delta;
+      let j = rhs.add ? rhs.at : i + delta;
+      emit(i, i + lhs.del, j, j + rhs.add);
+      delta += rhs.add - lhs.del;
+    }
+  });
 }
 
 function jest<T>(
@@ -263,7 +345,7 @@ function esLines(a: string, b: string) {
 }
 
 /**
- * Every library in the comparison, with each text mode it can serve. Library
+ * Every library in the comparison, with each mode it can serve. Library
  * defaults throughout.
  */
 export async function libs(): Promise<Lib[]> {
@@ -291,6 +373,9 @@ export async function libs(): Promise<Lib[]> {
       name: minimal ? "@lukeed/diff (minimal)" : "@lukeed/diff",
       entry: `export { chars, words, lines } from "@lukeed/diff";`,
       impls: {
+        arrays: {
+          run: minimal ? (a, b) => ours.arrays(a, b, { minimal }) : ours.arrays,
+        },
         chars: {
           run: (a, b) => ours.chars(a, b, { minimal }),
           edits: (a, b) => fromTuples(a, b, ours.chars(a, b, { minimal })),
@@ -321,6 +406,7 @@ export async function libs(): Promise<Lib[]> {
       name: "diff",
       entry: `export { diffChars, diffWords, diffLines } from "diff";`,
       impls: {
+        arrays: { run: diffArrays },
         chars: {
           run: diffChars,
           edits: (a, b) => fromTuples(a, b, jsdiff(diffChars(a, b))),
@@ -348,6 +434,9 @@ export async function libs(): Promise<Lib[]> {
             name: "Bun.diff",
             entry: "",
             impls: {
+              ...(typeof Bun.diff.arrays === "function" && {
+                arrays: { run: Bun.diff.arrays },
+              }),
               chars: {
                 run: Bun.diff.chars,
                 edits: (a: string, b: string) =>
@@ -419,6 +508,7 @@ export async function libs(): Promise<Lib[]> {
       name: "fast-myers-diff",
       entry: `export { calcSlices } from "fast-myers-diff";`,
       impls: {
+        arrays: { run: slices },
         chars: {
           run: (a, b) => [...calcSlices(a, b)],
           edits: (a, b) => fromTuples(a, b, calcSlices(a, b)),
@@ -451,6 +541,7 @@ export async function libs(): Promise<Lib[]> {
       name: "@jest/diff-sequences",
       entry: `export { default } from "@jest/diff-sequences";`,
       impls: {
+        arrays: { run: jestArrays },
         chars: {
           run: jestChars,
           edits: (a, b) =>
@@ -488,6 +579,7 @@ export async function libs(): Promise<Lib[]> {
       name: "fast-array-diff",
       entry: `export { getPatch } from "fast-array-diff";`,
       impls: {
+        arrays: { run: patchArrays },
         chars: {
           run: (a, b) => getPatch(a.split(""), b.split("")),
           edits: (a, b) => arrayPatch(a.split(""), b.split("")),
@@ -514,6 +606,7 @@ export async function libs(): Promise<Lib[]> {
       name: "myers-diff",
       entry: `export { diff } from "myers-diff";`,
       impls: {
+        arrays: { run: myersArrays },
         chars: {
           run: (a, b) => myers.diff(a, b, { compare: "chars" }),
           edits: (a, b) => myersEdits(a, b, "chars"),
@@ -529,6 +622,10 @@ export async function libs(): Promise<Lib[]> {
       name: "mdiff",
       entry: `export { Diff } from "mdiff";`,
       impls: {
+        arrays: {
+          run: (a, b) =>
+            segments(a, b, (emit) => new MDiff(a, b).scanDiff(emit)),
+        },
         chars: { run: mdiffScan, edits: mdiffScan },
         words: {
           run: (a, b) => mdiffScan(splitWords(a), splitWords(b)),
@@ -570,6 +667,18 @@ export async function libs(): Promise<Lib[]> {
       name: "difflib",
       entry: `export { SequenceMatcher } from "difflib";`,
       impls: {
+        arrays: {
+          run: (a, b) =>
+            segments(a, b, (emit) => {
+              let [x, y] = referenceKeys(a, b);
+              for (let [op, i, end, j, next] of new SequenceMatcher(
+                null,
+                x,
+                y,
+              ).getOpcodes())
+                if (op !== "equal") emit(i, end, j, next);
+            }),
+        },
         lines: {
           run: (a, b) =>
             new SequenceMatcher(

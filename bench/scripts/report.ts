@@ -1,15 +1,16 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { KINDS } from "../fixtures";
+
+import type { Check } from "../check";
 import type { Kind } from "../fixtures";
 import type { Result } from "./run";
 import type { Memory } from "./memory";
-import type { Check } from "./verify";
 
 type Run = { runtime: string; rows: Result[] };
 
 const DIR = join(process.cwd(), "results");
-const KINDS: Kind[] = ["chars", "words", "lines"];
 const BASE = "@lukeed/diff";
 /** Built into a runtime, so it is not compatible with the others. */
 const NATIVE = new Set(["Bun.diff"]);
@@ -27,17 +28,16 @@ function rate(ns: number): string {
   return ops >= 10 ? ops.toFixed(0) : ops.toFixed(2);
 }
 
+function reason(skipped?: string): string {
+  return skipped?.match(/^(timeout|error|invalid)\b/)?.[0] ?? "skipped";
+}
+
 function cell(run: Run, kind: Kind, name: string, lib: string): string {
   let row = run.rows.find(
     (r) => r.kind === kind && r.case === name && r.lib === lib,
   );
   if (!row) return "–";
-  if (row.avg === undefined)
-    return row.skipped?.startsWith("timeout")
-      ? "timeout"
-      : row.skipped?.startsWith("error")
-        ? "error"
-        : "skipped";
+  if (row.avg === undefined) return reason(row.skipped);
   let base = run.rows.find(
     (r) => r.kind === kind && r.case === name && r.lib === BASE,
   )?.avg;
@@ -93,20 +93,17 @@ for (let kind of KINDS) {
         (r) => r.kind === kind && r.case === name && r.lib === lib,
       );
       if (!row) return "–";
-      if (row.bytes === undefined)
-        return row.skipped?.startsWith("timeout")
-          ? "timeout"
-          : row.skipped?.startsWith("error")
-            ? "error"
-            : "skipped";
+      if (row.bytes === undefined) return reason(row.skipped);
       return lib === BASE ? `**${bytes(row.bytes)}**` : bytes(row.bytes);
     });
     console.log(`| ${label(lib)} | ${cells.join(" | ")} |`);
   }
 
-  console.log(
-    `\n### ${kind}: edit cost (UTF-16 units marked changed; lower is better)\n`,
-  );
+  let units =
+    kind === "arrays"
+      ? "items added or removed"
+      : "UTF-16 units marked changed";
+  console.log(`\n### ${kind}: edit cost (${units}; lower is better)\n`);
   console.log(`| library | ${cases.join(" | ")} |`);
   console.log(`| --- | ${cases.map(() => "---:").join(" | ")} |`);
   for (let lib of libs) {

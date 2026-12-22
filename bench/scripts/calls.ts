@@ -6,11 +6,13 @@ import { join } from "node:path";
 import * as diff from "../../src";
 import * as patch from "../../src/patch";
 import { allocated, FLAGS } from "../allocated";
+import * as arrays from "../arrays";
 import * as fixtures from "../fixtures";
 
 import type { Case } from "../fixtures";
 
-type Call = { name: string; fn: string; a: string; b: string };
+type Call =
+  (Case & { fn: string }) | { name: string; array: number; minimal: boolean };
 type Section = { title: string; text: string; calls: Call[] };
 type Time = { wall: number; cpu: number };
 
@@ -88,6 +90,14 @@ async function sections(): Promise<Section[]> {
       ),
     },
     {
+      title: "Arrays",
+      text: "Each process builds the arrays before timing. An edit replaces one item. The object case replaces items with new references that have the same fields.",
+      calls: inputs.arrays.flatMap(({ name }, array) => [
+        { name: `\`arrays\` ${name}`, array, minimal: false },
+        { name: `\`arrays\` ${name}, minimal`, array, minimal: true },
+      ]),
+    },
+    {
       title: "Patches",
       text: "`parse` and `apply` use prebuilt patch text. `apply` includes parsing. Rows marked “+ read” also read the middle character of the returned string, which can force the engine to materialize it.",
       calls: [local, versions, heavy].flatMap(patches),
@@ -122,11 +132,21 @@ function time(run: () => unknown): Time {
 
 let [mode, input] = process.argv.slice(2);
 
+function prepare(call: Call) {
+  if ("array" in call) {
+    let { a, b } = arrays.cases[call.array]!.create();
+    return call.minimal
+      ? () => diff.arrays<unknown>(a, b, { minimal: true })
+      : () => diff.arrays<unknown>(a, b);
+  }
+  let { fn, a, b } = call;
+  let run = FNS[fn];
+  if (!run) throw new Error(`Unknown call ${fn}`);
+  return () => run(a, b);
+}
+
 if (mode && input) {
-  let { fn, a, b }: Call = JSON.parse(await readFile(input, "utf8"));
-  let call = FNS[fn];
-  if (!call) throw new Error(`Unknown call ${fn}`);
-  let run = () => call(a, b);
+  let run = prepare(JSON.parse(await readFile(input, "utf8")));
   console.log(JSON.stringify(mode === "time" ? time(run) : allocated(run)));
   process.exit(0);
 }
@@ -211,7 +231,7 @@ ${body.join("\n")}
 
 - **Timing:** ${PROCESSES} fresh processes per case and runtime. Each process warms up for at least ${WARMUP_MS} ms, then runs ${BATCHES} calibrated batches. The tables report the median of the process medians. Imports and input preparation are outside the timed region.
 - **Allocation:** a separate Node process per case, measured as in the [cross-library memory runs](readme.md#method).
-- **Inputs:** see [fixtures.ts](fixtures.ts) for the seeded cases and [scripts/calls.ts](scripts/calls.ts) for the calls. The [cross-library results](readme.md#results) are mitata averages from one shared process, so they differ from these.
+- **Inputs:** see [fixtures.ts](fixtures.ts) for text, [arrays.ts](arrays.ts) for arrays, and [scripts/calls.ts](scripts/calls.ts) for the calls. The [cross-library results](readme.md#results) are mitata averages from one shared process, so they differ from these.
 `,
 );
 console.log(`wrote ${file}`);

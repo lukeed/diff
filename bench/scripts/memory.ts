@@ -3,11 +3,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 import { allocated } from "../allocated";
+import { skip } from "../check";
 import * as fixtures from "../fixtures";
 import * as registry from "../libs";
 
+import type { Check } from "../check";
 import type { Kind } from "../fixtures";
-import type { Check } from "./verify";
 
 /**
  * Bytes one warm call allocates, result included: the median of several calls,
@@ -23,18 +24,21 @@ export type Memory = {
   skipped?: string;
 };
 
-const BUDGET_MS = 1000;
-const KINDS: Kind[] = ["chars", "words", "lines"];
-
-let [lib, kind, index] = process.argv.slice(2);
+let [lib, mode, index] = process.argv.slice(2);
 let cases = await fixtures.cases();
 let libs = await registry.libs();
 
-if (lib && kind && index) {
-  let impl = libs.find((l) => l.name === lib)?.impls[kind as Kind];
+function measure<K extends Kind>(kind: K) {
+  let impl = libs.find((l) => l.name === lib)?.impls[kind];
   if (!impl) throw new Error(`Unknown ${lib} / ${kind}`);
-  let { a, b } = cases[kind as Kind][Number(index)]!;
-  console.log(JSON.stringify(allocated(() => impl.run(a, b))));
+  let { a, b } = cases[kind][Number(index)]!;
+  return allocated(() => impl.run(a, b));
+}
+
+if (lib && mode && index) {
+  let kind = fixtures.KINDS.find((k) => k === mode);
+  if (!kind) throw new Error(`Unknown ${mode}`);
+  console.log(JSON.stringify(measure(kind)));
   process.exit(0);
 }
 
@@ -44,23 +48,18 @@ let checks: Check[] = JSON.parse(
 );
 let rows: Memory[] = [];
 
-for (let kind of KINDS) {
+for (let kind of fixtures.KINDS) {
   for (let [i, c] of cases[kind].entries()) {
     for (let { name, impls } of libs) {
       if (!impls[kind]) continue;
       let row: Memory = { kind, case: c.name, lib: name };
-      let known = checks.find(
-        (r) => r.kind === kind && r.case === c.name && r.lib === name,
+      let skipped = skip(
+        checks.find(
+          (r) => r.kind === kind && r.case === c.name && r.lib === name,
+        ),
       );
-      if (
-        known?.failure?.startsWith("timeout") ||
-        known?.failure?.startsWith("error") ||
-        (known?.ms ?? 0) > BUDGET_MS
-      ) {
-        rows.push({
-          ...row,
-          skipped: known?.failure ?? `>${BUDGET_MS / 1000}s`,
-        });
+      if (skipped) {
+        rows.push({ ...row, skipped });
         continue;
       }
       let child = spawnSync(

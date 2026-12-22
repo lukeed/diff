@@ -3,11 +3,12 @@ import { join } from "node:path";
 
 import { bench, do_not_optimize, group, run, summary } from "mitata";
 
+import { BUDGET_MS, skip } from "../check";
 import * as fixtures from "../fixtures";
 import * as registry from "../libs";
 
+import type { Check } from "../check";
 import type { Kind } from "../fixtures";
-import type { Check } from "./verify";
 
 /** One benchmark row: mean time in nanoseconds, or why it was skipped. */
 export type Result = {
@@ -18,15 +19,13 @@ export type Result = {
   skipped?: string;
 };
 
-const BUDGET_MS = 1000;
 const WARMUP_MS = 250;
-const KINDS: Kind[] = ["chars", "words", "lines"];
 
 let runtime =
   typeof Bun === "undefined" ? `node ${process.version}` : `bun ${Bun.version}`;
-let only = process.argv
-  .slice(2)
-  .filter((arg): arg is Kind => KINDS.includes(arg as Kind));
+let only = fixtures.KINDS.filter((kind) =>
+  process.argv.slice(2).includes(kind),
+);
 
 let dir = join(process.cwd(), "results");
 let checks: Check[] = JSON.parse(
@@ -39,27 +38,20 @@ let order: Result[] = [];
 
 console.log(`runtime: ${runtime}\n`);
 
-for (let kind of only.length ? only : KINDS) {
+function register<K extends Kind>(kind: K) {
   for (let c of cases[kind]) {
     summary(() => {
       group(`${kind}: ${c.name}`, () => {
         for (let lib of libs) {
           let impl = lib.impls[kind];
           if (!impl) continue;
-          let known = checks.find(
-            (r) => r.kind === kind && r.case === c.name && r.lib === lib.name,
+          let skipped = skip(
+            checks.find(
+              (r) => r.kind === kind && r.case === c.name && r.lib === lib.name,
+            ),
           );
-          if (
-            known?.failure?.startsWith("timeout") ||
-            known?.failure?.startsWith("error") ||
-            (known?.ms ?? 0) > BUDGET_MS
-          ) {
-            rows.push({
-              kind,
-              case: c.name,
-              lib: lib.name,
-              skipped: known!.failure ?? `>${BUDGET_MS / 1000}s`,
-            });
+          if (skipped) {
+            rows.push({ kind, case: c.name, lib: lib.name, skipped });
             continue;
           }
           let start = performance.now();
@@ -93,6 +85,7 @@ for (let kind of only.length ? only : KINDS) {
   }
 }
 
+for (let kind of only.length ? only : fixtures.KINDS) register(kind);
 let { benchmarks } = await run();
 
 benchmarks.forEach((trial, i) => {

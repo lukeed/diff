@@ -1,27 +1,14 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import { arrayCost } from "../check";
 import * as fixtures from "../fixtures";
 import * as registry from "../libs";
 
-import type { Kind } from "../fixtures";
+import type { Check } from "../check";
 import type { Edit } from "../libs";
 
-/**
- * Outcome of one library on one case: edit cost in UTF-16 units plus one cold
- * call, or why it failed.
- */
-export type Check = {
-  kind: Kind;
-  case: string;
-  lib: string;
-  cost?: number;
-  ms?: number;
-  failure?: string;
-};
-
 const TIMEOUT_MS = 20_000;
-const KINDS: Kind[] = ["chars", "words", "lines"];
 
 function check(a: string, b: string, edits: Edit[]): number {
   let pa = 0,
@@ -41,51 +28,62 @@ function check(a: string, b: string, edits: Edit[]): number {
   return cost;
 }
 
-let [lib, kind, index] = process.argv.slice(2);
+function verify<T>(run: () => T, cost?: (result: T) => number) {
+  let start = performance.now();
+  try {
+    var result = run();
+  } catch (err) {
+    return {
+      failure: `error: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+  let ms = performance.now() - start;
+  if (!cost) return { ms, failure: "unverified" };
+  try {
+    return { ms, cost: cost(result) };
+  } catch (err) {
+    return {
+      ms,
+      failure: `invalid: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
+}
+
+let [lib, mode, index] = process.argv.slice(2);
 let cases = await fixtures.cases();
 let libs = await registry.libs();
 
-if (lib && kind && index) {
-  let impl = libs.find((l) => l.name === lib)?.impls[kind as Kind];
-  let c = cases[kind as Kind][Number(index)]!;
-  if (!impl) throw new Error(`Unknown ${lib} / ${kind}`);
-  if (!impl.edits) {
-    let start = performance.now();
-    impl.run(c.a, c.b);
+if (lib && mode && index) {
+  let kind = fixtures.KINDS.find((k) => k === mode);
+  let impls = libs.find((l) => l.name === lib)?.impls;
+  if (!kind || !impls?.[kind]) throw new Error(`Unknown ${lib} / ${mode}`);
+  if (kind === "arrays") {
+    let { a, b } = cases.arrays[Number(index)]!;
+    let { run } = impls.arrays!;
     console.log(
-      JSON.stringify({ ms: performance.now() - start, failure: "unverified" }),
+      JSON.stringify(
+        verify(
+          () => run(a, b),
+          (result) => arrayCost(a, b, result),
+        ),
+      ),
     );
-    process.exit(0);
+  } else {
+    let { a, b } = cases[kind][Number(index)]!;
+    let { run, edits } = impls[kind]!;
+    let result = edits
+      ? verify(
+          () => edits(a, b),
+          (result) => check(a, b, result),
+        )
+      : verify(() => run(a, b));
+    console.log(JSON.stringify(result));
   }
-  let start = performance.now();
-  try {
-    var edits = impl.edits(c.a, c.b);
-  } catch (err) {
-    console.log(
-      JSON.stringify({
-        failure: `error: ${err instanceof Error ? err.message : String(err)}`,
-      }),
-    );
-    process.exit(0);
-  }
-  let ms = performance.now() - start;
-  try {
-    var cost = check(c.a, c.b, edits);
-  } catch (err) {
-    console.log(
-      JSON.stringify({
-        ms,
-        failure: `invalid: ${err instanceof Error ? err.message : String(err)}`,
-      }),
-    );
-    process.exit(0);
-  }
-  console.log(JSON.stringify({ ms, cost }));
   process.exit(0);
 }
 
 let results: Check[] = [];
-for (let kind of KINDS) {
+for (let kind of fixtures.KINDS) {
   console.log(`\n## ${kind}\n`);
   console.log(`| library | ${cases[kind].map((c) => c.name).join(" | ")} |`);
   console.log(`| --- | ${cases[kind].map(() => "---:").join(" | ")} |`);

@@ -69,14 +69,12 @@ compare("chars: emoji around repeated text", (build) =>
 );
 
 if (typeof before.arrays === "function") {
-  let ids = Array.from({ length: 100_000 }, (_, i) => i);
-  let sparse = ids.slice();
-  sparse[0] = -1;
-  sparse[sparse.length - 1] = -2;
-  compare("arrays: 100K items, 2 edits", (build) => build.arrays(ids, sparse));
-  let items = ids.slice(0, 10_000);
-  let dense = items.map((i) => (i % 2 ? -i : i));
-  compare("arrays: 10K items, 5K edits", (build) => build.arrays(items, dense));
+  for (let { name, a, b } of inputs.arrays) {
+    compare(`arrays: ${name}`, (build) => build.arrays(a, b));
+    compare(`arrays (minimal): ${name}`, (build) =>
+      build.arrays(a, b, { minimal: true }),
+    );
+  }
   let ones = new Array<number>(40_000).fill(1);
   let left = [0, ...ones, 0];
   let right = [2, ...ones, 2];
