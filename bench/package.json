@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "compare": "bun build scripts/compare.ts --outfile out/compare.js --target node --packages external && bun out/compare.js",
+    "calls": "bun build scripts/calls.ts --outdir out --target node --packages external && bun out/calls.js && tidy up results.md",
     "verify": "bun scripts/verify.ts",
     "build": "bun build scripts/run.ts scripts/memory.ts --outdir out --target node --packages external",
     "run": "bun out/run.js && node out/run.js",

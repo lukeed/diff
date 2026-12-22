@@ -157,6 +157,18 @@ export async function cases(): Promise<Record<Kind, Case[]>> {
   };
 }
 
+/** One `X` inserted after the first `return` past the midpoint of a file. */
+export function insertion({ a }: Case): Case {
+  let at = a.indexOf("return ", a.length >> 1);
+  if (at === -1) throw new Error("Missing insertion point");
+  at += 6;
+  return {
+    name: "checker.ts, one insertion",
+    a,
+    b: a.slice(0, at) + "X" + a.slice(at),
+  };
+}
+
 function label(bytes: number): string {
   return bytes >= 1024 ? `${bytes / 1024}KB` : `${bytes}B`;
 }

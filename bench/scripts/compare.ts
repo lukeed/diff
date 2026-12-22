@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bench, do_not_optimize, run, summary } from "mitata";
 
-import { cases } from "../fixtures";
+import { cases, insertion } from "../fixtures";
 import type { Case } from "../fixtures";
 
 // Use the same built entry points a consumer would load, without changing the checkout.
@@ -50,15 +50,7 @@ for (let kind of ["chars", "words", "lines"] as const) {
 }
 
 let checker = inputs.lines[4]!;
-let a = checker.a;
-let mid = a.indexOf("return ", a.length >> 1);
-if (mid === -1) throw new Error("Missing checker.ts insertion point");
-mid += 6;
-let local = {
-  name: "checker.ts, one insertion",
-  a,
-  b: a.slice(0, mid) + "X" + a.slice(mid),
-};
+let local = insertion(checker);
 for (let kind of ["chars", "words", "lines", "file"] as const) {
   compare(kind, local, (build) => build[kind](local.a, local.b));
 }
