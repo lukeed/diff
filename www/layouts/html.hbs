@@ -17,7 +17,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script
-    >document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
+    >document.documentElement.dataset.theme=localStorage.getItem("theme")||"dark"</script>
     <title>{{ title }}</title>
     <meta name="description" content="{{ summary }}" />
     {{#if lost}}
@@ -42,16 +42,7 @@
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:image:alt" content="{{ alt }}" />
     {{/if}}
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: light)"
-      content="#FFF6E8"
-    />
-    <meta
-      name="theme-color"
-      media="(prefers-color-scheme: dark)"
-      content="#17132B"
-    />
+    <meta name="theme-color" content="#17132B" />
     <link
       rel="icon"
       type="image/svg+xml"
