@@ -2,9 +2,6 @@
 {
   "$schema": "https://tidy.lukeed.com/2.2.2/schema.json",
   "tabs": false,
-  "js": {
-    "jsdoc": false,
-  },
   "handlebars": {
     "dialect": "tempura",
   },

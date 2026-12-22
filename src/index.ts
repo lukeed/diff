@@ -10,14 +10,18 @@ export const INSERT = 1;
 
 export type Op = typeof DELETE | typeof EQUAL | typeof INSERT;
 
-/** One diff segment. Deletions always come before insertions at the same position. */
+/**
+ * One diff segment. Deletions always come before insertions at the same
+ * position.
+ */
 export type Change = [op: Op, text: string];
 
 export type Options = {
   /**
-   * Always return the smallest edit script. The worst case is O(N * D).
-   * Off, results are still minimal for typical inputs, but very different inputs
-   * may get a larger diff, with the cost bounded by git's heuristics.
+   * Always return the smallest edit script. The worst case is O(N * D). Off,
+   * results are still minimal for typical inputs, but very different inputs may
+   * get a larger diff, with the cost bounded by git's heuristics.
+   *
    * @default false
    */
   minimal?: boolean;
@@ -125,9 +129,10 @@ function sequence(
 }
 
 /**
- * Emit straight from the greedy edits, without per-token flags or another full scan.
- * Character edits use absolute positions; token edits have an offset table per side.
- * Only the character path needs to grow hunks around surrogate pairs.
+ * Emit straight from the greedy edits, without per-token flags or another full
+ * scan. Character edits use absolute positions; token edits have an offset
+ * table per side. Only the character path needs to grow hunks around surrogate
+ * pairs.
  */
 function hunks(
   a: string,
@@ -207,8 +212,9 @@ function cutScore(prev: number, next: number): number {
 }
 
 /**
- * Moves each lone insertion or deletion to the most readable of its equally minimal positions,
- * such as the start of a line. The cost never changes; only ties are resolved.
+ * Moves each lone insertion or deletion to the most readable of its equally
+ * minimal positions, such as the start of a line. The cost never changes; only
+ * ties are resolved.
  */
 function slide(out: Change[], cut: Cut): Change[] {
   for (let i = 1; i + 1 < out.length; i++) {
@@ -246,7 +252,10 @@ function unit(l: string, e: string, r: string, p: number): number {
   return p < e.length ? e.charCodeAt(p) : r.charCodeAt(p - e.length);
 }
 
-/** Readability of placing `e` at `p` within `l + e + r`, or -1 when that would split a token. */
+/**
+ * Readability of placing `e` at `p` within `l + e + r`, or -1 when that would
+ * split a token.
+ */
 function placement(
   l: string,
   e: string,
@@ -339,12 +348,12 @@ function disjoint(
  * Diffs two strings by UTF-16 code unit, never splitting a surrogate pair.
  *
  * @example
- * ```ts
- * import * as diff from "@lukeed/diff";
+ *   ```ts
+ *   import * as diff from "@lukeed/diff";
  *
- * diff.chars("kitten", "sitting");
- * //=> [[-1, "k"], [1, "s"], [0, "itt"], [-1, "e"], [1, "i"], [0, "n"], [1, "g"]]
- * ```
+ *   diff.chars("kitten", "sitting");
+ *   //=> [[-1, "k"], [1, "s"], [0, "itt"], [-1, "e"], [1, "i"], [0, "n"], [1, "g"]]
+ *   ```
  */
 export function chars(a: string, b: string, options?: Options): Change[] {
   let early = trivial(a, b);
@@ -428,16 +437,17 @@ function charEdits(
 }
 
 /**
- * Diffs two strings by word. A token is a run of letters, digits, and underscores,
- * a run of whitespace other than line breaks, or one other character, such as a line break.
+ * Diffs two strings by word. A token is a run of letters, digits, and
+ * underscores, a run of whitespace other than line breaks, or one other
+ * character, such as a line break.
  *
  * @example
- * ```ts
- * import * as diff from "@lukeed/diff";
+ *   ```ts
+ *   import * as diff from "@lukeed/diff";
  *
- * diff.words("the quick fox", "the slow fox");
- * //=> [[0, "the "], [-1, "quick"], [1, "slow"], [0, " fox"]]
- * ```
+ *   diff.words("the quick fox", "the slow fox");
+ *   //=> [[0, "the "], [-1, "quick"], [1, "slow"], [0, " fox"]]
+ *   ```
  */
 export function words(a: string, b: string, options?: Options): Change[] {
   let early = trivial(a, b);
@@ -463,12 +473,12 @@ export function words(a: string, b: string, options?: Options): Change[] {
  * Diffs two strings by line. Each line keeps its trailing `\n`.
  *
  * @example
- * ```ts
- * import * as diff from "@lukeed/diff";
+ *   ```ts
+ *   import * as diff from "@lukeed/diff";
  *
- * diff.lines("a\nb\nc\n", "a\nx\nc\n");
- * //=> [[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]
- * ```
+ *   diff.lines("a\nb\nc\n", "a\nx\nc\n");
+ *   //=> [[0, "a\n"], [-1, "b\n"], [1, "x\n"], [0, "c\n"]]
+ *   ```
  */
 export function lines(a: string, b: string): Change[] {
   let early = trivial(a, b);
@@ -498,16 +508,28 @@ export function lines(a: string, b: string): Change[] {
   return sequence(a, ta, b, tb, false);
 }
 
-/** Changed blocks larger than this, in UTF-16 units, stay as whole-line replacements. */
+/**
+ * Changed blocks larger than this, in UTF-16 units, stay as whole-line
+ * replacements.
+ */
 const REFINE_MAX = 16_384;
 
-/** Two changed lines are paired only when at least this share of their character pairs match, ignoring whitespace. */
+/**
+ * Two changed lines are paired only when at least this share of their character
+ * pairs match, ignoring whitespace.
+ */
 const SIMILAR = 0.6;
 
-/** Blocks with more line pairs than this to score skip pairing and stay whole lines. */
+/**
+ * Blocks with more line pairs than this to score skip pairing and stay whole
+ * lines.
+ */
 const PAIRS_MAX = 40_000;
 
-/** A line's non-space text as sorted character pairs (bigrams). A single character counts as one pair. */
+/**
+ * A line's non-space text as sorted character pairs (bigrams). A single
+ * character counts as one pair.
+ */
 function bigrams(
   line: string,
   start = 0,
@@ -629,8 +651,8 @@ function pair(ob: Int32Array[], nb: Int32Array[]): [number, number][] {
 
 /**
  * Pairs the lines of one changed block, then word-diffs each pair on its own.
- * Lines are paired one to one, in order, maximizing total similarity; unpaired lines stay whole.
- * So words never match across unrelated lines.
+ * Lines are paired one to one, in order, maximizing total similarity; unpaired
+ * lines stay whole. So words never match across unrelated lines.
  */
 function refine(del: string, ins: string): Change[] {
   if (oneLine(del, 0, del.length) && oneLine(ins, 0, ins.length)) {
@@ -697,16 +719,17 @@ function refine(del: string, ins: string): Change[] {
 
 /**
  * Diffs two files: by line first, then by word inside each changed block.
- * Changes stay inside the lines that changed. Lines that are mostly rewritten, and large rewrites, stay whole lines,
- * so the result reads like a code review diff and stays fast on large files.
+ * Changes stay inside the lines that changed. Lines that are mostly rewritten,
+ * and large rewrites, stay whole lines, so the result reads like a code review
+ * diff and stays fast on large files.
  *
  * @example
- * ```ts
- * import * as diff from "@lukeed/diff";
+ *   ```ts
+ *   import * as diff from "@lukeed/diff";
  *
- * diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
- * //=> [[0, "a\nfoo "], [-1, "bar"], [1, "baz"], [0, "\nc\n"]]
- * ```
+ *   diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
+ *   //=> [[0, "a\nfoo "], [-1, "bar"], [1, "baz"], [0, "\nc\n"]]
+ *   ```
  */
 export function file(a: string, b: string): Change[] {
   let out: Change[] = [];

@@ -262,7 +262,10 @@ function esLines(a: string, b: string) {
   return diffs;
 }
 
-/** Every library in the comparison, with each text mode it can serve. Library defaults throughout. */
+/**
+ * Every library in the comparison, with each text mode it can serve. Library
+ * defaults throughout.
+ */
 export async function libs(): Promise<Lib[]> {
   let dmp = new DiffMatchPatch();
   let vsts = await createDiffComputer();

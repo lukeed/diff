@@ -51,8 +51,8 @@ function patch(code: string): string {
 const highlightTS = typescript();
 
 /**
- * TypeScript, with the delete and insert tuples of a `//=>` result in the
- * brand colors.
+ * TypeScript, with the delete and insert tuples of a `//=>` result in the brand
+ * colors.
  *
  * @example
  *   ts('diff.chars("a", "b"); //=> [[-1, "a"], [1, "b"]]');
@@ -128,7 +128,7 @@ const SHORT = 24;
  * code spans alone, which stay on one line.
  *
  * @example
- *   $hooks: { transform }
+ *   export default { $hooks: { transform } };
  */
 export const transform: Build.Transform = (text, ctx) =>
   ctx.kind === "page"

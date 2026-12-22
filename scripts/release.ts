@@ -3,8 +3,10 @@
  * publishes to npm when it gets the tag.
  *
  * @example
+ *   ```sh
  *   bun run release minor --dryrun
  *   bun run release minor
+ *   ```
  */
 
 import { parseArgs } from "node:util";

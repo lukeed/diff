@@ -24,8 +24,9 @@ function bogosqrt(n: number): number {
 }
 
 /**
- * Finds the middle snake of the [off1, lim1) x [off2, lim2) box, as in git's xdiff.
- * When the box is too expensive and `needMin` is unset, it falls back to a good split point.
+ * Finds the middle snake of the [off1, lim1) x [off2, lim2) box, as in git's
+ * xdiff. When the box is too expensive and `needMin` is unset, it falls back to
+ * a good split point.
  */
 function split(
   ha1: Int32Array,
@@ -269,7 +270,10 @@ function environment(minimal: boolean, ndiags: number): Env {
   };
 }
 
-/** Compare long equal runs in native string operations. The caller scans the remaining <512 units. */
+/**
+ * Compare long equal runs in native string operations. The caller scans the
+ * remaining <512 units.
+ */
 export function blocks(
   a: string,
   b: string,
@@ -295,7 +299,10 @@ export function blocks(
   return n;
 }
 
-/** Keep the last buffer that fits, even if a later row of this search needs a larger one. */
+/**
+ * Keep the last buffer that fits, even if a later row of this search needs a
+ * larger one.
+ */
 function grow(
   trace: Int32Array<ArrayBuffer>,
   max: number,
@@ -307,19 +314,20 @@ function grow(
 }
 
 /**
- * Forward Myers with a trace of every step. Each snake is walked once, so it beats the
- * linear-space search when D is small. Each edit changes the length by one, so
- * the length difference alone can rule out a solution within `dmax` edits.
+ * Forward Myers with a trace of every step. Each snake is walked once, so it
+ * beats the linear-space search when D is small. Each edit changes the length
+ * by one, so the length difference alone can rule out a solution within `dmax`
+ * edits.
  *
- * At depth d, p deletions and d-p insertions put us on diagonal k=2*p-d.
- * To finish within the budget, p and d-p must each fit their final counts:
- * deletes + inserts <= dmax, deletes - inserts = n - m. No predecessor of a
- * retained point is pruned, since the counts can only increase.
+ * At depth d, p deletions and d-p insertions put us on diagonal k=2*p-d. To
+ * finish within the budget, p and d-p must each fit their final counts: deletes +
+ * inserts <= dmax, deletes - inserts = n - m. No predecessor of a retained
+ * point is pruned, since the counts can only increase.
  *
- * Pack those rows consecutively. For index base+p the base moves by
- * last(d-1) + 1 - first(d), also used in reverse by backtrack. The total
- * storage is at most (deletes+1)*(inserts+1), one slot per feasible pair.
- * The three loops differ only in how they extend a match; keep them monomorphic.
+ * Pack those rows consecutively. For index base+p the base moves by last(d-1) +
+ * 1 - first(d), also used in reverse by backtrack. The total storage is at most
+ * (deletes+1)*(inserts+1), one slot per feasible pair. The three loops differ
+ * only in how they extend a match; keep them monomorphic.
  */
 export function greedy(
   a: Int32Array,
@@ -478,7 +486,8 @@ export function greedyTokens(
 
 /**
  * Walks the trace back from (n, m) and returns the D edits in forward order.
- * Each edit is `2 * x` for deleting `a[x]`, or `2 * y + 1` for inserting `b[y]`.
+ * Each edit is `2 * x` for deleting `a[x]`, or `2 * y + 1` for inserting
+ * `b[y]`.
  */
 function backtrack(
   trace: Int32Array,
@@ -526,7 +535,10 @@ export function mark(
   }
 }
 
-/** The largest D the greedy pass tries before it hands over to the linear-space search. */
+/**
+ * The largest D the greedy pass tries before it hands over to the linear-space
+ * search.
+ */
 export function limit(tokens: number): number {
   return Math.min(tokens, Math.max(64, Math.ceil(Math.sqrt(tokens))));
 }
@@ -558,9 +570,10 @@ function scatter(
 }
 
 /**
- * Marks every changed token of `a` and `b`. Unmarked tokens form a common subsequence, in order.
- * Called after the initial greedy search fails. ID lists in [0, size) may be compacted.
- * A zero size denotes raw code units: don't discard or overwrite them.
+ * Marks every changed token of `a` and `b`. Unmarked tokens form a common
+ * subsequence, in order. Called after the initial greedy search fails. ID lists
+ * in [0, size) may be compacted. A zero size denotes raw code units: don't
+ * discard or overwrite them.
  */
 export function compare(
   a: Int32Array,

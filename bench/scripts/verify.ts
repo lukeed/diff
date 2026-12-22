@@ -7,7 +7,10 @@ import * as registry from "../libs";
 import type { Kind } from "../fixtures";
 import type { Edit } from "../libs";
 
-/** Outcome of one library on one case: edit cost in UTF-16 units plus one cold call, or why it failed. */
+/**
+ * Outcome of one library on one case: edit cost in UTF-16 units plus one cold
+ * call, or why it failed.
+ */
 export type Check = {
   kind: Kind;
   case: string;

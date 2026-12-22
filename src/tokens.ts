@@ -5,16 +5,25 @@ const PUNCT = 2;
 const WORD_RE = /[\p{L}\p{M}\p{N}_]/u;
 const SPACE_RE = /\s/u;
 
-/** Hashes this many evenly spaced chars of a token, until collisions show that is not enough. */
+/**
+ * Hashes this many evenly spaced chars of a token, until collisions show that
+ * is not enough.
+ */
 const SAMPLES = 8;
 
 export type Table = {
-  /** Returns the ID of `text`, which is `s[start..end)`, adding it when new. IDs are dense, from 0. */
+  /**
+   * Returns the ID of `text`, which is `s[start..end)`, adding it when new. IDs
+   * are dense, from 0.
+   */
   id: (text: string, s: string, start: number) => number;
   size: () => number;
 };
 
-/** Gives equal strings equal integer IDs. Hashes from the flat source string, which is faster than reading a slice. `hint` is the expected token count. */
+/**
+ * Gives equal strings equal integer IDs. Hashes from the flat source string,
+ * which is faster than reading a slice. `hint` is the expected token count.
+ */
 export function table(hint: number): Table {
   // The hint counts both sides. Reserve space for half as many distinct tokens
   // and grow the hashes with the slots, keeping load at or below 50%.
@@ -119,7 +128,10 @@ export function cut(prev: number, next: number): boolean {
   return kind === PUNCT || kind !== classify(next);
 }
 
-/** Whether a word token starts at `q`; decided by the code points around `q` only. */
+/**
+ * Whether a word token starts at `q`; decided by the code points around `q`
+ * only.
+ */
 export function boundary(s: string, q: number): boolean {
   if (q <= 0 || q >= s.length) return true;
   if (isLow(s.charCodeAt(q))) return false;
@@ -140,7 +152,10 @@ function grow(
   return next;
 }
 
-/** Splits `s[start..end)` into lines, each with its `\n`. Returns the start offsets, plus the end. */
+/**
+ * Splits `s[start..end)` into lines, each with its `\n`. Returns the start
+ * offsets, plus the end.
+ */
 export function lines(s: string, start: number, end: number): Int32Array {
   let starts = new Int32Array(
     Math.min(end - start + 1, 32 + ((end - start) >> 5)),
@@ -156,8 +171,10 @@ export function lines(s: string, start: number, end: number): Int32Array {
   return starts.subarray(0, n + 1);
 }
 
-/** Estimate remaining capacity from the span scanned so far. Allow 1/8 slack
- * and at least double the capacity, capped at one token per code unit. */
+/**
+ * Estimate remaining capacity from the span scanned so far. Allow 1/8 slack and
+ * at least double the capacity, capped at one token per code unit.
+ */
 function expand(
   starts: Int32Array<ArrayBuffer>,
   n: number,
@@ -169,8 +186,9 @@ function expand(
 }
 
 /**
- * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of whitespace
- * other than line breaks, or one other code point, such as a line break. Returns the start offsets, plus the end.
+ * Splits `s[start..end)` into words: runs of letters, digits, and `_`, runs of
+ * whitespace other than line breaks, or one other code point, such as a line
+ * break. Returns the start offsets, plus the end.
  */
 export function words(s: string, start: number, end: number): Int32Array {
   let len = end - start;

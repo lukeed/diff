@@ -1,6 +1,6 @@
 /**
- * A seeded random number generator (mulberry32), so every visitor gets the
- * same inputs.
+ * A seeded random number generator (mulberry32), so every visitor gets the same
+ * inputs.
  *
  * @example
  *   let rand = rng(42);
