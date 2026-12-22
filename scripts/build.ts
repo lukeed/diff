@@ -18,7 +18,7 @@ await $`bunx tsc -p scripts/tsconfig.build.json`.cwd(ROOT);
 let manifest = {
   name: pkg.name,
   version: pkg.version,
-  description: "Fast, small text diff for chars, words, and lines",
+  description: "Fast text diffs & patches for chars, words, lines, and files",
   repository: "lukeed/diff",
   homepage: "https://diff.lukeed.com",
   license: "MIT",

@@ -50,7 +50,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                  | import                                                                                |    min | min+gz |
 | ------------------------ | ------------------------------------------------------------------------------------- | -----: | -----: |
-| @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 | 12.9KB |  5.4KB |
+| @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 | 13.9KB |  5.9KB |
 | diff                     | `export { diffChars, diffWords, diffLines } from "diff";`                             |  7.2KB |  2.7KB |
 | fast-diff                | `export { default } from "fast-diff";`                                                |  8.4KB |  3.3KB |
 | diff-match-patch         | `export { default } from "diff-match-patch";`                                         | 19.9KB |  6.5KB |
@@ -64,8 +64,8 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | @jsonjoy.com/diff        | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.6KB | 17.8KB |
 | difflib                  | `export { SequenceMatcher } from "difflib";`                                          | 92.0KB | 29.3KB |
 | @vscode/diff             | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.8KB | 11.6KB |
-| @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               |  9.3KB |  3.9KB |
-| @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  8.3KB |  3.7KB |
+| @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               | 10.2KB |  4.4KB |
+| @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  9.2KB |  4.1KB |
 
 `@vscode/diff` also loads a 117.5KB `.wasm` file for its WASM backend.
 

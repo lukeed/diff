@@ -3,6 +3,10 @@ type Env = {
   mxcost: number;
   heurMin: number;
   snakeCnt: number;
+  /** Token to its row in `masks`, or 0 for a token that is not in the box. */
+  slots: Uint16Array;
+  masks: Int32Array;
+  rows: Int32Array;
 };
 
 const MAX = 0x7fffffff;
@@ -26,7 +30,7 @@ function bogosqrt(n: number): number {
 /**
  * Finds the middle snake of the [off1, lim1) x [off2, lim2) box, as in git's
  * xdiff. When the box is too expensive and `needMin` is unset, it falls back to
- * a good split point.
+ * a good split point. Returns false when it takes more than `cap` rounds.
  */
 function split(
   ha1: Int32Array,
@@ -40,7 +44,8 @@ function split(
   k: number,
   needMin: boolean,
   env: Env,
-): void {
+  cap: number,
+): boolean {
   let dmin = off1 - lim2,
     dmax = lim1 - off2;
   let fmid = off1 - off2,
@@ -59,6 +64,7 @@ function split(
   kvdb[bmid + k] = lim1;
 
   for (let ec = 1; ; ec++) {
+    if (ec > cap) return false;
     let track = !needMin && ec > env.heurMin,
       gotSnake = false;
 
@@ -83,7 +89,7 @@ function split(
         splitI1 = i1;
         splitI2 = i2;
         splitMinLo = splitMinHi = true;
-        return;
+        return true;
       }
     }
 
@@ -107,7 +113,7 @@ function split(
         splitI1 = i1;
         splitI2 = i2;
         splitMinLo = splitMinHi = true;
-        return;
+        return true;
       }
     }
 
@@ -141,7 +147,7 @@ function split(
       if (best > 0) {
         splitMinLo = true;
         splitMinHi = false;
-        return;
+        return true;
       }
 
       for (d = bmax; d >= bmin; d -= 2) {
@@ -170,7 +176,7 @@ function split(
       if (best > 0) {
         splitMinLo = false;
         splitMinHi = true;
-        return;
+        return true;
       }
     }
 
@@ -216,9 +222,81 @@ function split(
         splitMinLo = false;
         splitMinHi = true;
       }
-      return;
+      return true;
     }
   }
+}
+
+/** The largest table `bits` may build, in 32-bit words: 512 KiB. */
+const TABLE = 1 << 17;
+
+/** With a smaller table than this, `bits` always beats a search. */
+const TINY = 64;
+
+/**
+ * Solves the [off1, lim1) x [off2, lim2) box exactly, 32 cells at a time. Each
+ * row of the LCS table grows by 0 or 1 per column, so it fits in one bit per
+ * column: 0 where it grows. The first list should be the shorter one. See
+ * Hyyrö, "Bit-parallel LCS-length computation revisited" (2004).
+ */
+function bits(
+  ha1: Int32Array,
+  rc1: Uint8Array,
+  off1: number,
+  lim1: number,
+  ha2: Int32Array,
+  rc2: Uint8Array,
+  off2: number,
+  lim2: number,
+  env: Env,
+): void {
+  let { slots } = env;
+  let n = lim1 - off1,
+    m = lim2 - off2;
+  let w = (n + 31) >>> 5;
+  if (env.rows.length < (m + 1) * w) env.rows = new Int32Array((m + 1) * w);
+
+  let count = 1;
+  for (let i = off1; i < lim1; i++) {
+    let id = ha1[i]!;
+    if (!slots[id]) slots[id] = count++;
+  }
+  if (env.masks.length < count * w) env.masks = new Int32Array(count * w);
+  else env.masks.fill(0, 0, count * w);
+  let { rows, masks } = env;
+  for (let i = 0; i < n; i++)
+    masks[slots[ha1[off1 + i]!]! * w + (i >>> 5)]! |= 1 << (i & 31);
+
+  rows.fill(-1, 0, w);
+  for (let j = 0, at = w; j < m; j++) {
+    let slot = slots[ha2[off2 + j]!]! * w;
+    if (!slot) {
+      rows.copyWithin(at, at - w, at);
+      at += w;
+      continue;
+    }
+    let carry = 0;
+    for (let end = at + w; at < end; at++, slot++) {
+      let v = rows[at - w]!;
+      let u = v & masks[slot]!;
+      let sum = (v + u + carry) | 0;
+      carry = ((v & u) | ((v | u) & ~sum)) >>> 31;
+      rows[at] = sum | (v ^ u);
+    }
+  }
+  for (let i = off1; i < lim1; i++) slots[ha1[i]!] = 0;
+
+  let i = n,
+    j = m;
+  while (i && j) {
+    let word = (i - 1) >>> 5,
+      bit = 1 << ((i - 1) & 31);
+    if (rows[j * w + word]! & bit) rc1[off1 + --i] = 1;
+    else if (rows[--j * w + word]! & bit) i--;
+    else rc2[off2 + j] = 1;
+  }
+  rc1.fill(1, off1, off1 + i);
+  rc2.fill(1, off2, off2 + j);
 }
 
 function recurse(
@@ -250,7 +328,19 @@ function recurse(
     return;
   }
 
-  split(ha1, off1, lim1, ha2, off2, lim2, kvdf, kvdb, k, needMin, env);
+  // Search first, for about the time the table takes. A box with few edits is done by then.
+  let n = lim1 - off1,
+    m = lim2 - off2;
+  let words = ((Math.min(n, m) + 31) >>> 5) * Math.max(n, m);
+  let cap = words > TABLE ? MAX : words < TINY ? 0 : Math.sqrt(words) / 4;
+  if (
+    !split(ha1, off1, lim1, ha2, off2, lim2, kvdf, kvdb, k, needMin, env, cap)
+  ) {
+    if (n > m) bits(ha2, rc2, off2, lim2, ha1, rc1, off1, lim1, env);
+    else bits(ha1, rc1, off1, lim1, ha2, rc2, off2, lim2, env);
+    return;
+  }
+
   let i1 = splitI1,
     i2 = splitI2,
     minLo = splitMinLo,
@@ -259,14 +349,15 @@ function recurse(
   recurse(ha1, rc1, i1, lim1, ha2, rc2, i2, lim2, kvdf, kvdb, k, minHi, env);
 }
 
-function environment(minimal: boolean, ndiags: number): Env {
-  if (minimal)
-    return { needMin: true, mxcost: MAX, heurMin: MAX, snakeCnt: MAX };
+function environment(minimal: boolean, ndiags: number, size: number): Env {
   return {
-    needMin: false,
-    mxcost: Math.max(bogosqrt(ndiags), 256),
-    heurMin: 256,
-    snakeCnt: 20,
+    needMin: minimal,
+    mxcost: minimal ? MAX : Math.max(bogosqrt(ndiags), 256),
+    heurMin: minimal ? MAX : 256,
+    snakeCnt: minimal ? MAX : 20,
+    slots: new Uint16Array(size || 1 << 16),
+    masks: new Int32Array(0),
+    rows: new Int32Array(0),
   };
 }
 
@@ -633,7 +724,7 @@ export function compare(
     let ndiags = n1 + n2 + 3;
     let kvdf = new Int32Array(ndiags);
     let kvdb = new Int32Array(ndiags);
-    let env = environment(minimal, ndiags);
+    let env = environment(minimal, ndiags, size);
     recurse(
       ha1,
       rc1,

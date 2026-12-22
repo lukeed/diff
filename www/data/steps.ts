@@ -78,7 +78,7 @@ const steps: Step[] = [
   },
   {
     title: "Split the search",
-    text: "For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search.",
+    text: "For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. A bit table finishes the hardest parts.",
     art: draw(`
       oooooooooo..........
       o#.......o..........

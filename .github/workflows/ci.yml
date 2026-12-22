@@ -39,7 +39,7 @@ jobs:
       - run: tidy check
 
   test:
-    name: Bun
+    name: Health
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

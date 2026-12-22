@@ -2,7 +2,7 @@
 {{#var home = $page.path === "/"}}
 {{#var lost = $page.path === "/404.html"}}
 {{#var title = home
-  ? "@lukeed/diff · Fast text diff for chars, words, and lines"
+  ? "@lukeed/diff · Fast text diffs & patches"
   : docs
     ? $page.title + " · @lukeed/diff docs"
     : $page.title + " · @lukeed/diff"}}
@@ -10,7 +10,7 @@
 {{#var card = !lost && $utils.url.abs(await $assets.render("og/card"))}}
 {{#var alt = docs
   ? $page.title + ", in the @lukeed/diff docs"
-  : "@lukeed/diff: fast, small text diff for chars, words, and lines."}}
+  : "@lukeed/diff: fast text diffs & patches for chars, words, lines, and files."}}
 <!doctype html>
 <html lang="{{ $site.lang }}">
   <head>

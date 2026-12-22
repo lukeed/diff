@@ -1,6 +1,6 @@
 ---
 title: "@lukeed/diff"
-summary: Fast, small text diff for chars, words, and lines. 5.4KB min+gz, no dependencies, ESM only.
+summary: Fast text diffs & patches for chars, words, lines, and files. 5.9KB min+gz, no dependencies, ESM only.
 ---
 
 {{#var copy = '<svg class="dup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V5H4v12h4"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'}}
@@ -22,11 +22,11 @@ summary: Fast, small text diff for chars, words, and lines. 5.4KB min+gz, no dep
 <main>
   <section class="hero">
     <div class="wrap">
-      <h1>Fast, small text diff for chars, words, and lines.</h1>
+      <h1>Fast text diffs &amp; patches for chars, words, lines, and files.</h1>
       <div class="pitch">
         <p class="lede">Get the edits between two strings as plain
           <code class="chip">[op, text]</code>
-          tuples. 5.4KB min+gz, no dependencies, ESM only.</p>
+          tuples. 5.9KB min+gz, no dependencies, ESM only.</p>
         <div class="actions">
           <div class="cmd"><span><i>$</i> bun add @lukeed/diff</span><button
               class="cp"
@@ -193,7 +193,7 @@ summary: Fast, small text diff for chars, words, and lines. 5.4KB min+gz, no dep
   <section class="section">
     <div class="wrap">
       <div class="head">
-        <h2>Light to run, small to ship</h2>
+        <h2>Light on memory</h2>
         <p class="sub">This is what one warm
           <code class="chip">chars</code>
           call allocates for 256KB of text with 50 edits. One square is 34 KB.</p>
@@ -256,7 +256,7 @@ summary: Fast, small text diff for chars, words, and lines. 5.4KB min+gz, no dep
         </div>
         <div>
           <h3>Bundle size</h3>
-          <p>5.4KB min+gz for every mode, or 3.9KB for
+          <p>5.9KB min+gz for every mode, or 4.4KB for
             <code class="chip">chars</code>
             only. Patches live in their own import, so you only ship them when
             you use them.</p>

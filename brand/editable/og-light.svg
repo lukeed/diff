@@ -6,7 +6,7 @@
   role="img"
 >
   <title>@lukeed/diff</title>
-  <desc>Fast, small text diffs for JavaScript.</desc>
+  <desc>Fast text diffs &amp; patches for chars, words, lines, and files.</desc>
   <rect x="0" y="0" width="1200" height="630" fill="#FFF6E8" />
   <g id="removed">
     <rect x="41" y="56" width="6" height="6" fill="#FBD8C9" />
@@ -88,14 +88,23 @@
     />
   </g>
   <text
-    x="305.139"
-    y="529.252"
+    x="600"
+    y="499"
     font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
     font-size="36"
     font-weight="500"
     letter-spacing="-0.75"
     fill="#172135"
-    textLength="589.11"
-    lengthAdjust="spacingAndGlyphs"
-  >Fast, small text diffs for JavaScript.</text>
+    text-anchor="middle"
+  >Fast text diffs &amp; patches</text>
+  <text
+    x="600"
+    y="546"
+    font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+    font-size="36"
+    font-weight="500"
+    letter-spacing="-0.75"
+    fill="#172135"
+    text-anchor="middle"
+  >for chars, words, lines, and files.</text>
 </svg>
