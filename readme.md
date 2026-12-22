@@ -83,7 +83,7 @@ Operations per second in Bun 1.5.0. Higher is better.
 | `words`, 1KB, 5 edits                     |     **154K** | 13.0K |         – |       194K |
 | `lines`, 2,000 lines, 30 edits            |    **15.0K** |  1.4K |         – |      44.2K |
 | `lines`, `checker.ts` 5.8→5.9 (53K lines) |      **127** |  5.09 |         – |        274 |
-| `arrays`, 10K integers, 50 edits          |    **11.0K** |  2.0K |         – |       2.0K |
+| `arrays`, 10K integers, 50 edits          |    **11.6K** |  1.9K |         – |       2.1K |
 
 For `arrays`, each library gets the same two arrays and returns the items kept, removed and added. The `diff` column uses `diffArrays`. See [`bench`](bench/readme.md) for every case and library, Node results, memory, bundle sizes, and the method.
 

@@ -158,7 +158,7 @@
   margin-top: 10px;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   .tbl:has(th[align="right"]) {
     --library: min(44cqi, 11rem);
     container-type: inline-size;

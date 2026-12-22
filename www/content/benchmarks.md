@@ -1,11 +1,11 @@
 ---
 title: Benchmarks
-summary: Operations per second, memory, and bundle size for @lukeed/diff, diff, and the other text diff libraries, in Bun and Node.
+summary: Compare text and array diffs in Bun and Node by operations per second, memory and bundle size.
 group: Reference
 order: 3
 ---
 
-Operations per second, shown as Bun 1.5.0 / Node v26.15.1, on a Linux x64 VM (AMD EPYC 9V45, 8 vCPUs). Higher is better. Each library runs with its defaults. "skipped" means one call took more than 1s. Verification has a 20s timeout. See [bench/readme.md](https://github.com/lukeed/diff/blob/main/bench/readme.md) for the method, other libraries, edit costs and sizes, or [per-call times](https://github.com/lukeed/diff/blob/main/bench/results.md) for `@lukeed/diff`, including patches.
+Operations per second, shown as Bun 1.5.0 / Node v26.15.1, on a Linux x64 VM (AMD EPYC 9V45, 8 vCPUs). Higher is better. Each library runs with its defaults unless labeled otherwise. "skipped" means one call took more than 1s. "timeout" means verification took over 20s. See [bench/readme.md](https://github.com/lukeed/diff/blob/main/bench/readme.md) for the method, other libraries, edit costs and sizes, or [per-call times](https://github.com/lukeed/diff/blob/main/bench/results.md) for `@lukeed/diff`, including patches.
 
 > **Note:** The `†` denotes that the candidate is built into Bun 1.5+ and written in native code. It does not run in Node or in browsers.
 
@@ -46,9 +46,30 @@ Operations per second, shown as Bun 1.5.0 / Node v26.15.1, on a Linux x64 VM (AM
 
 The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10,579 units as changed, versus 10,505 with `{ minimal: true }`. See the [full results](https://github.com/lukeed/diff/blob/main/bench/readme.md) for edit costs and minimal-mode timings.
 
+## arrays
+
+Each library gets two arrays, ready to use. The text cases include the cost of splitting text when a library needs tokens. Here, every call returns the items kept, removed and added. For libraries that return indices, the time and memory to slice out the items count too. We use `diffArrays` for `diff` and `Bun.diff.arrays` for Bun.
+
+Each edit replaces one item. The 10K cases with 50 edits change the same positions. The new objects have the same fields as the ones they replace. Only the references change. For `myers-diff` and `difflib`, each call includes assigning IDs by reference so distinct objects stay distinct.
+
+| library                  | 100 integers, 3 edits | 10K integers, 50 edits | 10K integers, 5K edits | 100K integers, 2 edits | 2K unrelated integers | 10K strings, 50 edits | 10K objects, 50 edits |
+| ------------------------ | --------------------: | ---------------------: | ---------------------: | ---------------------: | --------------------: | --------------------: | --------------------: |
+| **@lukeed/diff**         |     **1.21M / 1.73M** |      **11.6K / 16.3K** |        **1.6K / 1.3K** |        **2.3K / 2.9K** |     **14.9K / 16.6K** |     **18.2K / 14.5K** |     **18.6K / 16.0K** |
+| @lukeed/diff (`minimal`) |         1.16M / 1.71M |          11.4K / 16.5K |            1.7K / 1.4K |            2.2K / 2.9K |         15.2K / 16.3K |         18.3K / 14.5K |         19.1K / 15.6K |
+| diff                     |           340K / 228K |            1.9K / 2.0K |      skipped / skipped |            1.7K / 2.0K |           1.72 / 2.91 |           1.9K / 1.9K |           1.9K / 2.0K |
+| Bun.diff †               |              185K / – |               2.1K / – |                952 / – |                138 / – |              8.7K / – |              1.7K / – |              1.9K / – |
+| fast-myers-diff          |           419K / 471K |            2.8K / 4.9K |            1.21 / 2.18 |            1.2K / 1.7K |               15 / 26 |           5.0K / 4.5K |           5.2K / 4.9K |
+| @jest/diff-sequences     |           496K / 531K |            2.6K / 2.8K |            2.79 / 2.73 |              908 / 929 |               39 / 33 |           2.7K / 2.6K |           2.9K / 2.7K |
+| fast-array-diff          |           2.3K / 2.1K |            1.75 / 1.90 |      timeout / timeout |            3.95 / 3.65 |        skipped / 1.80 |           1.80 / 1.86 |           1.79 / 1.89 |
+| myers-diff               |            888 / 5.4K |      skipped / skipped |      timeout / timeout |      timeout / timeout |           1.43 / 6.86 |     skipped / skipped |     skipped / skipped |
+| mdiff                    |           276K / 357K |            1.8K / 2.9K |            2.07 / 2.74 |              851 / 904 |               27 / 37 |           3.0K / 3.0K |           3.2K / 3.1K |
+| difflib                  |         35.4K / 60.7K |                34 / 64 |      skipped / skipped |                18 / 39 |           1.7K / 3.1K |               48 / 50 |               34 / 63 |
+
 ## Memory
 
 Bytes one warm call allocates, result included, measured in Node. Lower is better.
+
+### Text inputs
 
 | library                 | chars 64B, 1 edit | chars 16KB, 20 edits | chars 256KB, 50 edits | words 1KB, 5 edits | words 256KB, 50 edits | lines 100 lines, 3 edits | lines 2000 lines, 30 edits | lines checker.ts 5.8→5.9 (53k lines) |
 | ----------------------- | ----------------: | -------------------: | --------------------: | -----------------: | --------------------: | -----------------------: | -------------------------: | -----------------------------------: |
@@ -61,6 +82,22 @@ Bytes one warm call allocates, result included, measured in Node. Lower is bette
 
 "–" means the library has no such mode. The figures estimate allocation per warm call, not peak or retained memory. `chars` reads the strings directly on the greedy path. The packed trace is reused across calls, with at most 1 MiB retained. `words` caches non-ASCII character classes in lazily allocated pages.
 
+### Array inputs
+
+| library                  | 100 integers, 3 edits | 10K integers, 50 edits | 10K integers, 5K edits | 100K integers, 2 edits | 2K unrelated integers | 10K strings, 50 edits | 10K objects, 50 edits |
+| ------------------------ | --------------------: | ---------------------: | ---------------------: | ---------------------: | --------------------: | --------------------: | --------------------: |
+| **@lukeed/diff**         |            **2.3 KB** |             **100 KB** |            **3.07 MB** |             **782 KB** |            **170 KB** |             **99 KB** |             **99 KB** |
+| @lukeed/diff (`minimal`) |                2.3 KB |                 100 KB |                3.07 MB |                 782 KB |                170 KB |                100 KB |                100 KB |
+| diff                     |                 11 KB |                 808 KB |                skipped |                2.29 MB |              111.5 MB |                808 KB |                808 KB |
+| fast-myers-diff          |                5.6 KB |                 203 KB |                4.72 MB |                2.29 MB |                 50 KB |                203 KB |                203 KB |
+| @jest/diff-sequences     |                7.6 KB |                 554 KB |                3.53 MB |                 783 KB |                122 KB |                111 KB |                110 KB |
+| fast-array-diff          |               2.22 MB |               207.7 MB |                timeout |               124.5 MB |                769 KB |              207.1 MB |              206.7 MB |
+| myers-diff               |                454 KB |                skipped |                timeout |                timeout |              183.7 MB |               skipped |               skipped |
+| mdiff                    |                 18 KB |                2.29 MB |                8.65 MB |                3.82 MB |                284 KB |               1.97 MB |               1.97 MB |
+| difflib                  |                147 KB |                51.2 MB |                skipped |                52.8 MB |                938 KB |               50.7 MB |               52.2 MB |
+
 ## Size
 
-Min+gz, measured with `bun build --minify`: `@lukeed/diff` 6.2KB for `chars`, `words`, and `lines`, or 4.8KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+With `bun build --minify` and gzip, `@lukeed/diff` is 6.2KB for `chars`, `words`, and `lines`, or 4.8KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+
+For arrays alone, `arrays` from `@lukeed/diff` is 3.1KB and `diffArrays` from `diff` is 1.2KB.

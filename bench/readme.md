@@ -306,31 +306,31 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                | 100 integers, 3 edits | 10K integers, 50 edits | 10K integers, 5K edits | 100K integers, 2 edits | 2K unrelated integers | 10K strings, 50 edits | 10K objects, 50 edits |
 | ---------------------- | --------------------: | ---------------------: | ---------------------: | ---------------------: | --------------------: | --------------------: | --------------------: |
-| @lukeed/diff           |             **1.08M** |              **11.0K** |               **1.4K** |               **2.3K** |             **14.2K** |             **17.3K** |             **19.4K** |
-| @lukeed/diff (minimal) |         1.11M (1.02×) |          11.7K (1.06×) |           1.6K (1.13×) |           2.2K (1.00×) |         16.0K (1.13×) |         17.9K (1.04×) |         19.4K (1.00×) |
-| diff                   |          267K (0.25×) |           2.0K (0.18×) |                skipped |           1.7K (0.74×) |               skipped |          1.9K (0.11×) |          2.0K (0.10×) |
-| Bun.diff †             |          148K (0.14×) |           2.0K (0.18×) |            977 (0.70×) |            141 (0.06×) |          8.9K (0.62×) |          1.8K (0.10×) |          1.9K (0.10×) |
-| fast-myers-diff        |          395K (0.37×) |           2.8K (0.25×) |           1.19 (0.00×) |           1.1K (0.50×) |            15 (0.00×) |          5.1K (0.30×) |          5.0K (0.26×) |
-| @jest/diff-sequences   |          466K (0.43×) |           2.7K (0.25×) |           2.82 (0.00×) |            846 (0.38×) |            34 (0.00×) |          5.0K (0.29×) |          5.2K (0.27×) |
-| fast-array-diff        |          1.9K (0.00×) |           1.57 (0.00×) |                timeout |           4.08 (0.00×) |               skipped |          1.78 (0.00×) |          1.80 (0.00×) |
-| myers-diff             |           847 (0.00×) |                timeout |                timeout |                timeout |          1.44 (0.00×) |               timeout |               timeout |
-| mdiff                  |          242K (0.22×) |           1.6K (0.15×) |           2.09 (0.00×) |            907 (0.40×) |            26 (0.00×) |          3.0K (0.17×) |          3.0K (0.16×) |
-| difflib                |         31.4K (0.03×) |             31 (0.00×) |                skipped |             19 (0.01×) |          1.7K (0.12×) |            50 (0.00×) |            34 (0.00×) |
+| @lukeed/diff           |             **1.21M** |              **11.6K** |               **1.6K** |               **2.3K** |             **14.9K** |             **18.2K** |             **18.6K** |
+| @lukeed/diff (minimal) |         1.16M (0.96×) |          11.4K (0.98×) |           1.7K (1.02×) |           2.2K (0.98×) |         15.2K (1.02×) |         18.3K (1.00×) |         19.1K (1.03×) |
+| diff                   |          340K (0.28×) |           1.9K (0.17×) |                skipped |           1.7K (0.75×) |          1.72 (0.00×) |          1.9K (0.10×) |          1.9K (0.10×) |
+| Bun.diff †             |          185K (0.15×) |           2.1K (0.18×) |            952 (0.58×) |            138 (0.06×) |          8.7K (0.58×) |          1.7K (0.09×) |          1.9K (0.10×) |
+| fast-myers-diff        |          419K (0.35×) |           2.8K (0.24×) |           1.21 (0.00×) |           1.2K (0.51×) |            15 (0.00×) |          5.0K (0.28×) |          5.2K (0.28×) |
+| @jest/diff-sequences   |          496K (0.41×) |           2.6K (0.22×) |           2.79 (0.00×) |            908 (0.40×) |            39 (0.00×) |          2.7K (0.15×) |          2.9K (0.16×) |
+| fast-array-diff        |          2.3K (0.00×) |           1.75 (0.00×) |                timeout |           3.95 (0.00×) |               skipped |          1.80 (0.00×) |          1.79 (0.00×) |
+| myers-diff             |           888 (0.00×) |                skipped |                timeout |                timeout |          1.43 (0.00×) |               skipped |               skipped |
+| mdiff                  |          276K (0.23×) |           1.8K (0.16×) |           2.07 (0.00×) |            851 (0.38×) |            27 (0.00×) |          3.0K (0.17×) |          3.2K (0.17×) |
+| difflib                |         35.4K (0.03×) |             34 (0.00×) |                skipped |             18 (0.01×) |          1.7K (0.11×) |            48 (0.00×) |            34 (0.00×) |
 
 ### arrays: node v26.15.1 (ops/sec, higher is better; (n×) is speed relative to @lukeed/diff)
 
 | library                | 100 integers, 3 edits | 10K integers, 50 edits | 10K integers, 5K edits | 100K integers, 2 edits | 2K unrelated integers | 10K strings, 50 edits | 10K objects, 50 edits |
 | ---------------------- | --------------------: | ---------------------: | ---------------------: | ---------------------: | --------------------: | --------------------: | --------------------: |
-| @lukeed/diff           |             **1.76M** |              **16.3K** |               **1.3K** |               **2.9K** |             **16.0K** |             **15.0K** |             **16.1K** |
-| @lukeed/diff (minimal) |         1.72M (0.98×) |          16.5K (1.01×) |           1.4K (1.01×) |           2.8K (0.99×) |         15.2K (0.95×) |         14.8K (0.99×) |         15.8K (0.98×) |
-| diff                   |          226K (0.13×) |           1.9K (0.12×) |                skipped |           1.6K (0.57×) |               skipped |          1.9K (0.13×) |          1.9K (0.12×) |
+| @lukeed/diff           |             **1.73M** |              **16.3K** |               **1.3K** |               **2.9K** |             **16.6K** |             **14.5K** |             **16.0K** |
+| @lukeed/diff (minimal) |         1.71M (0.99×) |          16.5K (1.01×) |           1.4K (1.02×) |           2.9K (1.00×) |         16.3K (0.98×) |         14.5K (1.00×) |         15.6K (0.98×) |
+| diff                   |          228K (0.13×) |           2.0K (0.12×) |                skipped |           2.0K (0.70×) |          2.91 (0.00×) |          1.9K (0.13×) |          2.0K (0.12×) |
 | Bun.diff †             |                     – |                      – |                      – |                      – |                     – |                     – |                     – |
-| fast-myers-diff        |          459K (0.26×) |           4.9K (0.30×) |           2.16 (0.00×) |           1.7K (0.61×) |            28 (0.00×) |          4.6K (0.30×) |          4.6K (0.29×) |
-| @jest/diff-sequences   |          533K (0.30×) |           2.8K (0.17×) |           2.82 (0.00×) |            914 (0.32×) |            34 (0.00×) |          2.5K (0.17×) |          2.7K (0.17×) |
-| fast-array-diff        |          2.1K (0.00×) |           1.88 (0.00×) |                timeout |           3.70 (0.00×) |               skipped |          1.87 (0.00×) |          1.91 (0.00×) |
-| myers-diff             |          5.5K (0.00×) |                timeout |                timeout |                timeout |          6.70 (0.00×) |               timeout |               timeout |
-| mdiff                  |          337K (0.19×) |           3.2K (0.20×) |           2.72 (0.00×) |            855 (0.30×) |            37 (0.00×) |          3.0K (0.20×) |          3.0K (0.19×) |
-| difflib                |         60.8K (0.03×) |             61 (0.00×) |                skipped |             37 (0.01×) |          3.4K (0.22×) |            48 (0.00×) |            57 (0.00×) |
+| fast-myers-diff        |          471K (0.27×) |           4.9K (0.30×) |           2.18 (0.00×) |           1.7K (0.59×) |            26 (0.00×) |          4.5K (0.31×) |          4.9K (0.31×) |
+| @jest/diff-sequences   |          531K (0.31×) |           2.8K (0.17×) |           2.73 (0.00×) |            929 (0.32×) |            33 (0.00×) |          2.6K (0.18×) |          2.7K (0.17×) |
+| fast-array-diff        |          2.1K (0.00×) |           1.90 (0.00×) |                timeout |           3.65 (0.00×) |          1.80 (0.00×) |          1.86 (0.00×) |          1.89 (0.00×) |
+| myers-diff             |          5.4K (0.00×) |                skipped |                timeout |                timeout |          6.86 (0.00×) |               skipped |               skipped |
+| mdiff                  |          357K (0.21×) |           2.9K (0.18×) |           2.74 (0.00×) |            904 (0.31×) |            37 (0.00×) |          3.0K (0.21×) |          3.1K (0.20×) |
+| difflib                |         60.7K (0.04×) |             64 (0.00×) |                skipped |             39 (0.01×) |          3.1K (0.18×) |            50 (0.00×) |            63 (0.00×) |
 
 ### arrays: memory per call, node v26.15.1 (bytes allocated by one warm call, result included; lower is better)
 
@@ -338,14 +338,14 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | ---------------------- | --------------------: | ---------------------: | ---------------------: | ---------------------: | --------------------: | --------------------: | --------------------: |
 | @lukeed/diff           |            **2.3 KB** |             **100 KB** |            **3.07 MB** |             **782 KB** |            **170 KB** |             **99 KB** |             **99 KB** |
 | @lukeed/diff (minimal) |                2.3 KB |                 100 KB |                3.07 MB |                 782 KB |                170 KB |                100 KB |                100 KB |
-| diff                   |                 11 KB |                 808 KB |                skipped |                2.29 MB |               skipped |                808 KB |                808 KB |
+| diff                   |                 11 KB |                 808 KB |                skipped |                2.29 MB |              111.5 MB |                808 KB |                808 KB |
 | Bun.diff †             |                     – |                      – |                      – |                      – |                     – |                     – |                     – |
 | fast-myers-diff        |                5.6 KB |                 203 KB |                4.72 MB |                2.29 MB |                 50 KB |                203 KB |                203 KB |
-| @jest/diff-sequences   |                7.6 KB |                 498 KB |                3.53 MB |                 783 KB |                122 KB |                111 KB |                110 KB |
-| fast-array-diff        |               2.21 MB |               207.8 MB |                timeout |               124.1 MB |               skipped |              206.3 MB |              205.9 MB |
-| myers-diff             |                454 KB |                timeout |                timeout |                timeout |              183.7 MB |               timeout |               timeout |
-| mdiff                  |                 19 KB |                2.29 MB |                8.63 MB |                3.85 MB |                317 KB |               1.97 MB |               1.97 MB |
-| difflib                |                147 KB |                51.2 MB |                skipped |                52.6 MB |                938 KB |               50.7 MB |               51.5 MB |
+| @jest/diff-sequences   |                7.6 KB |                 554 KB |                3.53 MB |                 783 KB |                122 KB |                111 KB |                110 KB |
+| fast-array-diff        |               2.22 MB |               207.7 MB |                timeout |               124.5 MB |                769 KB |              207.1 MB |              206.7 MB |
+| myers-diff             |                454 KB |                skipped |                timeout |                timeout |              183.7 MB |               skipped |               skipped |
+| mdiff                  |                 18 KB |                2.29 MB |                8.65 MB |                3.82 MB |                284 KB |               1.97 MB |               1.97 MB |
+| difflib                |                147 KB |                51.2 MB |                skipped |                52.8 MB |                938 KB |               50.7 MB |               52.2 MB |
 
 ### arrays: edit cost (items added or removed; lower is better)
 
@@ -358,6 +358,6 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | fast-myers-diff        |                     6 |                    100 |                 10,000 |                      4 |                 4,000 |                   100 |                   100 |
 | @jest/diff-sequences   |                     6 |                    100 |                 10,000 |                      4 |                 4,000 |                   100 |                   100 |
 | fast-array-diff        |                     6 |                    100 |                timeout |                      4 |                 4,000 |                   100 |                   100 |
-| myers-diff             |                     6 |                timeout |                timeout |                timeout |                 4,000 |               timeout |               timeout |
+| myers-diff             |                     6 |                    100 |                timeout |                timeout |                 4,000 |                   100 |                   100 |
 | mdiff                  |                     6 |                    100 |                 10,000 |                      4 |                 4,000 |                   100 |                   100 |
 | difflib                |                     6 |                    100 |                 10,000 |                      4 |                 4,000 |                   100 |                   100 |
