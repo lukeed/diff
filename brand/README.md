@@ -9,7 +9,7 @@ The wordmark compares two pixel drawings of `dif`. Red marks removed pixels, gre
 | Open Graph (1200 × 630)            | [Dark](og-dark.png) · [Light](og-light.png)                                                                                      |
 | GitHub social preview (1280 × 640) | [Upload this PNG](github-social.png) in **Settings → General → Social preview**                                                  |
 
-Use a whole number of pixels per cell on the 41 × 16 grid. The [README](../README.md) uses six pixels per cell (246 × 96). Leave three cells clear on every side. Below 123 px wide, use the favicon instead.
+Use a whole number of pixels per cell on the 41 × 16 grid. The [README](../readme.md) uses six pixels per cell (246 × 96). Leave three cells clear on every side. Below 123 px wide, use the favicon instead.
 
 | Theme | Background | Unchanged | Deleted   | Added     |
 | ----- | ---------- | --------- | --------- | --------- |
