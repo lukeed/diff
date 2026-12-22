@@ -30,7 +30,9 @@ function bogosqrt(n: number): number {
 /**
  * Finds the middle snake of the [off1, lim1) x [off2, lim2) box, as in git's
  * xdiff. When the box is too expensive and `needMin` is unset, it falls back to
- * a good split point. Returns false when it takes more than `cap` rounds.
+ * a good split point. Returns false when it is on course to take more than
+ * `cap` rounds, judged by how much of the box the two sides have covered so
+ * far.
  */
 function split(
   ha1: Int32Array,
@@ -59,12 +61,23 @@ function split(
     i2 = 0,
     prev1 = 0,
     d = 0;
+  let total = lim1 - off1 + (lim2 - off2),
+    check = cap / 4;
 
   kvdf[fmid + k] = off1;
   kvdb[bmid + k] = lim1;
 
   for (let ec = 1; ; ec++) {
-    if (ec > cap) return false;
+    if (ec > check) {
+      let head = 0,
+        tail = MAX;
+      for (d = fmax; d >= fmin; d -= 2)
+        head = Math.max(head, 2 * kvdf[d + k]! - d);
+      for (d = bmax; d >= bmin; d -= 2)
+        tail = Math.min(tail, 2 * kvdb[d + k]! - d);
+      if (ec * total > cap * (total + head - tail)) return false;
+      check *= 2;
+    }
     let track = !needMin && ec > env.heurMin,
       gotSnake = false;
 
@@ -328,11 +341,11 @@ function recurse(
     return;
   }
 
-  // Search first, for about the time the table takes. A box with few edits is done by then.
+  // Search first, unless it is on course to take longer than the table.
   let n = lim1 - off1,
     m = lim2 - off2;
   let words = ((Math.min(n, m) + 31) >>> 5) * Math.max(n, m);
-  let cap = words > TABLE ? MAX : words < TINY ? 0 : Math.sqrt(words) / 4;
+  let cap = words > TABLE ? MAX : words < TINY ? 0 : Math.sqrt(words) / 2;
   if (
     !split(ha1, off1, lim1, ha2, off2, lim2, kvdf, kvdb, k, needMin, env, cap)
   ) {
