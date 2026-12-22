@@ -54,6 +54,14 @@ let short = {
   b: prose.b.slice(0, 64),
 };
 compare(`chars: ${short.name}`, (build) => build.chars(short.a, short.b));
+let longer = { a: prose.a + "x", b: prose.b + "y" };
+compare("chars (minimal): 2049 units unrelated", (build) =>
+  build.chars(longer.a, longer.b, { minimal: true }),
+);
+let emoji = { a: "😀".repeat(256), b: "😁".repeat(256) };
+compare("chars (minimal): 256 emoji replaced", (build) =>
+  build.chars(emoji.a, emoji.b, { minimal: true }),
+);
 
 if (typeof before.arrays === "function") {
   let ids = Array.from({ length: 100_000 }, (_, i) => i);

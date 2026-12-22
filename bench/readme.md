@@ -19,7 +19,9 @@ bun bench all     # verify, build, run, memory, report
 
 ## Comparing two builds
 
-`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, one localized edit in `checker.ts` with all four diff methods, and patch creation, parsing and application. The latter two use the same prebuilt patch. This comparison doesn't need the other libraries or overwrite `results/`.
+`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, and one localized edit in `checker.ts` with all four text diff methods. It also checks unrelated text at 2,048 and 2,049 UTF-16 units, emoji, and sparse and dense array edits.
+
+The patch cases cover creation, parsing and application, including moved and missing hunks on repeated lines. Both builds parse and apply the same prebuilt patch. This comparison doesn't need the other libraries or overwrite `results/`.
 
 From the project root, with dependencies installed, set `revision` to any compatible commit or tag and run:
 
