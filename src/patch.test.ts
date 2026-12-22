@@ -63,6 +63,23 @@ describe("create", () => {
     );
   });
 
+  test("uses whole context lines even around repeated text", () => {
+    let a = "x\na\na\n",
+      b = "x\nb\na\n";
+    for (let context of [-1, -Infinity, 0.5, NaN]) {
+      let diff = patch.create(a, b, { context });
+      expect(patch.apply(a, diff)).toBe(b);
+      expect(diff).toBe(patch.create(a, b, { context: 0 }));
+    }
+    let next = OLD.replace("five", "FIVE");
+    expect(patch.create(OLD, next, { context: 1.9 })).toBe(
+      patch.create(OLD, next, { context: 1 }),
+    );
+    expect(patch.create(OLD, next, { context: Infinity })).toBe(
+      patch.create(OLD, next, { context: 10 }),
+    );
+  });
+
   test("no changes", () => {
     expect(patch.create(OLD, OLD)).toBe("");
   });

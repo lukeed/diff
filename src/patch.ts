@@ -25,7 +25,7 @@ export namespace Patch {
     /** @default "b" */
     to?: string;
     /**
-     * Unchanged lines around each change.
+     * Unchanged lines around each change, rounded down to a minimum of zero.
      *
      * @default 3
      */
@@ -54,6 +54,7 @@ function range(start: number, count: number): string {
  */
 export function create(a: string, b: string, options?: Patch.Options): string {
   let context = options?.context ?? 3;
+  context = context > 0 ? Math.floor(context) : 0;
   let changes = base.lines(a, b);
   if (
     changes.length === 0 ||

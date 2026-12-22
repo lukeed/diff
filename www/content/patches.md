@@ -32,7 +32,7 @@ let diff = patch.create("a\nb\n", "a\nc\n", {
 ```
 
 - `from` and `to` name the files in the header. They default to `"a"` and `"b"`.
-- `context` is the number of unchanged lines around each change. It defaults to `3`. Changes whose context overlaps or touches go into one hunk.
+- `context` is the number of unchanged lines around each change. It defaults to `3`. Fractions round down. Negative values and `NaN` count as `0`. Use `Infinity` to include the whole file. Changes whose context overlaps or touches go into one hunk.
 - It returns `""` when `a` and `b` are equal.
 
 When a line has no trailing newline, the patch adds the standard `\ No newline at end of file` marker after it:
