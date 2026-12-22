@@ -273,6 +273,12 @@ function placement(
     b = unit(l, e, r, p),
     c = unit(l, e, r, p + n - 1),
     d = unit(l, e, r, p + n);
+  if (cut !== unitCut && (a | b | c | d) >= 0xd800) {
+    if (tokens.isLow(a)) a = tokens.pair(unit(l, e, r, p - 2), a) ?? a;
+    if (tokens.isHigh(b)) b = tokens.pair(b, unit(l, e, r, p + 1)) ?? b;
+    if (tokens.isLow(c)) c = tokens.pair(unit(l, e, r, p + n - 2), c) ?? c;
+    if (tokens.isHigh(d)) d = tokens.pair(d, unit(l, e, r, p + n + 1)) ?? d;
+  }
   if (!cut(a, b) || !cut(c, d) || !cut(a, d)) return -1;
   return cutScore(a, b) + cutScore(c, d);
 }
@@ -469,17 +475,20 @@ export function words(a: string, b: string, options?: Options): Change[] {
 
   let lo = prefix(a, b);
   if (lo > 0) lo--;
-  while (lo > 0 && !tokens.boundary(a, lo)) lo--;
+  while (lo > 0 && (!tokens.boundary(a, lo) || !tokens.boundary(b, lo))) lo--;
 
   let n = a.length,
     m = b.length;
   let tail = suffix(a, b, Math.min(n, m) - lo);
-  let hiA = tail > 0 ? n - tail + 1 : n;
-  while (hiA < n && !tokens.boundary(a, hiA)) hiA++;
-  let hiB = m - (n - hiA);
+  if (tail > 0) tail--;
+  while (
+    tail > 0 &&
+    (!tokens.boundary(a, n - tail) || !tokens.boundary(b, m - tail))
+  )
+    tail--;
 
-  let ta = tokens.words(a, lo, hiA);
-  let tb = tokens.words(b, lo, hiB);
+  let ta = tokens.words(a, lo, n - tail);
+  let tb = tokens.words(b, lo, m - tail);
   return slide(sequence(a, ta, b, tb, !!options?.minimal), tokens.cut);
 }
 

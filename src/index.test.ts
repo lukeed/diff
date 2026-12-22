@@ -242,6 +242,32 @@ describe("chars", () => {
 });
 
 describe("words", () => {
+  test("checks both words when different code points share a surrogate", () => {
+    for (let [a, b] of [
+      ["a𝛁", "a𝒜"],
+      ["🐀a", "𐀀a"],
+    ] as const) {
+      for (let minimal of MODES) {
+        expect(diff.words(a, b, { minimal })).toEqual([
+          [-1, a],
+          [1, b],
+        ]);
+        expect(diff.words(b, a, { minimal })).toEqual([
+          [-1, b],
+          [1, a],
+        ]);
+      }
+    }
+  });
+
+  test("keeps letters outside the BMP together when moving an edit", () => {
+    expect(diff.words(".𝒜b", ".𝒜\n.𝒜b")).toEqual([
+      [0, "."],
+      [1, "𝒜\n."],
+      [0, "𝒜b"],
+    ]);
+  });
+
   test("keeps exact spans for short and long tokens at different offsets", () => {
     for (let n of [1, 12, 13, 4096]) {
       let token = "z".repeat(n);
@@ -290,7 +316,22 @@ describe("words", () => {
 
   test("random edits are valid and minimal", () => {
     let rand = rng(3);
-    let alphabet = ["foo", "bar", "baz", " ", "  ", "\n", ".", ",", "qux", "é"];
+    let alphabet = [
+      "foo",
+      "bar",
+      "baz",
+      " ",
+      "  ",
+      "\n",
+      ".",
+      ",",
+      "qux",
+      "é",
+      "𝒜",
+      "𝛁",
+      "🐀",
+      "𐀀",
+    ];
     for (let round = 0; round < 300; round++) {
       let a = sample(rand, alphabet, Math.floor(rand() * 60)).join("");
       let b = mutate(rand, wordsOf(a), alphabet, Math.floor(rand() * 15)).join(
@@ -303,6 +344,12 @@ describe("words", () => {
         wellFormed(out);
         expect(source(out)).toBe(a);
         expect(target(out)).toBe(b);
+        expect(out.flatMap(([op, s]) => (op <= 0 ? wordsOf(s) : []))).toEqual(
+          wordsOf(a),
+        );
+        expect(out.flatMap(([op, s]) => (op >= 0 ? wordsOf(s) : []))).toEqual(
+          wordsOf(b),
+        );
         expect(cost(out, wordsOf)).toBe(best);
       }
     }

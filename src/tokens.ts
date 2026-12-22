@@ -121,7 +121,12 @@ function classify(cp: number): number {
   return kind;
 }
 
-/** Whether a word token boundary falls between code units `prev` and `next`. */
+export function pair(high: number, low: number): number | undefined {
+  if (isHigh(high) && isLow(low))
+    return 0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00);
+}
+
+/** Whether a word token boundary falls between code points `prev` and `next`. */
 export function cut(prev: number, next: number): boolean {
   if (isHigh(prev) && isLow(next)) return false;
   let kind = classify(prev);
@@ -134,13 +139,9 @@ export function cut(prev: number, next: number): boolean {
  */
 export function boundary(s: string, q: number): boolean {
   if (q <= 0 || q >= s.length) return true;
-  if (isLow(s.charCodeAt(q))) return false;
-  let before =
-    isLow(s.charCodeAt(q - 1)) && q > 1
-      ? s.codePointAt(q - 2)!
-      : s.charCodeAt(q - 1);
-  let left = classify(before);
-  return left === PUNCT || left !== classify(s.codePointAt(q)!);
+  let prev = s.charCodeAt(q - 1);
+  if (isLow(prev)) prev = pair(s.charCodeAt(q - 2), prev) ?? prev;
+  return cut(prev, s.codePointAt(q)!);
 }
 
 function grow(
