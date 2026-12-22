@@ -1,6 +1,6 @@
 # Benchmarks
 
-The [results](#results) cover characters, words, lines and arrays. Each table shows throughput, allocation or edit cost. [results.md](results.md) has per-call times for `@lukeed/diff` alone, including the patch API.
+The [results](#results) cover characters, words, lines and [arrays](#array-comparison). Each table shows throughput, allocation or edit cost. [results.md](results.md) has per-call times for `@lukeed/diff` alone, including the patch API.
 
 Linux x64 VM, AMD EPYC 9V45, 8 vCPUs, 32 GB. Bun 1.5.0 and Node v26.15.1. [mitata](https://github.com/evanwashere/mitata) 1.0.34. The cross-library tables use each library’s defaults unless labeled otherwise.
 
@@ -52,6 +52,19 @@ For small differences, repeat the run and check both engines. This command repor
 - **`myers-diff`:** it gives an invalid script on unrelated chars. Applied with its own positions, the result is not `b`.
 
 Each speed cell shows operations per second (1 / mean time per call). The number in brackets is the speed relative to `@lukeed/diff`: above 1× is faster, below 1× is slower. `@lukeed/diff` appears with its defaults, with `minimal`, and as `file()`.
+
+## Array comparison
+
+On 10K integers with 50 replacements, `@lukeed/diff` ran **6×** as fast as `diffArrays` on Bun and **8.2×** as fast on Node.
+
+| Library                  | Bun ops/sec | Node ops/sec | Node allocation |
+| ------------------------ | ----------: | -----------: | --------------: |
+| **@lukeed/diff**         |  **11,647** |   **16,274** |      **100 KB** |
+| @lukeed/diff (`minimal`) |      11,395 |       16,472 |          100 KB |
+| diff (`diffArrays`)      |       1,949 |        1,992 |          808 KB |
+| Bun.diff.arrays†         |       2,075 |            – |               – |
+
+Across all seven array cases, 67 of 70 checks finished within 20s. All 67 returned the expected items. `fast-array-diff` and `myers-diff` timed out on 10K integers with 5K edits. `myers-diff` also timed out on 100K integers with two edits. See [per-call times](results.md#arrays) for both `minimal` settings.
 
 ## Size
 

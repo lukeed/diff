@@ -48,7 +48,18 @@ The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10
 
 ## arrays
 
-Each library gets two arrays, ready to use. The text cases include the cost of splitting text when a library needs tokens. Here, every call returns the items kept, removed and added. For libraries that return indices, the time and memory to slice out the items count too. We use `diffArrays` for `diff` and `Bun.diff.arrays` for Bun.
+On 10K integers with 50 replacements, `@lukeed/diff` ran **6×** as fast as `diffArrays` on Bun and **8.2×** as fast on Node.
+
+| Library                  | Bun ops/sec | Node ops/sec | Node allocation |
+| ------------------------ | ----------: | -----------: | --------------: |
+| **@lukeed/diff**         |  **11,647** |   **16,274** |      **100 KB** |
+| @lukeed/diff (`minimal`) |      11,395 |       16,472 |          100 KB |
+| diff (`diffArrays`)      |       1,949 |        1,992 |          808 KB |
+| Bun.diff.arrays†         |       2,075 |            – |               – |
+
+### All seven cases
+
+The text cases include the cost of splitting text when a library needs tokens. Here, each library gets two arrays, ready to use. Every call returns the items kept, removed and added. For libraries that return indices, the time and memory to slice out the items count too. See [allocation per call](#array-inputs) for all seven cases in Node.
 
 Each edit replaces one item. The 10K cases with 50 edits change the same positions. The new objects have the same fields as the ones they replace. Only the references change. For `myers-diff` and `difflib`, each call includes assigning IDs by reference so distinct objects stay distinct.
 

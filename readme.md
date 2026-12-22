@@ -85,7 +85,20 @@ Operations per second in Bun 1.5.0. Higher is better.
 | `lines`, `checker.ts` 5.8→5.9 (53K lines) |      **127** |  5.09 |         – |        274 |
 | `arrays`, 10K integers, 50 edits          |    **11.6K** |  1.9K |         – |       2.1K |
 
-For `arrays`, each library gets the same two arrays and returns the items kept, removed and added. The `diff` column uses `diffArrays`. See [`bench`](bench/readme.md) for every case and library, Node results, memory, bundle sizes, and the method.
+### Arrays
+
+On 10K integers with 50 replacements, `@lukeed/diff` ran **6×** as fast as `diffArrays` on Bun and **8.2×** as fast on Node.
+
+| Library                  | Bun ops/sec | Node ops/sec | Node allocation |
+| ------------------------ | ----------: | -----------: | --------------: |
+| **@lukeed/diff**         |  **11,647** |   **16,274** |      **100 KB** |
+| @lukeed/diff (`minimal`) |      11,395 |       16,472 |          100 KB |
+| diff (`diffArrays`)      |       1,949 |        1,992 |          808 KB |
+| Bun.diff.arrays†         |       2,075 |            – |               – |
+
+Each library gets the same two arrays and returns the items kept, removed and added. Allocation is for one warm call in Node v26.15.1, including the result.
+
+See [all seven array cases](https://diff.lukeed.com/benchmarks/#arrays) or [`bench`](bench/readme.md) for every library, edit costs, bundle sizes, and the method.
 
 ## License
 
