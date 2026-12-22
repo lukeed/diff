@@ -14,7 +14,7 @@ const K_HEUR = 4;
 const KEEP = 1 << 18;
 
 /** Greedy trace buffer, shared across searches up to `KEEP` slots (1 MiB). */
-let scratch = new Int32Array(1024);
+let scratch: Int32Array<ArrayBuffer> | undefined;
 
 let splitI1 = 0;
 let splitI2 = 0;
@@ -413,8 +413,12 @@ function grow(
 ): Int32Array<ArrayBuffer> {
   let next = new Int32Array(Math.min(trace.length * 4, max));
   next.set(trace);
-  if (next.length <= KEEP) scratch = next;
+  if (trace === scratch && next.length <= KEEP) scratch = next;
   return next;
+}
+
+export function same(a: unknown, b: unknown): boolean {
+  return a === b || (a !== a && b !== b);
 }
 
 /**
@@ -434,18 +438,21 @@ function grow(
  * only in how they extend a match; keep them monomorphic.
  */
 export function greedy(
-  a: Int32Array,
-  b: Int32Array,
-  dmax: number,
+  a: ArrayLike<unknown>,
+  b: ArrayLike<unknown>,
+  lo?: number,
+  n = a.length,
+  m = b.length,
 ): Int32Array | undefined {
-  let n = a.length,
-    m = b.length;
+  let dmax = limit(n + m);
   if (Math.abs(n - m) > dmax) return;
   let deletes = (dmax + n - m) >> 1,
     inserts = (dmax + m - n) >> 1;
-  let trace = scratch;
+  let trace = (scratch ??= new Int32Array(1024));
+  if (lo !== undefined) scratch = undefined;
+  let steps: Int32Array | undefined;
   let base = 0;
-  for (let d = 0; d <= deletes + inserts; d++) {
+  search: for (let d = 0; d <= deletes + inserts; d++) {
     let first = Math.max(0, d - inserts),
       last = Math.min(d, deletes);
     let prev = base;
@@ -466,12 +473,20 @@ export function greedy(
         continue;
       }
       let y = x - k;
-      while (x < n && y < m && a[x] === b[y]) (x++, y++);
+      if (lo === undefined) {
+        while (x < n && y < m && a[x] === b[y]) (x++, y++);
+      } else {
+        while (x < n && y < m && same(a[lo + x], b[lo + y])) (x++, y++);
+      }
       trace[base + p] = x;
-      if (x === n && y === m)
-        return backtrack(trace, d, n, m, base, deletes, inserts);
+      if (x === n && y === m) {
+        steps = backtrack(trace, d, n, m, base, deletes, inserts);
+        break search;
+      }
     }
   }
+  if (lo !== undefined && trace.length <= KEEP) scratch = trace;
+  return steps;
 }
 
 /** Walk the original strings. Only a failed greedy search needs integer copies. */
@@ -488,7 +503,7 @@ export function greedyChars(
     inserts = (dmax + m - n) >> 1;
   let endA = lo + n,
     endB = lo + m;
-  let trace = scratch;
+  let trace = (scratch ??= new Int32Array(1024));
   let base = 0;
   for (let d = 0; d <= deletes + inserts; d++) {
     let first = Math.max(0, d - inserts),
@@ -543,7 +558,7 @@ export function greedyTokens(
   if (Math.abs(n - m) > dmax) return;
   let deletes = (dmax + n - m) >> 1,
     inserts = (dmax + m - n) >> 1;
-  let trace = scratch;
+  let trace = (scratch ??= new Int32Array(1024));
   let base = 0;
   for (let d = 0; d <= deletes + inserts; d++) {
     let first = Math.max(0, d - inserts),
@@ -627,11 +642,7 @@ function backtrack(
   return steps;
 }
 
-export function mark(
-  steps: Int32Array,
-  rc1: Uint8Array,
-  rc2: Uint8Array,
-): void {
+function mark(steps: Int32Array, rc1: Uint8Array, rc2: Uint8Array): void {
   for (let i = 0; i < steps.length; i++) {
     let s = steps[i]!;
     if (s & 1) rc2[s >> 1] = 1;
@@ -727,8 +738,7 @@ export function compare(
   let rc2 = drop2 ? new Uint8Array(n2) : cb.subarray(off, lb);
 
   // Retry only if filtering might have reduced the edit distance.
-  let steps =
-    n1 && n2 && (drop1 || drop2) ? greedy(ha1, ha2, limit(n1 + n2)) : undefined;
+  let steps = n1 && n2 && (drop1 || drop2) ? greedy(ha1, ha2) : undefined;
   if (!n1 || !n2) {
     rc1.fill(1);
     rc2.fill(1);

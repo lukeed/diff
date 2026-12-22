@@ -841,6 +841,48 @@ describe("arrays", () => {
       [-1, [2]],
       [1, [4]],
     ]);
+    expect(diff.arrays([NaN], [NaN])).toEqual([[0, [NaN]]]);
+    expect(diff.arrays([NaN], [1, NaN, NaN])).toEqual([
+      [1, [1]],
+      [0, [NaN]],
+      [1, [NaN]],
+    ]);
+  });
+
+  test("keeps the search intact when an item getter runs another diff", () => {
+    let a = Array.from({ length: 128 }, (_, i) => i);
+    let b = a.map((i) => (i % 6 ? i : -i - 1));
+    let expected = diff.arrays(a, b);
+    Object.defineProperty(a, 95, {
+      get() {
+        diff.chars("a".repeat(24), "b".repeat(24));
+        return 95;
+      },
+    });
+    expect(diff.arrays(a, b)).toEqual(expected);
+  });
+
+  test("keeps the shared item between long runs of one-sided items", () => {
+    let head = Array.from({ length: 80 }, (_, i) => i);
+    let tail = Array.from({ length: 80 }, (_, i) => i + 80);
+    let a = [-1, NaN, -2];
+    let b = [...head, NaN, ...tail];
+    for (let minimal of MODES) {
+      expect(diff.arrays(a, b, { minimal })).toEqual([
+        [-1, [-1]],
+        [1, head],
+        [0, [NaN]],
+        [-1, [-2]],
+        [1, tail],
+      ]);
+      expect(diff.arrays(b, a, { minimal })).toEqual([
+        [-1, head],
+        [1, [-1]],
+        [0, [NaN]],
+        [-1, tail],
+        [1, [-2]],
+      ]);
+    }
   });
 
   test("does not change or return the inputs", () => {

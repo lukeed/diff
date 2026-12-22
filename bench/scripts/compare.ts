@@ -3,8 +3,7 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { bench, do_not_optimize, run, summary } from "mitata";
 
-import { cases, insertion } from "../fixtures";
-import type { Case } from "../fixtures";
+import * as fixtures from "../fixtures";
 
 // Use the same built entry points a consumer would load, without changing the checkout.
 async function load(dir: string) {
@@ -21,29 +20,28 @@ if (!dir)
   throw new Error("Pass the absolute path to the previous build directory");
 let before = await load(dir);
 let after = await load(resolve(import.meta.dirname, "../../npm"));
-let inputs = await cases();
+let inputs = await fixtures.cases();
 
-function compare(name: string, input: Case, call: (build: Build) => unknown) {
+function compare(name: string, call: (build: Build) => unknown) {
   // Even a valid edit script can be a different one. Check the exact tuples or patch.
-  deepStrictEqual(call(after), call(before), `${name}: ${input.name}`);
+  deepStrictEqual(call(after), call(before), name);
   summary(() => {
     for (let [label, build] of [
       ["before", before],
       ["after", after],
     ] as const) {
-      bench(`${name}: ${input.name} (${label})`, () =>
-        do_not_optimize(call(build)),
-      );
+      bench(`${name} (${label})`, () => do_not_optimize(call(build)));
     }
   });
 }
 
 for (let kind of ["chars", "words", "lines"] as const) {
   for (let c of inputs[kind]) {
-    compare(kind, c, (build) => build[kind](c.a, c.b));
-    if (kind === "lines") compare("file", c, (build) => build.file(c.a, c.b));
+    compare(`${kind}: ${c.name}`, (build) => build[kind](c.a, c.b));
+    if (kind === "lines")
+      compare(`file: ${c.name}`, (build) => build.file(c.a, c.b));
     else
-      compare(`${kind} (minimal)`, c, (build) =>
+      compare(`${kind} (minimal): ${c.name}`, (build) =>
         build[kind](c.a, c.b, { minimal: true }),
       );
   }
@@ -55,18 +53,29 @@ let short = {
   a: prose.a.slice(0, 64),
   b: prose.b.slice(0, 64),
 };
-compare("chars", short, (build) => build.chars(short.a, short.b));
+compare(`chars: ${short.name}`, (build) => build.chars(short.a, short.b));
+
+if (typeof before.arrays === "function") {
+  let ids = Array.from({ length: 100_000 }, (_, i) => i);
+  let sparse = ids.slice();
+  sparse[0] = -1;
+  sparse[sparse.length - 1] = -2;
+  compare("arrays: 100K items, 2 edits", (build) => build.arrays(ids, sparse));
+  let items = ids.slice(0, 10_000);
+  let dense = items.map((i) => (i % 2 ? -i : i));
+  compare("arrays: 10K items, 5K edits", (build) => build.arrays(items, dense));
+}
 
 let checker = inputs.lines[4]!;
-let local = insertion(checker);
+let local = fixtures.insertion(checker);
 for (let kind of ["chars", "words", "lines", "file"] as const) {
-  compare(kind, local, (build) => build[kind](local.a, local.b));
+  compare(`${kind}: ${local.name}`, (build) => build[kind](local.a, local.b));
 }
 for (let c of [local, checker, inputs.lines[5]!]) {
   let text = before.create(c.a, c.b);
-  compare("create", c, (build) => build.create(c.a, c.b));
-  compare("parse", c, (build) => build.parse(text));
-  compare("apply", c, (build) => build.apply(c.a, text));
+  compare(`create: ${c.name}`, (build) => build.create(c.a, c.b));
+  compare(`parse: ${c.name}`, (build) => build.parse(text));
+  compare(`apply: ${c.name}`, (build) => build.apply(c.a, text));
 }
 
 await run();

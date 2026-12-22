@@ -48,15 +48,19 @@ function suffix(a: string, b: string, max: number): number {
   return i;
 }
 
+type Source<T> = {
+  slice(start: number, end?: number): T;
+} & (string | readonly unknown[]);
+
 /** The entire trimmed span is an edit. No sequence or change flags needed. */
-function replace(
-  a: string,
-  b: string,
+function replace<T>(
+  a: Source<T>,
+  b: Source<T>,
   lo: number,
   hiA: number,
   hiB: number,
-): Change[] {
-  let out: Change[] = [];
+): Change<T>[] {
+  let out: Change<T>[] = [];
   if (lo) out.push([EQUAL, a.slice(0, lo)]);
   if (lo < hiA) out.push([DELETE, a.slice(lo, hiA)]);
   if (lo < hiB) out.push([INSERT, b.slice(lo, hiB)]);
@@ -69,18 +73,18 @@ function oneLine(s: string, start: number, end: number): boolean {
   return nl < 0 || nl + 1 === end;
 }
 
-function emit(
-  a: string,
-  b: string,
+function emit<T>(
+  a: Source<T>,
+  b: Source<T>,
   lo: number,
   ca: Uint8Array,
   cb: Uint8Array,
   ta?: Int32Array,
   tb?: Int32Array,
-): Change[] {
+): Change<T>[] {
   let n = ca.length,
     m = cb.length;
-  let out: Change[] = [];
+  let out: Change<T>[] = [];
   let eq = 0;
   let i = 0,
     j = 0;
@@ -134,15 +138,16 @@ function sequence(
  * table per side. Only the character path needs to grow hunks around surrogate
  * pairs.
  */
-function hunks(
-  a: string,
-  b: string,
+function hunks<T>(
+  a: Source<T>,
+  b: Source<T>,
   lo: number,
   steps: Int32Array,
   ta?: Int32Array,
   tb?: Int32Array,
-): Change[] {
-  let out: Change[] = [];
+): Change<T>[] {
+  let out: Change<T>[] = [];
+  let chars = !ta && typeof a === "string" ? a : undefined;
   let eq = 0;
   let i = lo,
     j = lo;
@@ -153,7 +158,7 @@ function hunks(
     j += skip;
     let i0 = i,
       j0 = j;
-    if (!ta && tokens.isHigh(a.charCodeAt(i0 - 1))) (i0--, j0--);
+    if (chars && tokens.isHigh(chars.charCodeAt(i0 - 1))) (i0--, j0--);
     for (;;) {
       for (; k < steps.length; k++) {
         let s = steps[k]!;
@@ -166,13 +171,13 @@ function hunks(
           i++;
         }
       }
-      if (ta) break;
-      if (tokens.isLow(a.charCodeAt(i))) (i++, j++);
+      if (!chars) break;
+      if (tokens.isLow(chars.charCodeAt(i))) (i++, j++);
       let next = steps[k];
       if (next === undefined) break;
       let at = lo + (next >> 1),
         gap = at - (next & 1 ? j : i);
-      if (gap > 1 || (gap === 1 && !tokens.isHigh(a.charCodeAt(i)))) break;
+      if (gap > 1 || (gap === 1 && !tokens.isHigh(chars.charCodeAt(i)))) break;
       ((i += gap), (j += gap));
     }
     let start = ta ? ta[i0]! : i0;
@@ -544,53 +549,38 @@ export function arrays<T>(
     hiB = m;
   while (hiA > lo && hiB > lo && a[hiA - 1] === b[hiB - 1]) (hiA--, hiB--);
 
-  let out: Change<T[]>[] = [];
-  if (hiA === lo || hiB === lo) {
-    if (lo) out.push([EQUAL, a.slice(0, lo)]);
-    if (hiA > lo) out.push([DELETE, a.slice(lo, hiA)]);
-    if (hiB > lo) out.push([INSERT, b.slice(lo, hiB)]);
-    if (n > hiA) out.push([EQUAL, a.slice(hiA)]);
-    return out;
-  }
+  if (
+    hiA === lo ||
+    hiB === lo ||
+    (hiA === lo + 1 && hiB === lo + 1 && !core.same(a[lo], b[lo]))
+  )
+    return replace(a, b, lo, hiA, hiB);
+
+  n = hiA - lo;
+  m = hiB - lo;
+  let steps = core.greedy(a, b, lo, n, m);
+  if (steps) return hunks(a, b, lo, steps);
 
   let ids = new Map<T, number>();
-  let intern = (items: readonly T[], end: number): Int32Array => {
-    let list = new Int32Array(end - lo);
-    for (let i = lo; i < end; i++) {
-      let id = ids.get(items[i]!);
-      if (id === undefined) ids.set(items[i]!, (id = ids.size));
-      list[i - lo] = id;
-    }
-    return list;
-  };
-  let xa = intern(a, hiA),
-    xb = intern(b, hiB);
-  let ca: Uint8Array, cb: Uint8Array;
-  let steps = core.greedy(xa, xb, core.limit(xa.length + xb.length));
-  if (steps) {
-    ca = new Uint8Array(xa.length);
-    cb = new Uint8Array(xb.length);
-    core.mark(steps, ca, cb);
-  } else {
-    [ca, cb] = core.compare(xa, xb, ids.size, !!options?.minimal);
+  let short = n <= m ? a : b,
+    long = n <= m ? b : a;
+  let x = new Int32Array(Math.min(n, m));
+  let y = new Int32Array(Math.max(n, m));
+  for (let i = 0; i < x.length; i++) {
+    let item = short[lo + i]!;
+    let id = ids.get(item);
+    if (id === undefined) ids.set(item, (id = ids.size));
+    x[i] = id;
   }
-
-  let eq = 0;
-  for (let i = lo, j = lo; i < hiA || j < hiB;) {
-    let i0 = i,
-      j0 = j;
-    while (i < hiA && ca[i - lo]) i++;
-    while (j < hiB && cb[j - lo]) j++;
-    if (i > i0 || j > j0) {
-      if (i0 > eq) out.push([EQUAL, a.slice(eq, i0)]);
-      if (i > i0) out.push([DELETE, a.slice(i0, i)]);
-      if (j > j0) out.push([INSERT, b.slice(j0, j)]);
-      eq = i;
-    }
-    while (i < hiA && j < hiB && !ca[i - lo] && !cb[j - lo]) (i++, j++);
-  }
-  if (n > eq) out.push([EQUAL, a.slice(eq)]);
-  return out;
+  let missing = ids.size;
+  for (let i = 0; i < y.length; i++) y[i] = ids.get(long[lo + i]!) ?? missing;
+  let [ca, cb] = core.compare(
+    n <= m ? x : y,
+    n <= m ? y : x,
+    missing + 1,
+    !!options?.minimal,
+  );
+  return emit(a, b, lo, ca, cb);
 }
 
 /**
