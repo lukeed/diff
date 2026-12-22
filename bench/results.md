@@ -12,10 +12,10 @@ The input is `checker.ts` from TypeScript v5.8.3 (53,015 lines) with one `X` ins
 
 | Case    | Node elapsed (µs) | Bun elapsed (µs) | Node CPU (µs) | Bun CPU (µs) | Node allocation (B) |
 | :------ | ----------------: | ---------------: | ------------: | -----------: | ------------------: |
-| `chars` |             154.6 |            184.7 |         154.6 |        185.6 |               2,616 |
-| `words` |             155.2 |            187.0 |         155.5 |        188.3 |               3,748 |
-| `lines` |             151.5 |            189.9 |         151.9 |        192.2 |               2,760 |
-| `file`  |             157.9 |            186.5 |         158.2 |        190.6 |               6,252 |
+| `chars` |             154.8 |            198.6 |         155.4 |        203.8 |               2,616 |
+| `words` |             158.8 |            199.2 |         159.6 |        199.9 |               3,748 |
+| `lines` |             158.3 |            195.7 |         158.4 |        197.7 |               2,760 |
+| `file`  |             164.4 |            195.5 |         168.7 |        195.6 |               6,252 |
 
 ## Characters and words
 
@@ -23,28 +23,28 @@ The edit counts are seeded mutations, not the length of the resulting edit scrip
 
 | Case                              | Node elapsed (µs) | Bun elapsed (µs) | Node CPU (µs) | Bun CPU (µs) | Node allocation (B) |
 | :-------------------------------- | ----------------: | ---------------: | ------------: | -----------: | ------------------: |
-| `chars` 64B, 1 edit               |             0.146 |            0.078 |         0.147 |        0.095 |                 584 |
-| `chars` 64B, 1 edit, minimal      |             0.140 |            0.079 |         0.140 |        0.101 |                 632 |
-| `chars` 1KB, 5 edits              |             5.616 |            3.302 |         5.822 |        3.445 |               1,876 |
-| `chars` 1KB, 5 edits, minimal     |             5.638 |            3.323 |         5.872 |        3.412 |               1,924 |
-| `chars` 16KB, 20 edits            |             52.02 |            37.50 |         52.26 |        38.47 |              11,984 |
-| `chars` 16KB, 20 edits, minimal   |             51.40 |            37.02 |         51.64 |        38.60 |              12,032 |
-| `chars` 256KB, 50 edits           |             307.0 |            225.7 |         307.1 |        230.2 |              38,012 |
-| `chars` 256KB, 50 edits, minimal  |             307.4 |            225.1 |         308.3 |        226.1 |              38,060 |
-| `chars` 32KB, 2000 edits          |            10,906 |            9,610 |        11,157 |       10,068 |           2,216,539 |
-| `chars` 32KB, 2000 edits, minimal |           161,204 |          129,102 |       161,886 |      131,901 |           3,122,715 |
-| `chars` 2KB unrelated             |             243.2 |            360.6 |         247.0 |        440.5 |             884,424 |
-| `chars` 2KB unrelated, minimal    |             242.2 |            366.1 |         247.1 |        446.9 |             884,472 |
-| `words` 1KB, 5 edits              |             7.145 |            4.234 |         7.837 |        4.683 |               5,476 |
-| `words` 1KB, 5 edits, minimal     |             7.134 |            4.336 |         7.754 |        4.783 |               5,524 |
-| `words` 16KB, 20 edits            |             134.1 |            88.77 |         135.2 |        94.36 |              72,496 |
-| `words` 16KB, 20 edits, minimal   |             136.4 |            88.30 |         137.8 |        93.44 |              72,544 |
-| `words` 256KB, 50 edits           |             3,363 |            2,702 |         3,381 |        2,815 |             917,580 |
-| `words` 256KB, 50 edits, minimal  |             3,377 |            2,715 |         3,377 |        2,815 |             917,628 |
-| `words` 64KB, 3000 edits          |             6,747 |            6,465 |         6,913 |        7,420 |           3,543,525 |
-| `words` 64KB, 3000 edits, minimal |            32,674 |           25,413 |        34,034 |       25,750 |           4,123,329 |
-| `words` 2KB unrelated             |             86.37 |            82.83 |         90.80 |        101.5 |             218,463 |
-| `words` 2KB unrelated, minimal    |             88.74 |            81.96 |         92.45 |        101.9 |             218,511 |
+| `chars` 64B, 1 edit               |             0.149 |            0.087 |         0.150 |        0.102 |                 584 |
+| `chars` 64B, 1 edit, minimal      |             0.144 |            0.085 |         0.144 |        0.104 |                 632 |
+| `chars` 1KB, 5 edits              |             4.969 |            3.368 |         5.213 |        3.474 |               1,876 |
+| `chars` 1KB, 5 edits, minimal     |             5.155 |            3.346 |         5.339 |        3.554 |               1,924 |
+| `chars` 16KB, 20 edits            |             47.51 |            35.86 |         47.81 |        37.57 |              11,472 |
+| `chars` 16KB, 20 edits, minimal   |             47.45 |            35.01 |         47.87 |        36.11 |              11,520 |
+| `chars` 256KB, 50 edits           |             287.3 |            233.5 |         288.4 |        234.2 |              38,012 |
+| `chars` 256KB, 50 edits, minimal  |             282.4 |            228.6 |         283.5 |        232.6 |              38,060 |
+| `chars` 32KB, 2000 edits          |            10,822 |            9,083 |        11,305 |        9,603 |           2,101,751 |
+| `chars` 32KB, 2000 edits, minimal |           166,118 |          133,291 |       167,519 |      140,645 |           3,008,087 |
+| `chars` 2KB unrelated             |             251.2 |            372.3 |         257.4 |        437.8 |             769,924 |
+| `chars` 2KB unrelated, minimal    |             248.3 |            386.4 |         253.3 |        455.6 |             769,972 |
+| `words` 1KB, 5 edits              |             7.374 |            4.325 |         7.897 |        4.771 |               5,476 |
+| `words` 1KB, 5 edits, minimal     |             7.299 |            4.455 |         7.652 |        5.222 |               5,524 |
+| `words` 16KB, 20 edits            |             130.3 |            98.90 |         131.5 |        106.0 |              72,496 |
+| `words` 16KB, 20 edits, minimal   |             129.4 |            96.21 |         130.5 |        103.0 |              72,544 |
+| `words` 256KB, 50 edits           |             3,237 |            2,872 |         3,238 |        3,075 |             917,580 |
+| `words` 256KB, 50 edits, minimal  |             3,304 |            2,853 |         3,304 |        3,006 |             917,628 |
+| `words` 64KB, 3000 edits          |             7,330 |            6,806 |         7,864 |        7,494 |           3,543,525 |
+| `words` 64KB, 3000 edits, minimal |            34,427 |           25,553 |        35,796 |       28,464 |           4,123,329 |
+| `words` 2KB unrelated             |             91.02 |            90.26 |         94.76 |        111.0 |             218,463 |
+| `words` 2KB unrelated, minimal    |             92.86 |            87.76 |         95.78 |        106.6 |             218,511 |
 
 ## Lines and files
 
@@ -52,18 +52,18 @@ The edit counts are seeded mutations, not the length of the resulting edit scrip
 
 | Case                                   | Node elapsed (µs) | Bun elapsed (µs) | Node CPU (µs) | Bun CPU (µs) | Node allocation (B) |
 | :------------------------------------- | ----------------: | ---------------: | ------------: | -----------: | ------------------: |
-| `lines` 100 lines, 3 edits             |             4.606 |            2.714 |         4.928 |        3.059 |               6,640 |
-| `lines` 2000 lines, 30 edits           |             83.93 |            56.58 |         84.91 |        64.93 |             133,548 |
-| `lines` 2000 lines, 400 edits          |             304.0 |            255.9 |         306.9 |        288.6 |             355,335 |
-| `lines` 2000 lines unrelated           |             206.6 |            184.8 |         212.3 |        222.1 |             399,875 |
-| `lines` checker.ts 5.8→5.9 (53k lines) |             7,636 |            7,008 |         7,646 |        7,011 |           6,868,599 |
-| `lines` checker.ts, 8000 edits         |            15,696 |           13,239 |        15,706 |       13,370 |           8,981,024 |
-| `file` 100 lines, 3 edits              |             4.773 |            2.758 |         5.175 |        3.149 |               8,192 |
-| `file` 2000 lines, 30 edits            |             104.8 |            72.19 |         107.4 |        82.23 |             178,352 |
-| `file` 2000 lines, 400 edits           |             637.8 |            548.3 |         677.8 |        625.5 |             776,323 |
-| `file` 2000 lines unrelated            |             4,409 |            4,010 |         4,539 |        4,219 |           2,083,691 |
-| `file` checker.ts 5.8→5.9 (53k lines)  |             9,885 |            9,269 |        10,615 |        9,272 |           8,066,003 |
-| `file` checker.ts, 8000 edits          |            23,991 |           20,128 |        24,787 |       20,171 |          16,663,488 |
+| `lines` 100 lines, 3 edits             |             4.672 |            2.908 |         5.130 |        3.304 |               6,640 |
+| `lines` 2000 lines, 30 edits           |             87.81 |            61.88 |         88.71 |        68.92 |             133,548 |
+| `lines` 2000 lines, 400 edits          |             328.2 |            281.5 |         332.5 |        317.3 |             355,335 |
+| `lines` 2000 lines unrelated           |             217.8 |            205.3 |         226.1 |        239.2 |             407,195 |
+| `lines` checker.ts 5.8→5.9 (53k lines) |             8,332 |            7,299 |         8,525 |        7,306 |           6,873,871 |
+| `lines` checker.ts, 8000 edits         |            16,289 |           14,202 |        16,301 |       14,335 |           8,979,008 |
+| `file` 100 lines, 3 edits              |             4.838 |            2.925 |         5.270 |        3.284 |               8,192 |
+| `file` 2000 lines, 30 edits            |             109.0 |            78.62 |         111.8 |        89.81 |             178,352 |
+| `file` 2000 lines, 400 edits           |             670.8 |            598.3 |         715.9 |        652.5 |             753,659 |
+| `file` 2000 lines unrelated            |             4,499 |            4,215 |         4,859 |        4,428 |           2,083,755 |
+| `file` checker.ts 5.8→5.9 (53k lines)  |            10,978 |            9,690 |        12,130 |        9,802 |           8,059,475 |
+| `file` checker.ts, 8000 edits          |            25,477 |           21,165 |        27,382 |       21,930 |          16,851,136 |
 
 ## Patches
 
@@ -71,18 +71,18 @@ The edit counts are seeded mutations, not the length of the resulting edit scrip
 
 | Case                                                 | Node elapsed (µs) | Bun elapsed (µs) | Node CPU (µs) | Bun CPU (µs) | Node allocation (B) |
 | :--------------------------------------------------- | ----------------: | ---------------: | ------------: | -----------: | ------------------: |
-| `patch.create` checker.ts, one insertion             |             656.6 |            659.5 |         657.9 |        661.0 |               4,080 |
-| `patch.parse` checker.ts, one insertion              |             0.300 |            0.292 |         0.303 |        0.307 |               1,304 |
-| `patch.apply` checker.ts, one insertion              |             492.6 |            363.8 |         492.5 |        363.9 |               1,848 |
-| `patch.apply` checker.ts, one insertion, + read      |             626.1 |            616.3 |         637.0 |        675.2 |           6,053,496 |
-| `patch.create` checker.ts 5.8→5.9 (53k lines)        |             8,775 |            8,023 |         8,822 |        8,032 |           7,180,183 |
-| `patch.parse` checker.ts 5.8→5.9 (53k lines)         |             71.96 |            69.29 |         72.36 |        75.92 |             211,104 |
-| `patch.apply` checker.ts 5.8→5.9 (53k lines)         |             1,248 |            1,048 |         1,266 |        1,049 |             399,416 |
-| `patch.apply` checker.ts 5.8→5.9 (53k lines), + read |             1,432 |            1,319 |         1,438 |        1,574 |           6,533,864 |
-| `patch.create` checker.ts, 8000 edits                |            19,841 |           16,482 |        19,852 |       16,625 |          13,236,672 |
-| `patch.parse` checker.ts, 8000 edits                 |             1,433 |            1,360 |         1,599 |        1,657 |           2,983,752 |
-| `patch.apply` checker.ts, 8000 edits                 |             5,619 |            5,328 |         8,740 |        5,416 |           5,764,736 |
-| `patch.apply` checker.ts, 8000 edits, + read         |             6,318 |            5,141 |         9,624 |        6,006 |          11,514,824 |
+| `patch.create` checker.ts, one insertion             |             676.7 |            679.6 |         678.0 |        679.7 |               4,080 |
+| `patch.parse` checker.ts, one insertion              |             0.335 |            0.326 |         0.338 |        0.350 |               1,304 |
+| `patch.apply` checker.ts, one insertion              |             497.1 |            375.2 |         497.5 |        375.3 |               1,848 |
+| `patch.apply` checker.ts, one insertion, + read      |             652.3 |            647.8 |         664.4 |        707.3 |           6,053,496 |
+| `patch.create` checker.ts 5.8→5.9 (53k lines)        |             9,457 |            8,467 |         9,567 |        8,582 |           7,179,839 |
+| `patch.parse` checker.ts 5.8→5.9 (53k lines)         |             75.04 |            74.46 |         76.62 |        80.36 |             211,104 |
+| `patch.apply` checker.ts 5.8→5.9 (53k lines)         |             1,309 |            1,048 |         1,315 |        1,049 |             399,416 |
+| `patch.apply` checker.ts 5.8→5.9 (53k lines), + read |             1,458 |            1,362 |         1,476 |        1,462 |           6,533,864 |
+| `patch.create` checker.ts, 8000 edits                |            20,557 |           17,673 |        20,881 |       18,181 |          13,358,984 |
+| `patch.parse` checker.ts, 8000 edits                 |             1,521 |            1,405 |         1,714 |        1,677 |           2,983,752 |
+| `patch.apply` checker.ts, 8000 edits                 |             4,920 |            4,854 |         5,089 |        4,918 |           5,764,736 |
+| `patch.apply` checker.ts, 8000 edits, + read         |             5,359 |            5,546 |         5,376 |        5,900 |          11,514,824 |
 
 ## Method
 
