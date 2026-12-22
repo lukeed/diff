@@ -503,15 +503,16 @@ export function greedyChars(
   if (Math.abs(n - m) > dmax) return;
   let deletes = (dmax + n - m) >> 1,
     inserts = (dmax + m - n) >> 1;
+  let kept = n - deletes;
   let endA = lo + n,
     endB = lo + m;
   let trace = (scratch ??= new Int32Array(1024));
   let base = 0;
   for (let d = 0; d <= deletes + inserts; d++) {
-    let first = Math.max(0, d - inserts),
-      last = Math.min(d, deletes);
+    let first = Math.max(0, d + kept - m),
+      last = Math.min(d, n - kept);
     let prev = base;
-    base += Math.min(d, deletes + 1) - first;
+    base += Math.min(d, deletes + 1) - Math.max(0, d - inserts);
     if (base + last >= trace.length)
       trace = grow(trace, (deletes + 1) * (inserts + 1));
     let left = first ? trace[prev + first - 1]! : -1;
@@ -554,6 +555,7 @@ export function greedyChars(
           (tokens.isLow(a.charCodeAt(x)) || tokens.isLow(b.charCodeAt(y)))
         )
           (x--, y--);
+        kept = Math.max(kept, x - lo - p);
       }
       trace[base + p] = x - lo;
       if (x === endA && y === endB)

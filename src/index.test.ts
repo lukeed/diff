@@ -247,6 +247,24 @@ describe("chars", () => {
     }
   });
 
+  test("keeps a long repeated match between uneven edits", () => {
+    let middle = "abc ".repeat(2048);
+    let head = "😀".repeat(7),
+      tail = "😁".repeat(11);
+    let a = "start" + head + middle + "😀";
+    let b = "start😁" + middle + tail;
+    for (let minimal of MODES) {
+      expect(diff.chars(a, b, { minimal })).toEqual([
+        [0, "start"],
+        [-1, head],
+        [1, "😁"],
+        [0, middle],
+        [-1, "😀"],
+        [1, tail],
+      ]);
+    }
+  });
+
   test("finds long matches past the greedy and heuristic thresholds", () => {
     let a = "a".repeat(160),
       b = "b".repeat(161);

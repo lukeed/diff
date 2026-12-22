@@ -62,6 +62,11 @@ let emoji = { a: "😀".repeat(256), b: "😁".repeat(256) };
 compare("chars (minimal): 256 emoji replaced", (build) =>
   build.chars(emoji.a, emoji.b, { minimal: true }),
 );
+let middle = "abc ".repeat(8192);
+let ends = { a: "😀" + middle + "😀", b: "😁" + middle + "😁" };
+compare("chars: emoji around repeated text", (build) =>
+  build.chars(ends.a, ends.b),
+);
 
 if (typeof before.arrays === "function") {
   let ids = Array.from({ length: 100_000 }, (_, i) => i);
