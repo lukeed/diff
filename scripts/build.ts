@@ -10,7 +10,9 @@ const OUT = join(ROOT, "npm");
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT);
 
-await $`bun build src/index.ts src/patch.ts --outdir ${OUT} --splitting`.cwd(ROOT);
+await $`bun build src/index.ts src/patch.ts --outdir ${OUT} --splitting`.cwd(
+  ROOT,
+);
 await $`bunx tsc -p scripts/tsconfig.build.json`.cwd(ROOT);
 
 let manifest = {

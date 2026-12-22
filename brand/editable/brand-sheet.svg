@@ -1,408 +1,1181 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2264" viewBox="0 0 1600 2264" role="img">
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1600"
+  height="2264"
+  viewBox="0 0 1600 2264"
+  role="img"
+>
   <title>@lukeed/diff · Brand sheet</title>
-  <desc>Block Cursor wordmark, clear space, favicon sizes, colors for dark and light backgrounds, typography, the edit and social images.</desc>
-  <rect x="0" y="0" width="1600" height="2264" fill="#FFF6E8"/>
+  <desc
+  >Block Cursor wordmark, clear space, favicon sizes, colors for dark and light backgrounds, typography, the edit and social images.</desc>
+  <rect x="0" y="0" width="1600" height="2264" fill="#FFF6E8" />
   <g id="identity">
-    <rect x="0" y="0" width="1600" height="544" fill="#17132B"/>
-    <path fill="#FF5563" d="M80 56h30v10h-30Z"/>
-    <path fill="#69F29D" d="M140 46h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-    <text x="189.028" y="69.775" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="600" letter-spacing="0" fill="#FFF4DB" textLength="194.4" lengthAdjust="spacingAndGlyphs">@lukeed/diff</text>
-    <text x="1347.856" y="69.041" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="22" font-weight="600" letter-spacing="2.8" fill="#FFF4DB" textLength="173.2" lengthAdjust="spacingAndGlyphs">BRAND SHEET</text>
-    <rect x="80" y="109" width="1440" height="2" fill="#413C4B"/>
+    <rect x="0" y="0" width="1600" height="544" fill="#17132B" />
+    <path fill="#FF5563" d="M80 56h30v10h-30Z" />
+    <path fill="#69F29D" d="M140 46h10v10h10v10h-10v10h-10v-10h-10v-10h10Z" />
+    <text
+      x="189.028"
+      y="69.775"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="600"
+      letter-spacing="0"
+      fill="#FFF4DB"
+      textLength="194.4"
+      lengthAdjust="spacingAndGlyphs"
+    >@lukeed/diff</text>
+    <text
+      x="1347.856"
+      y="69.041"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="22"
+      font-weight="600"
+      letter-spacing="2.8"
+      fill="#FFF4DB"
+      textLength="173.2"
+      lengthAdjust="spacingAndGlyphs"
+    >BRAND SHEET</text>
+    <rect x="80" y="109" width="1440" height="2" fill="#413C4B" />
     <g id="remove">
-      <path fill="#7D3044" d="M81 160h30v10h-30Z"/>
-      <rect x="160" y="161" width="8" height="8" fill="#411F35"/>
-      <path fill="#DA4A5A" d="M217 160h30v10h-30Z"/>
-      <path fill="#7D3044" d="M285 160h30v10h-30Z"/>
-      <rect x="92" y="229" width="8" height="8" fill="#411F35"/>
-      <path fill="#7D3044" d="M149 228h30v10h-30Z"/>
-      <rect x="228" y="229" width="8" height="8" fill="#411F35"/>
-      <rect x="296" y="229" width="8" height="8" fill="#411F35"/>
-      <path fill="#DA4A5A" d="M81 296h30v10h-30Z"/>
-      <path fill="#7D3044" d="M149 296h30v10h-30Z"/>
-      <path fill="#7D3044" d="M217 296h30v10h-30Z"/>
-      <rect x="296" y="297" width="8" height="8" fill="#411F35"/>
-      <path fill="#7D3044" d="M81 364h30v10h-30Z"/>
-      <rect x="160" y="365" width="8" height="8" fill="#411F35"/>
-      <rect x="208" y="345" width="48" height="48" fill="#FF5563"/>
-      <path fill="#17132B" d="M220 365h24v8h-24Z"/>
-      <path fill="#7D3044" d="M285 364h30v10h-30Z"/>
-      <rect x="92" y="433" width="8" height="8" fill="#411F35"/>
-      <path fill="#DA4A5A" d="M149 432h30v10h-30Z"/>
-      <rect x="228" y="433" width="8" height="8" fill="#411F35"/>
-      <rect x="296" y="433" width="8" height="8" fill="#411F35"/>
+      <path fill="#7D3044" d="M81 160h30v10h-30Z" />
+      <rect x="160" y="161" width="8" height="8" fill="#411F35" />
+      <path fill="#DA4A5A" d="M217 160h30v10h-30Z" />
+      <path fill="#7D3044" d="M285 160h30v10h-30Z" />
+      <rect x="92" y="229" width="8" height="8" fill="#411F35" />
+      <path fill="#7D3044" d="M149 228h30v10h-30Z" />
+      <rect x="228" y="229" width="8" height="8" fill="#411F35" />
+      <rect x="296" y="229" width="8" height="8" fill="#411F35" />
+      <path fill="#DA4A5A" d="M81 296h30v10h-30Z" />
+      <path fill="#7D3044" d="M149 296h30v10h-30Z" />
+      <path fill="#7D3044" d="M217 296h30v10h-30Z" />
+      <rect x="296" y="297" width="8" height="8" fill="#411F35" />
+      <path fill="#7D3044" d="M81 364h30v10h-30Z" />
+      <rect x="160" y="365" width="8" height="8" fill="#411F35" />
+      <rect x="208" y="345" width="48" height="48" fill="#FF5563" />
+      <path fill="#17132B" d="M220 365h24v8h-24Z" />
+      <path fill="#7D3044" d="M285 364h30v10h-30Z" />
+      <rect x="92" y="433" width="8" height="8" fill="#411F35" />
+      <path fill="#DA4A5A" d="M149 432h30v10h-30Z" />
+      <rect x="228" y="433" width="8" height="8" fill="#411F35" />
+      <rect x="296" y="433" width="8" height="8" fill="#411F35" />
     </g>
     <g id="add">
-      <path fill="#3B755D" d="M1499 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1432" y="433" width="8" height="8" fill="#263B40"/>
-      <path fill="#5CCE8B" d="M1363 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <path fill="#3B755D" d="M1295 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1500" y="365" width="8" height="8" fill="#263B40"/>
-      <path fill="#3B755D" d="M1431 354h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1364" y="365" width="8" height="8" fill="#263B40"/>
-      <rect x="1296" y="365" width="8" height="8" fill="#263B40"/>
-      <path fill="#5CCE8B" d="M1499 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <path fill="#3B755D" d="M1431 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <path fill="#3B755D" d="M1363 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1296" y="297" width="8" height="8" fill="#263B40"/>
-      <path fill="#3B755D" d="M1499 218h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1432" y="229" width="8" height="8" fill="#263B40"/>
-      <rect x="1344" y="209" width="48" height="48" fill="#69F29D"/>
-      <path fill="#17132B" d="M1364 221h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-      <path fill="#3B755D" d="M1295 218h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1500" y="161" width="8" height="8" fill="#263B40"/>
-      <path fill="#5CCE8B" d="M1431 150h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-      <rect x="1364" y="161" width="8" height="8" fill="#263B40"/>
-      <rect x="1296" y="161" width="8" height="8" fill="#263B40"/>
+      <path
+        fill="#3B755D"
+        d="M1499 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1432" y="433" width="8" height="8" fill="#263B40" />
+      <path
+        fill="#5CCE8B"
+        d="M1363 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <path
+        fill="#3B755D"
+        d="M1295 422h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1500" y="365" width="8" height="8" fill="#263B40" />
+      <path
+        fill="#3B755D"
+        d="M1431 354h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1364" y="365" width="8" height="8" fill="#263B40" />
+      <rect x="1296" y="365" width="8" height="8" fill="#263B40" />
+      <path
+        fill="#5CCE8B"
+        d="M1499 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <path
+        fill="#3B755D"
+        d="M1431 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <path
+        fill="#3B755D"
+        d="M1363 286h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1296" y="297" width="8" height="8" fill="#263B40" />
+      <path
+        fill="#3B755D"
+        d="M1499 218h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1432" y="229" width="8" height="8" fill="#263B40" />
+      <rect x="1344" y="209" width="48" height="48" fill="#69F29D" />
+      <path fill="#17132B" d="M1364 221h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+      <path
+        fill="#3B755D"
+        d="M1295 218h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1500" y="161" width="8" height="8" fill="#263B40" />
+      <path
+        fill="#5CCE8B"
+        d="M1431 150h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+      />
+      <rect x="1364" y="161" width="8" height="8" fill="#263B40" />
+      <rect x="1296" y="161" width="8" height="8" fill="#263B40" />
     </g>
     <g id="primary-wordmark" transform="translate(431 153) scale(18)">
-      <path fill="#FF5563" d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"/>
-      <path fill="#69F29D" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"/>
-      <path fill="#FFF4DB" d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"/>
+      <path
+        fill="#FF5563"
+        d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"
+      />
+      <path
+        fill="#69F29D"
+        d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"
+      />
+      <path
+        fill="#FFF4DB"
+        d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"
+      />
     </g>
-    <text x="534.818" y="492.224" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="-0.5" fill="#FFF4DB" textLength="529.82" lengthAdjust="spacingAndGlyphs">Fast, small text diffs for JavaScript.</text>
+    <text
+      x="534.818"
+      y="492.224"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="32"
+      font-weight="500"
+      letter-spacing="-0.5"
+      fill="#FFF4DB"
+      textLength="529.82"
+      lengthAdjust="spacingAndGlyphs"
+    >Fast, small text diffs for JavaScript.</text>
   </g>
   <g id="marks">
-    <text x="78.436" y="616.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">01</text>
-    <text x="135.92" y="619.348" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="169.832" lengthAdjust="spacingAndGlyphs">Wordmark</text>
+    <text
+      x="78.436"
+      y="616.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >01</text>
+    <text
+      x="135.92"
+      y="619.348"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="169.832"
+      lengthAdjust="spacingAndGlyphs"
+    >Wordmark</text>
     <g id="clear-space">
-      <rect x="177.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="189.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="201.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="213.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="225.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="237.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="249.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="261.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="273.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="285.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="297.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="309.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="321.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="333.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="345.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="357.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="369.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="381.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="393.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="405.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="417.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="429.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="441.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="453.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="465.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="477.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="489.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="501.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="513.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="525.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="537.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="549.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="561.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="573.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="585.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="597.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="609.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="621.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="633.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="645.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="657.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="669.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="681.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="693.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="705.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="717.5" y="664" width="1" height="264" fill="#F1E8DB"/>
-      <rect x="166" y="675.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="687.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="699.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="711.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="723.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="735.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="747.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="759.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="771.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="783.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="795.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="807.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="819.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="831.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="843.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="855.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="867.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="879.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="891.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="903.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="915.5" width="564" height="1" fill="#F1E8DB"/>
-      <rect x="166" y="664" width="564" height="264" fill="none" stroke="#807B82" stroke-width="1.8" stroke-dasharray="6 6"/>
-      <rect x="202" y="700" width="492" height="192" fill="none" stroke="#C6B8AD" stroke-width="1.5"/>
-      <rect x="166" y="688" width="12" height="12" fill="#E84331"/>
-      <rect x="694" y="892" width="12" height="12" fill="#89DABB"/>
-      <rect x="178" y="688" width="12" height="12" fill="#F88A64"/>
-      <rect x="706" y="892" width="12" height="12" fill="#3DB789"/>
-      <rect x="190" y="688" width="12" height="12" fill="#F6BA98"/>
-      <rect x="718" y="892" width="12" height="12" fill="#008261"/>
+      <rect x="177.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="189.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="201.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="213.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="225.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="237.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="249.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="261.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="273.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="285.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="297.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="309.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="321.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="333.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="345.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="357.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="369.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="381.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="393.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="405.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="417.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="429.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="441.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="453.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="465.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="477.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="489.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="501.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="513.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="525.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="537.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="549.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="561.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="573.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="585.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="597.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="609.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="621.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="633.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="645.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="657.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="669.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="681.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="693.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="705.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="717.5" y="664" width="1" height="264" fill="#F1E8DB" />
+      <rect x="166" y="675.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="687.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="699.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="711.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="723.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="735.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="747.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="759.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="771.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="783.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="795.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="807.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="819.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="831.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="843.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="855.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="867.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="879.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="891.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="903.5" width="564" height="1" fill="#F1E8DB" />
+      <rect x="166" y="915.5" width="564" height="1" fill="#F1E8DB" />
+      <rect
+        x="166"
+        y="664"
+        width="564"
+        height="264"
+        fill="none"
+        stroke="#807B82"
+        stroke-width="1.8"
+        stroke-dasharray="6 6"
+      />
+      <rect
+        x="202"
+        y="700"
+        width="492"
+        height="192"
+        fill="none"
+        stroke="#C6B8AD"
+        stroke-width="1.5"
+      />
+      <rect x="166" y="688" width="12" height="12" fill="#E84331" />
+      <rect x="694" y="892" width="12" height="12" fill="#89DABB" />
+      <rect x="178" y="688" width="12" height="12" fill="#F88A64" />
+      <rect x="706" y="892" width="12" height="12" fill="#3DB789" />
+      <rect x="190" y="688" width="12" height="12" fill="#F6BA98" />
+      <rect x="718" y="892" width="12" height="12" fill="#008261" />
     </g>
     <g id="reversed-wordmark" transform="translate(202 700) scale(12)">
-      <path fill="#E84331" d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"/>
-      <path fill="#008261" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"/>
-      <path fill="#172135" d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"/>
+      <path
+        fill="#E84331"
+        d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"
+      />
+      <path
+        fill="#008261"
+        d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"
+      />
+      <path
+        fill="#172135"
+        d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"
+      />
     </g>
-    <text x="79.304" y="986.168" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="-0.2" fill="#534F60" textLength="556.512" lengthAdjust="spacingAndGlyphs">41 × 16 grid. Leave three cells clear on every side.</text>
-    <rect x="895" y="602" width="2" height="388" fill="#D8CEC2"/>
-    <text x="958.436" y="616.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">02</text>
-    <text x="1014.624" y="619.6" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="127.344" lengthAdjust="spacingAndGlyphs">Favicon</text>
-    <rect x="960" y="669" width="216" height="216" fill="#17132B"/>
+    <text
+      x="79.304"
+      y="986.168"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="24"
+      font-weight="500"
+      letter-spacing="-0.2"
+      fill="#534F60"
+      textLength="556.512"
+      lengthAdjust="spacingAndGlyphs"
+    >41 × 16 grid. Leave three cells clear on every side.</text>
+    <rect x="895" y="602" width="2" height="388" fill="#D8CEC2" />
+    <text
+      x="958.436"
+      y="616.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >02</text>
+    <text
+      x="1014.624"
+      y="619.6"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="127.344"
+      lengthAdjust="spacingAndGlyphs"
+    >Favicon</text>
+    <rect x="960" y="669" width="216" height="216" fill="#17132B" />
     <g transform="translate(988 697) scale(10)">
-      <path fill="#69F29D" d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z" fill-rule="evenodd"/>
-      <rect x="3" y="15" width="10" height="1" fill="#FF5563"/>
+      <path
+        fill="#69F29D"
+        d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z"
+        fill-rule="evenodd"
+      />
+      <rect x="3" y="15" width="10" height="1" fill="#FF5563" />
     </g>
-    <text x="1025.57" y="927.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="84" lengthAdjust="spacingAndGlyphs">On dark</text>
+    <text
+      x="1025.57"
+      y="927.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="84"
+      lengthAdjust="spacingAndGlyphs"
+    >On dark</text>
     <g transform="translate(1218 745) scale(4)">
-      <rect x="3" y="0" width="10" height="14" fill="#17132B"/>
-      <path fill="#69F29D" d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z" fill-rule="evenodd"/>
-      <rect x="3" y="15" width="10" height="1" fill="#FF5563"/>
+      <rect x="3" y="0" width="10" height="14" fill="#17132B" />
+      <path
+        fill="#69F29D"
+        d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z"
+        fill-rule="evenodd"
+      />
+      <rect x="3" y="15" width="10" height="1" fill="#FF5563" />
     </g>
-    <text x="1219.82" y="925.5" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="60" lengthAdjust="spacingAndGlyphs">64 px</text>
+    <text
+      x="1219.82"
+      y="925.5"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="60"
+      lengthAdjust="spacingAndGlyphs"
+    >64 px</text>
     <g transform="translate(1356 761) scale(2)">
-      <rect x="3" y="0" width="10" height="14" fill="#17132B"/>
-      <path fill="#69F29D" d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z" fill-rule="evenodd"/>
-      <rect x="3" y="15" width="10" height="1" fill="#FF5563"/>
+      <rect x="3" y="0" width="10" height="14" fill="#17132B" />
+      <path
+        fill="#69F29D"
+        d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z"
+        fill-rule="evenodd"
+      />
+      <rect x="3" y="15" width="10" height="1" fill="#FF5563" />
     </g>
-    <text x="1341.78" y="925.6" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="60" lengthAdjust="spacingAndGlyphs">32 px</text>
+    <text
+      x="1341.78"
+      y="925.6"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="60"
+      lengthAdjust="spacingAndGlyphs"
+    >32 px</text>
     <g transform="translate(1472 769) scale(1)">
-      <rect x="3" y="0" width="10" height="14" fill="#17132B"/>
-      <path fill="#69F29D" d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z" fill-rule="evenodd"/>
-      <rect x="3" y="15" width="10" height="1" fill="#FF5563"/>
+      <rect x="3" y="0" width="10" height="14" fill="#17132B" />
+      <path
+        fill="#69F29D"
+        d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z"
+        fill-rule="evenodd"
+      />
+      <rect x="3" y="15" width="10" height="1" fill="#FF5563" />
     </g>
-    <text x="1449.57" y="925.5" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="60" lengthAdjust="spacingAndGlyphs">16 px</text>
-    <text x="958.872" y="986.168" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="-0.2" fill="#534F60" textLength="510.072" lengthAdjust="spacingAndGlyphs">Below 123 px wide, use the final f and cursor.</text>
+    <text
+      x="1449.57"
+      y="925.5"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="60"
+      lengthAdjust="spacingAndGlyphs"
+    >16 px</text>
+    <text
+      x="958.872"
+      y="986.168"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="24"
+      font-weight="500"
+      letter-spacing="-0.2"
+      fill="#534F60"
+      textLength="510.072"
+      lengthAdjust="spacingAndGlyphs"
+    >Below 123 px wide, use the final f and cursor.</text>
   </g>
   <g id="palette">
-    <rect x="80" y="1034" width="1440" height="1.8" fill="#D8CEC2"/>
-    <text x="78.436" y="1110.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">03</text>
-    <text x="135.2" y="1113.6" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="87.08" lengthAdjust="spacingAndGlyphs">Color</text>
-    <text x="1003.052" y="1107.911" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="23" font-weight="500" letter-spacing="0" fill="#534F60" textLength="518.236" lengthAdjust="spacingAndGlyphs">Choose the row that matches the background.</text>
-    <text x="262.38" y="1180.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="600" letter-spacing="1.7" fill="#534F60" textLength="135.3" lengthAdjust="spacingAndGlyphs">BACKGROUND</text>
-    <rect x="240" y="1208" width="320" height="88" fill="#17132B"/>
-    <text x="263.298" y="1261.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#FFF4DB" textLength="113.4" lengthAdjust="spacingAndGlyphs">#17132B</text>
-    <rect x="240" y="1296" width="320" height="88" fill="#FFF6E8"/>
-    <text x="263.298" y="1349.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#17132B" textLength="113.4" lengthAdjust="spacingAndGlyphs">#FFF6E8</text>
-    <text x="582.46" y="1180.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="600" letter-spacing="1.7" fill="#534F60" textLength="121.6" lengthAdjust="spacingAndGlyphs">UNCHANGED</text>
-    <rect x="560" y="1208" width="320" height="88" fill="#FFF4DB"/>
-    <text x="583.298" y="1261.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#17132B" textLength="113.4" lengthAdjust="spacingAndGlyphs">#FFF4DB</text>
-    <rect x="560" y="1296" width="320" height="88" fill="#172135"/>
-    <text x="583.298" y="1349.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#FFF4DB" textLength="113.4" lengthAdjust="spacingAndGlyphs">#172135</text>
-    <text x="902.42" y="1180.31" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="600" letter-spacing="1.7" fill="#534F60" textLength="94.2" lengthAdjust="spacingAndGlyphs">DELETED</text>
-    <rect x="880" y="1208" width="320" height="88" fill="#FF5563"/>
-    <text x="903.298" y="1261.72" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#17132B" textLength="113.4" lengthAdjust="spacingAndGlyphs">#FF5563</text>
-    <rect x="880" y="1296" width="320" height="88" fill="#E84331"/>
-    <text x="903.298" y="1349.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#17132B" textLength="113.4" lengthAdjust="spacingAndGlyphs">#E84331</text>
-    <text x="1223.22" y="1180.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="600" letter-spacing="1.7" fill="#534F60" textLength="66.8" lengthAdjust="spacingAndGlyphs">ADDED</text>
-    <rect x="1200" y="1208" width="320" height="88" fill="#69F29D"/>
-    <text x="1223.298" y="1261.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#17132B" textLength="113.4" lengthAdjust="spacingAndGlyphs">#69F29D</text>
-    <rect x="1200" y="1296" width="320" height="88" fill="#008261"/>
-    <text x="1223.298" y="1349.855" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="700" letter-spacing="0" fill="#FFF4DB" textLength="113.4" lengthAdjust="spacingAndGlyphs">#008261</text>
-    <rect x="241" y="1297" width="318" height="86" fill="none" stroke="#D8CEC2" stroke-width="2"/>
-    <text x="78.804" y="1260.918" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="0" fill="#172135" textLength="57.304" lengthAdjust="spacingAndGlyphs">Dark</text>
-    <text x="78.284" y="1346.682" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="0" fill="#172135" textLength="65.104" lengthAdjust="spacingAndGlyphs">Light</text>
+    <rect x="80" y="1034" width="1440" height="1.8" fill="#D8CEC2" />
+    <text
+      x="78.436"
+      y="1110.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >03</text>
+    <text
+      x="135.2"
+      y="1113.6"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="87.08"
+      lengthAdjust="spacingAndGlyphs"
+    >Color</text>
+    <text
+      x="1003.052"
+      y="1107.911"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="23"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="518.236"
+      lengthAdjust="spacingAndGlyphs"
+    >Choose the row that matches the background.</text>
+    <text
+      x="262.38"
+      y="1180.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="600"
+      letter-spacing="1.7"
+      fill="#534F60"
+      textLength="135.3"
+      lengthAdjust="spacingAndGlyphs"
+    >BACKGROUND</text>
+    <rect x="240" y="1208" width="320" height="88" fill="#17132B" />
+    <text
+      x="263.298"
+      y="1261.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#FFF4DB"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#17132B</text>
+    <rect x="240" y="1296" width="320" height="88" fill="#FFF6E8" />
+    <text
+      x="263.298"
+      y="1349.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#17132B"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#FFF6E8</text>
+    <text
+      x="582.46"
+      y="1180.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="600"
+      letter-spacing="1.7"
+      fill="#534F60"
+      textLength="121.6"
+      lengthAdjust="spacingAndGlyphs"
+    >UNCHANGED</text>
+    <rect x="560" y="1208" width="320" height="88" fill="#FFF4DB" />
+    <text
+      x="583.298"
+      y="1261.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#17132B"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#FFF4DB</text>
+    <rect x="560" y="1296" width="320" height="88" fill="#172135" />
+    <text
+      x="583.298"
+      y="1349.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#FFF4DB"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#172135</text>
+    <text
+      x="902.42"
+      y="1180.31"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="600"
+      letter-spacing="1.7"
+      fill="#534F60"
+      textLength="94.2"
+      lengthAdjust="spacingAndGlyphs"
+    >DELETED</text>
+    <rect x="880" y="1208" width="320" height="88" fill="#FF5563" />
+    <text
+      x="903.298"
+      y="1261.72"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#17132B"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#FF5563</text>
+    <rect x="880" y="1296" width="320" height="88" fill="#E84331" />
+    <text
+      x="903.298"
+      y="1349.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#17132B"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#E84331</text>
+    <text
+      x="1223.22"
+      y="1180.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="600"
+      letter-spacing="1.7"
+      fill="#534F60"
+      textLength="66.8"
+      lengthAdjust="spacingAndGlyphs"
+    >ADDED</text>
+    <rect x="1200" y="1208" width="320" height="88" fill="#69F29D" />
+    <text
+      x="1223.298"
+      y="1261.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#17132B"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#69F29D</text>
+    <rect x="1200" y="1296" width="320" height="88" fill="#008261" />
+    <text
+      x="1223.298"
+      y="1349.855"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="27"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#FFF4DB"
+      textLength="113.4"
+      lengthAdjust="spacingAndGlyphs"
+    >#008261</text>
+    <rect
+      x="241"
+      y="1297"
+      width="318"
+      height="86"
+      fill="none"
+      stroke="#D8CEC2"
+      stroke-width="2"
+    />
+    <text
+      x="78.804"
+      y="1260.918"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="26"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#172135"
+      textLength="57.304"
+      lengthAdjust="spacingAndGlyphs"
+    >Dark</text>
+    <text
+      x="78.284"
+      y="1346.682"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="26"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#172135"
+      textLength="65.104"
+      lengthAdjust="spacingAndGlyphs"
+    >Light</text>
   </g>
   <g id="type-and-edit">
-    <rect x="80" y="1438" width="1440" height="1.8" fill="#D8CEC2"/>
-    <rect x="895" y="1495" width="2" height="212" fill="#D8CEC2"/>
-    <text x="78.436" y="1514.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">04</text>
-    <text x="136.136" y="1514" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="201.384" lengthAdjust="spacingAndGlyphs">Typography</text>
-    <text x="958.436" y="1514.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">05</text>
-    <text x="1016.136" y="1517.6" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="135.992" lengthAdjust="spacingAndGlyphs">The edit</text>
-    <text x="78.237" y="1599.051" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="43" font-weight="500" letter-spacing="-1.1" fill="#172135" textLength="286.639" lengthAdjust="spacingAndGlyphs">Space Grotesk</text>
-    <text x="691.554" y="1595.825" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="21" font-weight="500" letter-spacing="0" fill="#534F60" textLength="126" lengthAdjust="spacingAndGlyphs">Copy / 500</text>
-    <text x="78.81" y="1664.545" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="35" font-weight="600" letter-spacing="-0.4" fill="#172135" textLength="288.8" lengthAdjust="spacingAndGlyphs">JetBrains Mono</text>
-    <text x="691.554" y="1659.56" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="21" font-weight="500" letter-spacing="0" fill="#534F60" textLength="126" lengthAdjust="spacingAndGlyphs">Code / 600</text>
-    <text x="79.4" y="1721" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="-0.2" fill="#534F60" textLength="631.424" lengthAdjust="spacingAndGlyphs">The logo is drawn on a grid. Use the artwork, not a font.</text>
-    <path fill="#E84331" d="M962 1616h30v10h-30Z"/>
+    <rect x="80" y="1438" width="1440" height="1.8" fill="#D8CEC2" />
+    <rect x="895" y="1495" width="2" height="212" fill="#D8CEC2" />
+    <text
+      x="78.436"
+      y="1514.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >04</text>
+    <text
+      x="136.136"
+      y="1514"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="201.384"
+      lengthAdjust="spacingAndGlyphs"
+    >Typography</text>
+    <text
+      x="958.436"
+      y="1514.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >05</text>
+    <text
+      x="1016.136"
+      y="1517.6"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="135.992"
+      lengthAdjust="spacingAndGlyphs"
+    >The edit</text>
+    <text
+      x="78.237"
+      y="1599.051"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="43"
+      font-weight="500"
+      letter-spacing="-1.1"
+      fill="#172135"
+      textLength="286.639"
+      lengthAdjust="spacingAndGlyphs"
+    >Space Grotesk</text>
+    <text
+      x="691.554"
+      y="1595.825"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="21"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="126"
+      lengthAdjust="spacingAndGlyphs"
+    >Copy / 500</text>
+    <text
+      x="78.81"
+      y="1664.545"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="35"
+      font-weight="600"
+      letter-spacing="-0.4"
+      fill="#172135"
+      textLength="288.8"
+      lengthAdjust="spacingAndGlyphs"
+    >JetBrains Mono</text>
+    <text
+      x="691.554"
+      y="1659.56"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="21"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="126"
+      lengthAdjust="spacingAndGlyphs"
+    >Code / 600</text>
+    <text
+      x="79.4"
+      y="1721"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="24"
+      font-weight="500"
+      letter-spacing="-0.2"
+      fill="#534F60"
+      textLength="631.424"
+      lengthAdjust="spacingAndGlyphs"
+    >The logo is drawn on a grid. Use the artwork, not a font.</text>
+    <path fill="#E84331" d="M962 1616h30v10h-30Z" />
     <g transform="translate(1012 1591) scale(5)">
-      <path fill="#E84331" d="M6 0H9V12H1V11H0V5H1V4H6ZM3 6V10H6V6ZM13 0H16V3H13ZM11 4H16V10H18V12H11V10H13V6H11ZM21 4H22V1H23V0H29V2H25V4H28V6H25V12H22V6H21ZM32 11H40V12H32Z" fill-rule="evenodd"/>
+      <path
+        fill="#E84331"
+        d="M6 0H9V12H1V11H0V5H1V4H6ZM3 6V10H6V6ZM13 0H16V3H13ZM11 4H16V10H18V12H11V10H13V6H11ZM21 4H22V1H23V0H29V2H25V4H28V6H25V12H22V6H21ZM32 11H40V12H32Z"
+        fill-rule="evenodd"
+      />
     </g>
-    <path fill="#008261" d="M1278 1606h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
+    <path
+      fill="#008261"
+      d="M1278 1606h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+    />
     <g transform="translate(1320 1591) scale(5)">
-      <path fill="#008261" d="M7 0H10V12H3V11H2V10H1V6H2V5H3V4H7ZM4 6V10H7V6ZM14 0H17V3H14ZM12 4H17V10H19V12H12V10H14V6H12ZM22 4H23V2H24V1H25V0H29V2H27V3H26V4H29V6H26V12H23V6H22ZM32 4H33V1H34V0H40V2H36V4H39V6H36V12H33V6H32Z" fill-rule="evenodd"/>
+      <path
+        fill="#008261"
+        d="M7 0H10V12H3V11H2V10H1V6H2V5H3V4H7ZM4 6V10H7V6ZM14 0H17V3H14ZM12 4H17V10H19V12H12V10H14V6H12ZM22 4H23V2H24V1H25V0H29V2H27V3H26V4H29V6H26V12H23V6H22ZM32 4H33V1H34V0H40V2H36V4H39V6H36V12H33V6H32Z"
+        fill-rule="evenodd"
+      />
     </g>
-    <text x="959.4" y="1721" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="-0.2" fill="#534F60" textLength="402.432" lengthAdjust="spacingAndGlyphs">The new f replaces the underscore.</text>
+    <text
+      x="959.4"
+      y="1721"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="24"
+      font-weight="500"
+      letter-spacing="-0.2"
+      fill="#534F60"
+      textLength="402.432"
+      lengthAdjust="spacingAndGlyphs"
+    >The new f replaces the underscore.</text>
   </g>
   <g id="socials">
-    <rect x="80" y="1768" width="1440" height="1.8" fill="#D8CEC2"/>
-    <text x="78.436" y="1841.395" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="23" font-weight="700" letter-spacing="0" fill="#008261" textLength="27.6" lengthAdjust="spacingAndGlyphs">06</text>
-    <text x="135.776" y="1841.252" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1" fill="#172135" textLength="225.42" lengthAdjust="spacingAndGlyphs">Social images</text>
+    <rect x="80" y="1768" width="1440" height="1.8" fill="#D8CEC2" />
+    <text
+      x="78.436"
+      y="1841.395"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="23"
+      font-weight="700"
+      letter-spacing="0"
+      fill="#008261"
+      textLength="27.6"
+      lengthAdjust="spacingAndGlyphs"
+    >06</text>
+    <text
+      x="135.776"
+      y="1841.252"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="36"
+      font-weight="700"
+      letter-spacing="-1"
+      fill="#172135"
+      textLength="225.42"
+      lengthAdjust="spacingAndGlyphs"
+    >Social images</text>
     <g id="og-dark" transform="translate(80 1886.2) scale(0.38666666666666666)">
-      <rect x="0" y="0" width="1200" height="630" fill="#17132B"/>
+      <rect x="0" y="0" width="1200" height="630" fill="#17132B" />
       <g id="og-dark-removed">
-        <rect x="41" y="56" width="6" height="6" fill="#3E1E35"/>
-        <rect x="94" y="55" width="8" height="8" fill="#61283D"/>
-        <path fill="#6F2C40" d="M32 119h24v8h-24Z"/>
-        <rect x="148" y="119" width="8" height="8" fill="#61283D"/>
-        <rect x="40" y="183" width="8" height="8" fill="#61283D"/>
-        <path fill="#9E394B" d="M86 183h24v8h-24Z"/>
-        <path fill="#E34D5C" d="M29 246h30v10h-30Z"/>
-        <path fill="#6F2C40" d="M86 247h24v8h-24Z"/>
-        <rect x="149" y="248" width="6" height="6" fill="#3E1E35"/>
-        <rect x="202" y="247" width="8" height="8" fill="#61283D"/>
-        <path fill="#9E394B" d="M32 311h24v8h-24Z"/>
-        <path fill="#9E394B" d="M86 311h24v8h-24Z"/>
-        <rect x="148" y="311" width="8" height="8" fill="#61283D"/>
-        <rect x="24" y="359" width="40" height="40" fill="#FF5563"/>
-        <path fill="#17132B" d="M32 375h24v8h-24Z"/>
-        <rect x="95" y="376" width="6" height="6" fill="#3E1E35"/>
-        <path fill="#6F2C40" d="M140 375h24v8h-24Z"/>
-        <path fill="#6F2C40" d="M32 439h24v8h-24Z"/>
-        <path fill="#9E394B" d="M86 439h24v8h-24Z"/>
-        <path fill="#E34D5C" d="M137 438h30v10h-30Z"/>
-        <rect x="202" y="439" width="8" height="8" fill="#61283D"/>
-        <rect x="41" y="504" width="6" height="6" fill="#3E1E35"/>
-        <rect x="94" y="503" width="8" height="8" fill="#61283D"/>
-        <path fill="#6F2C40" d="M32 567h24v8h-24Z"/>
-        <rect x="95" y="568" width="6" height="6" fill="#3E1E35"/>
+        <rect x="41" y="56" width="6" height="6" fill="#3E1E35" />
+        <rect x="94" y="55" width="8" height="8" fill="#61283D" />
+        <path fill="#6F2C40" d="M32 119h24v8h-24Z" />
+        <rect x="148" y="119" width="8" height="8" fill="#61283D" />
+        <rect x="40" y="183" width="8" height="8" fill="#61283D" />
+        <path fill="#9E394B" d="M86 183h24v8h-24Z" />
+        <path fill="#E34D5C" d="M29 246h30v10h-30Z" />
+        <path fill="#6F2C40" d="M86 247h24v8h-24Z" />
+        <rect x="149" y="248" width="6" height="6" fill="#3E1E35" />
+        <rect x="202" y="247" width="8" height="8" fill="#61283D" />
+        <path fill="#9E394B" d="M32 311h24v8h-24Z" />
+        <path fill="#9E394B" d="M86 311h24v8h-24Z" />
+        <rect x="148" y="311" width="8" height="8" fill="#61283D" />
+        <rect x="24" y="359" width="40" height="40" fill="#FF5563" />
+        <path fill="#17132B" d="M32 375h24v8h-24Z" />
+        <rect x="95" y="376" width="6" height="6" fill="#3E1E35" />
+        <path fill="#6F2C40" d="M140 375h24v8h-24Z" />
+        <path fill="#6F2C40" d="M32 439h24v8h-24Z" />
+        <path fill="#9E394B" d="M86 439h24v8h-24Z" />
+        <path fill="#E34D5C" d="M137 438h30v10h-30Z" />
+        <rect x="202" y="439" width="8" height="8" fill="#61283D" />
+        <rect x="41" y="504" width="6" height="6" fill="#3E1E35" />
+        <rect x="94" y="503" width="8" height="8" fill="#61283D" />
+        <path fill="#6F2C40" d="M32 567h24v8h-24Z" />
+        <rect x="95" y="568" width="6" height="6" fill="#3E1E35" />
       </g>
       <g id="og-dark-inserted">
-        <rect x="1153" y="568" width="6" height="6" fill="#25393E"/>
-        <rect x="1098" y="567" width="8" height="8" fill="#315A4F"/>
-        <path fill="#366856" d="M1152 495h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1044" y="503" width="8" height="8" fill="#315A4F"/>
-        <rect x="1152" y="439" width="8" height="8" fill="#315A4F"/>
-        <path fill="#47946D" d="M1098 431h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#5FD78F" d="M1151 364h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-        <path fill="#366856" d="M1098 367h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1045" y="376" width="6" height="6" fill="#25393E"/>
-        <rect x="990" y="375" width="8" height="8" fill="#315A4F"/>
-        <path fill="#47946D" d="M1152 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#47946D" d="M1098 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1044" y="311" width="8" height="8" fill="#315A4F"/>
-        <rect x="1136" y="231" width="40" height="40" fill="#69F29D"/>
-        <path fill="#17132B" d="M1152 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1099" y="248" width="6" height="6" fill="#25393E"/>
-        <path fill="#366856" d="M1044 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#366856" d="M1152 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#47946D" d="M1098 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#5FD78F" d="M1043 172h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-        <rect x="990" y="183" width="8" height="8" fill="#315A4F"/>
-        <rect x="1153" y="120" width="6" height="6" fill="#25393E"/>
-        <rect x="1098" y="119" width="8" height="8" fill="#315A4F"/>
-        <path fill="#366856" d="M1152 47h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1099" y="56" width="6" height="6" fill="#25393E"/>
+        <rect x="1153" y="568" width="6" height="6" fill="#25393E" />
+        <rect x="1098" y="567" width="8" height="8" fill="#315A4F" />
+        <path fill="#366856" d="M1152 495h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1044" y="503" width="8" height="8" fill="#315A4F" />
+        <rect x="1152" y="439" width="8" height="8" fill="#315A4F" />
+        <path fill="#47946D" d="M1098 431h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path
+          fill="#5FD78F"
+          d="M1151 364h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+        />
+        <path fill="#366856" d="M1098 367h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1045" y="376" width="6" height="6" fill="#25393E" />
+        <rect x="990" y="375" width="8" height="8" fill="#315A4F" />
+        <path fill="#47946D" d="M1152 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#47946D" d="M1098 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1044" y="311" width="8" height="8" fill="#315A4F" />
+        <rect x="1136" y="231" width="40" height="40" fill="#69F29D" />
+        <path fill="#17132B" d="M1152 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1099" y="248" width="6" height="6" fill="#25393E" />
+        <path fill="#366856" d="M1044 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#366856" d="M1152 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#47946D" d="M1098 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path
+          fill="#5FD78F"
+          d="M1043 172h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+        />
+        <rect x="990" y="183" width="8" height="8" fill="#315A4F" />
+        <rect x="1153" y="120" width="6" height="6" fill="#25393E" />
+        <rect x="1098" y="119" width="8" height="8" fill="#315A4F" />
+        <path fill="#366856" d="M1152 47h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1099" y="56" width="6" height="6" fill="#25393E" />
       </g>
-      <text x="502.024" y="105.775" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="600" letter-spacing="0.2" fill="#FFF4DB" textLength="196.6" lengthAdjust="spacingAndGlyphs">@lukeed/diff</text>
+      <text
+        x="502.024"
+        y="105.775"
+        font-family="'JetBrains Mono', 'Courier New', monospace"
+        font-size="27"
+        font-weight="600"
+        letter-spacing="0.2"
+        fill="#FFF4DB"
+        textLength="196.6"
+        lengthAdjust="spacingAndGlyphs"
+      >@lukeed/diff</text>
       <g id="og-dark-wordmark" transform="translate(272 176) scale(16)">
-        <path fill="#FF5563" d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"/>
-        <path fill="#69F29D" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"/>
-        <path fill="#FFF4DB" d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"/>
+        <path
+          fill="#FF5563"
+          d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"
+        />
+        <path
+          fill="#69F29D"
+          d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"
+        />
+        <path
+          fill="#FFF4DB"
+          d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"
+        />
       </g>
-      <text x="305.139" y="529.252" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.75" fill="#FFF4DB" textLength="589.11" lengthAdjust="spacingAndGlyphs">Fast, small text diffs for JavaScript.</text>
+      <text
+        x="305.139"
+        y="529.252"
+        font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+        font-size="36"
+        font-weight="500"
+        letter-spacing="-0.75"
+        fill="#FFF4DB"
+        textLength="589.11"
+        lengthAdjust="spacingAndGlyphs"
+      >Fast, small text diffs for JavaScript.</text>
     </g>
-    <text x="78.95" y="2170.397" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.2" fill="#172135" textLength="180.319" lengthAdjust="spacingAndGlyphs">Open Graph / Dark</text>
-    <text x="425.48" y="2172.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="120" lengthAdjust="spacingAndGlyphs">1200 × 630</text>
-    <g id="og-light" transform="translate(568 1886.2) scale(0.38666666666666666)">
-      <rect x="0" y="0" width="1200" height="630" fill="#FFF6E8"/>
+    <text
+      x="78.95"
+      y="2170.397"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="21"
+      font-weight="700"
+      letter-spacing="-0.2"
+      fill="#172135"
+      textLength="180.319"
+      lengthAdjust="spacingAndGlyphs"
+    >Open Graph / Dark</text>
+    <text
+      x="425.48"
+      y="2172.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="120"
+      lengthAdjust="spacingAndGlyphs"
+    >1200 × 630</text>
+    <g
+      id="og-light"
+      transform="translate(568 1886.2) scale(0.38666666666666666)"
+    >
+      <rect x="0" y="0" width="1200" height="630" fill="#FFF6E8" />
       <g id="og-light-removed">
-        <rect x="41" y="56" width="6" height="6" fill="#FBD8C9"/>
-        <rect x="94" y="55" width="8" height="8" fill="#F8BDAD"/>
-        <path fill="#F6B2A2" d="M32 119h24v8h-24Z"/>
-        <rect x="148" y="119" width="8" height="8" fill="#F8BDAD"/>
-        <rect x="40" y="183" width="8" height="8" fill="#F8BDAD"/>
-        <path fill="#F28E7E" d="M86 183h24v8h-24Z"/>
-        <path fill="#EB5847" d="M29 246h30v10h-30Z"/>
-        <path fill="#F6B2A2" d="M86 247h24v8h-24Z"/>
-        <rect x="149" y="248" width="6" height="6" fill="#FBD8C9"/>
-        <rect x="202" y="247" width="8" height="8" fill="#F8BDAD"/>
-        <path fill="#F28E7E" d="M32 311h24v8h-24Z"/>
-        <path fill="#F28E7E" d="M86 311h24v8h-24Z"/>
-        <rect x="148" y="311" width="8" height="8" fill="#F8BDAD"/>
-        <rect x="24" y="359" width="40" height="40" fill="#E84331"/>
-        <path fill="#FFF6E8" d="M32 375h24v8h-24Z"/>
-        <rect x="95" y="376" width="6" height="6" fill="#FBD8C9"/>
-        <path fill="#F6B2A2" d="M140 375h24v8h-24Z"/>
-        <path fill="#F6B2A2" d="M32 439h24v8h-24Z"/>
-        <path fill="#F28E7E" d="M86 439h24v8h-24Z"/>
-        <path fill="#EB5847" d="M137 438h30v10h-30Z"/>
-        <rect x="202" y="439" width="8" height="8" fill="#F8BDAD"/>
-        <rect x="41" y="504" width="6" height="6" fill="#FBD8C9"/>
-        <rect x="94" y="503" width="8" height="8" fill="#F8BDAD"/>
-        <path fill="#F6B2A2" d="M32 567h24v8h-24Z"/>
-        <rect x="95" y="568" width="6" height="6" fill="#FBD8C9"/>
+        <rect x="41" y="56" width="6" height="6" fill="#FBD8C9" />
+        <rect x="94" y="55" width="8" height="8" fill="#F8BDAD" />
+        <path fill="#F6B2A2" d="M32 119h24v8h-24Z" />
+        <rect x="148" y="119" width="8" height="8" fill="#F8BDAD" />
+        <rect x="40" y="183" width="8" height="8" fill="#F8BDAD" />
+        <path fill="#F28E7E" d="M86 183h24v8h-24Z" />
+        <path fill="#EB5847" d="M29 246h30v10h-30Z" />
+        <path fill="#F6B2A2" d="M86 247h24v8h-24Z" />
+        <rect x="149" y="248" width="6" height="6" fill="#FBD8C9" />
+        <rect x="202" y="247" width="8" height="8" fill="#F8BDAD" />
+        <path fill="#F28E7E" d="M32 311h24v8h-24Z" />
+        <path fill="#F28E7E" d="M86 311h24v8h-24Z" />
+        <rect x="148" y="311" width="8" height="8" fill="#F8BDAD" />
+        <rect x="24" y="359" width="40" height="40" fill="#E84331" />
+        <path fill="#FFF6E8" d="M32 375h24v8h-24Z" />
+        <rect x="95" y="376" width="6" height="6" fill="#FBD8C9" />
+        <path fill="#F6B2A2" d="M140 375h24v8h-24Z" />
+        <path fill="#F6B2A2" d="M32 439h24v8h-24Z" />
+        <path fill="#F28E7E" d="M86 439h24v8h-24Z" />
+        <path fill="#EB5847" d="M137 438h30v10h-30Z" />
+        <rect x="202" y="439" width="8" height="8" fill="#F8BDAD" />
+        <rect x="41" y="504" width="6" height="6" fill="#FBD8C9" />
+        <rect x="94" y="503" width="8" height="8" fill="#F8BDAD" />
+        <path fill="#F6B2A2" d="M32 567h24v8h-24Z" />
+        <rect x="95" y="568" width="6" height="6" fill="#FBD8C9" />
       </g>
       <g id="og-light-inserted">
-        <rect x="1153" y="568" width="6" height="6" fill="#D4E2D1"/>
-        <rect x="1098" y="567" width="8" height="8" fill="#ADD1BD"/>
-        <path fill="#9ECAB5" d="M1152 495h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1044" y="503" width="8" height="8" fill="#ADD1BD"/>
-        <rect x="1152" y="439" width="8" height="8" fill="#ADD1BD"/>
-        <path fill="#6BB39A" d="M1098 431h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#1F9071" d="M1151 364h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-        <path fill="#9ECAB5" d="M1098 367h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1045" y="376" width="6" height="6" fill="#D4E2D1"/>
-        <rect x="990" y="375" width="8" height="8" fill="#ADD1BD"/>
-        <path fill="#6BB39A" d="M1152 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#6BB39A" d="M1098 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1044" y="311" width="8" height="8" fill="#ADD1BD"/>
-        <rect x="1136" y="231" width="40" height="40" fill="#008261"/>
-        <path fill="#FFF6E8" d="M1152 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1099" y="248" width="6" height="6" fill="#D4E2D1"/>
-        <path fill="#9ECAB5" d="M1044 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#9ECAB5" d="M1152 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#6BB39A" d="M1098 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <path fill="#1F9071" d="M1043 172h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-        <rect x="990" y="183" width="8" height="8" fill="#ADD1BD"/>
-        <rect x="1153" y="120" width="6" height="6" fill="#D4E2D1"/>
-        <rect x="1098" y="119" width="8" height="8" fill="#ADD1BD"/>
-        <path fill="#9ECAB5" d="M1152 47h8v8h8v8h-8v8h-8v-8h-8v-8h8Z"/>
-        <rect x="1099" y="56" width="6" height="6" fill="#D4E2D1"/>
+        <rect x="1153" y="568" width="6" height="6" fill="#D4E2D1" />
+        <rect x="1098" y="567" width="8" height="8" fill="#ADD1BD" />
+        <path fill="#9ECAB5" d="M1152 495h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1044" y="503" width="8" height="8" fill="#ADD1BD" />
+        <rect x="1152" y="439" width="8" height="8" fill="#ADD1BD" />
+        <path fill="#6BB39A" d="M1098 431h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path
+          fill="#1F9071"
+          d="M1151 364h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+        />
+        <path fill="#9ECAB5" d="M1098 367h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1045" y="376" width="6" height="6" fill="#D4E2D1" />
+        <rect x="990" y="375" width="8" height="8" fill="#ADD1BD" />
+        <path fill="#6BB39A" d="M1152 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#6BB39A" d="M1098 303h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1044" y="311" width="8" height="8" fill="#ADD1BD" />
+        <rect x="1136" y="231" width="40" height="40" fill="#008261" />
+        <path fill="#FFF6E8" d="M1152 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1099" y="248" width="6" height="6" fill="#D4E2D1" />
+        <path fill="#9ECAB5" d="M1044 239h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#9ECAB5" d="M1152 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path fill="#6BB39A" d="M1098 175h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <path
+          fill="#1F9071"
+          d="M1043 172h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+        />
+        <rect x="990" y="183" width="8" height="8" fill="#ADD1BD" />
+        <rect x="1153" y="120" width="6" height="6" fill="#D4E2D1" />
+        <rect x="1098" y="119" width="8" height="8" fill="#ADD1BD" />
+        <path fill="#9ECAB5" d="M1152 47h8v8h8v8h-8v8h-8v-8h-8v-8h8Z" />
+        <rect x="1099" y="56" width="6" height="6" fill="#D4E2D1" />
       </g>
-      <text x="502.024" y="105.775" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="27" font-weight="600" letter-spacing="0.2" fill="#172135" textLength="196.6" lengthAdjust="spacingAndGlyphs">@lukeed/diff</text>
+      <text
+        x="502.024"
+        y="105.775"
+        font-family="'JetBrains Mono', 'Courier New', monospace"
+        font-size="27"
+        font-weight="600"
+        letter-spacing="0.2"
+        fill="#172135"
+        textLength="196.6"
+        lengthAdjust="spacingAndGlyphs"
+      >@lukeed/diff</text>
       <g id="og-light-wordmark" transform="translate(272 176) scale(16)">
-        <path fill="#E84331" d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"/>
-        <path fill="#008261" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"/>
-        <path fill="#172135" d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"/>
+        <path
+          fill="#E84331"
+          d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"
+        />
+        <path
+          fill="#008261"
+          d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"
+        />
+        <path
+          fill="#172135"
+          d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"
+        />
       </g>
-      <text x="305.139" y="529.252" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.75" fill="#172135" textLength="589.11" lengthAdjust="spacingAndGlyphs">Fast, small text diffs for JavaScript.</text>
+      <text
+        x="305.139"
+        y="529.252"
+        font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+        font-size="36"
+        font-weight="500"
+        letter-spacing="-0.75"
+        fill="#172135"
+        textLength="589.11"
+        lengthAdjust="spacingAndGlyphs"
+      >Fast, small text diffs for JavaScript.</text>
     </g>
-    <rect x="568" y="1886.2" width="464" height="243.6" fill="none" stroke="#D8CEC2" stroke-width="2"/>
-    <text x="566.95" y="2170.397" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.2" fill="#172135" textLength="186.419" lengthAdjust="spacingAndGlyphs">Open Graph / Light</text>
-    <text x="913.48" y="2172.3" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="120" lengthAdjust="spacingAndGlyphs">1200 × 630</text>
+    <rect
+      x="568"
+      y="1886.2"
+      width="464"
+      height="243.6"
+      fill="none"
+      stroke="#D8CEC2"
+      stroke-width="2"
+    />
+    <text
+      x="566.95"
+      y="2170.397"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="21"
+      font-weight="700"
+      letter-spacing="-0.2"
+      fill="#172135"
+      textLength="186.419"
+      lengthAdjust="spacingAndGlyphs"
+    >Open Graph / Light</text>
+    <text
+      x="913.48"
+      y="2172.3"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="120"
+      lengthAdjust="spacingAndGlyphs"
+    >1200 × 630</text>
     <g id="github-social" transform="translate(1056 1892) scale(0.3625)">
-      <rect x="0" y="0" width="1280" height="640" fill="#17132B"/>
-      <text x="86.992" y="137.1" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="28" font-weight="600" letter-spacing="0" fill="#FFF4DB" textLength="201.6" lengthAdjust="spacingAndGlyphs">@lukeed/diff</text>
+      <rect x="0" y="0" width="1280" height="640" fill="#17132B" />
+      <text
+        x="86.992"
+        y="137.1"
+        font-family="'JetBrains Mono', 'Courier New', monospace"
+        font-size="28"
+        font-weight="600"
+        letter-spacing="0"
+        fill="#FFF4DB"
+        textLength="201.6"
+        lengthAdjust="spacingAndGlyphs"
+      >@lukeed/diff</text>
       <g id="github-social-wordmark" transform="translate(88 212) scale(12)">
-        <path fill="#FF5563" d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"/>
-        <path fill="#69F29D" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"/>
-        <path fill="#FFF4DB" d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"/>
+        <path
+          fill="#FF5563"
+          d="M6 1H7V5H6ZM13 1H14V4H13ZM23 1H25V2H24V3H23V5H22V2H23ZM1 5H3V6H2V7H1V11H2V12H3V13H1V12H0V6H1ZM11 5H12V7H11ZM21 5H22V7H21ZM6 7H7V11H6ZM13 7H14V11H13ZM22 7H23V13H22ZM11 11H12V13H11ZM31 15H41V16H31Z"
+        />
+        <path
+          fill="#69F29D"
+          d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM9 1H10V13H9ZM16 1H17V4H16ZM25 3H27V4H26V5H25ZM16 5H17V11H16ZM28 5H29V7H28ZM3 7H4V11H3ZM25 7H26V13H25ZM18 11H19V13H18Z"
+        />
+        <path
+          fill="#FFF4DB"
+          d="M7 1H9V13H3V12H2V11H1V7H2V6H3V5H7ZM14 1H16V4H14ZM25 1H29V3H25V5H28V7H25V13H23V7H22V5H23V3H24V2H25ZM12 5H16V11H18V13H12V11H14V7H12ZM4 7H3V11H7V7Z"
+        />
       </g>
-      <text x="84.788" y="511.408" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="44" font-weight="500" letter-spacing="-1.25" fill="#FFF4DB" textLength="414.7" lengthAdjust="spacingAndGlyphs">Fast, small text diffs.</text>
+      <text
+        x="84.788"
+        y="511.408"
+        font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+        font-size="44"
+        font-weight="500"
+        letter-spacing="-1.25"
+        fill="#FFF4DB"
+        textLength="414.7"
+        lengthAdjust="spacingAndGlyphs"
+      >Fast, small text diffs.</text>
       <g id="github-social-word-comparison">
-        <rect x="762" y="100" width="136" height="16" fill="#332E40"/>
-        <rect x="917" y="100" width="92" height="16" fill="#332E40"/>
-        <rect x="1028" y="100" width="127" height="16" fill="#332E40"/>
-        <rect x="762" y="158" width="92" height="16" fill="#4F4955"/>
-        <rect x="873" y="158" width="202" height="16" fill="#4F4955"/>
-        <rect x="672" y="216" width="608" height="98" fill="#331B32"/>
-        <path fill="#FF5563" d="M701 260h30v10h-30Z"/>
-        <text x="759.942" y="279" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="500" letter-spacing="0" fill="#FFF4DB" textLength="75.6" lengthAdjust="spacingAndGlyphs">the</text>
-        <text x="859.986" y="279" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="700" letter-spacing="0" fill="#FF5563" textLength="100.8" lengthAdjust="spacingAndGlyphs">slow</text>
-        <text x="986.406" y="279" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="500" letter-spacing="0" fill="#FFF4DB" textLength="75.6" lengthAdjust="spacingAndGlyphs">fox</text>
-        <rect x="672" y="326" width="608" height="98" fill="#212E39"/>
-        <path fill="#69F29D" d="M711 360h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"/>
-        <text x="759.942" y="389" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="500" letter-spacing="0" fill="#FFF4DB" textLength="75.6" lengthAdjust="spacingAndGlyphs">the</text>
-        <text x="859.776" y="389" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="700" letter-spacing="0" fill="#69F29D" textLength="126" lengthAdjust="spacingAndGlyphs">quick</text>
-        <text x="1011.606" y="389" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="42" font-weight="500" letter-spacing="0" fill="#FFF4DB" textLength="75.6" lengthAdjust="spacingAndGlyphs">fox</text>
-        <rect x="762" y="466" width="165" height="16" fill="#4F4955"/>
-        <rect x="946" y="466" width="107" height="16" fill="#4F4955"/>
-        <rect x="1072" y="466" width="61" height="16" fill="#4F4955"/>
-        <rect x="762" y="524" width="89" height="16" fill="#332E40"/>
-        <rect x="870" y="524" width="143" height="16" fill="#332E40"/>
+        <rect x="762" y="100" width="136" height="16" fill="#332E40" />
+        <rect x="917" y="100" width="92" height="16" fill="#332E40" />
+        <rect x="1028" y="100" width="127" height="16" fill="#332E40" />
+        <rect x="762" y="158" width="92" height="16" fill="#4F4955" />
+        <rect x="873" y="158" width="202" height="16" fill="#4F4955" />
+        <rect x="672" y="216" width="608" height="98" fill="#331B32" />
+        <path fill="#FF5563" d="M701 260h30v10h-30Z" />
+        <text
+          x="759.942"
+          y="279"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="500"
+          letter-spacing="0"
+          fill="#FFF4DB"
+          textLength="75.6"
+          lengthAdjust="spacingAndGlyphs"
+        >the</text>
+        <text
+          x="859.986"
+          y="279"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="700"
+          letter-spacing="0"
+          fill="#FF5563"
+          textLength="100.8"
+          lengthAdjust="spacingAndGlyphs"
+        >slow</text>
+        <text
+          x="986.406"
+          y="279"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="500"
+          letter-spacing="0"
+          fill="#FFF4DB"
+          textLength="75.6"
+          lengthAdjust="spacingAndGlyphs"
+        >fox</text>
+        <rect x="672" y="326" width="608" height="98" fill="#212E39" />
+        <path
+          fill="#69F29D"
+          d="M711 360h10v10h10v10h-10v10h-10v-10h-10v-10h10Z"
+        />
+        <text
+          x="759.942"
+          y="389"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="500"
+          letter-spacing="0"
+          fill="#FFF4DB"
+          textLength="75.6"
+          lengthAdjust="spacingAndGlyphs"
+        >the</text>
+        <text
+          x="859.776"
+          y="389"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="700"
+          letter-spacing="0"
+          fill="#69F29D"
+          textLength="126"
+          lengthAdjust="spacingAndGlyphs"
+        >quick</text>
+        <text
+          x="1011.606"
+          y="389"
+          font-family="'JetBrains Mono', 'Courier New', monospace"
+          font-size="42"
+          font-weight="500"
+          letter-spacing="0"
+          fill="#FFF4DB"
+          textLength="75.6"
+          lengthAdjust="spacingAndGlyphs"
+        >fox</text>
+        <rect x="762" y="466" width="165" height="16" fill="#4F4955" />
+        <rect x="946" y="466" width="107" height="16" fill="#4F4955" />
+        <rect x="1072" y="466" width="61" height="16" fill="#4F4955" />
+        <rect x="762" y="524" width="89" height="16" fill="#332E40" />
+        <rect x="870" y="524" width="143" height="16" fill="#332E40" />
       </g>
     </g>
-    <text x="1054.95" y="2172.35" font-family="'Space Grotesk', Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.2" fill="#172135" textLength="68.174" lengthAdjust="spacingAndGlyphs">GitHub</text>
-    <text x="1401.48" y="2172.31" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#534F60" textLength="120" lengthAdjust="spacingAndGlyphs">1280 × 640</text>
-    <rect x="0" y="2202" width="1600" height="62" fill="#17132B"/>
-    <text x="78.4" y="2239.5" font-family="'JetBrains Mono', 'Courier New', monospace" font-size="20" font-weight="500" letter-spacing="0" fill="#FFF4DB" textLength="264" lengthAdjust="spacingAndGlyphs">github.com/lukeed/diff</text>
+    <text
+      x="1054.95"
+      y="2172.35"
+      font-family="'Space Grotesk', Helvetica, Arial, sans-serif"
+      font-size="21"
+      font-weight="700"
+      letter-spacing="-0.2"
+      fill="#172135"
+      textLength="68.174"
+      lengthAdjust="spacingAndGlyphs"
+    >GitHub</text>
+    <text
+      x="1401.48"
+      y="2172.31"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#534F60"
+      textLength="120"
+      lengthAdjust="spacingAndGlyphs"
+    >1280 × 640</text>
+    <rect x="0" y="2202" width="1600" height="62" fill="#17132B" />
+    <text
+      x="78.4"
+      y="2239.5"
+      font-family="'JetBrains Mono', 'Courier New', monospace"
+      font-size="20"
+      font-weight="500"
+      letter-spacing="0"
+      fill="#FFF4DB"
+      textLength="264"
+      lengthAdjust="spacingAndGlyphs"
+    >github.com/lukeed/diff</text>
     <g transform="translate(1438 2217) scale(2)">
-      <path fill="#FFF4DB" d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM6 1H10V13H1V12H0V6H1V5H6ZM13 1H17V4H13ZM23 1H29V3H27V4H26V5H29V7H26V13H22V7H21V5H22V2H23ZM11 5H17V11H19V13H11V11H13V7H11ZM5 7H4V11H6V7ZM31 15H41V16H31Z"/>
+      <path
+        fill="#FFF4DB"
+        d="M31 0H41V14H31ZM35 1H34V2H33V5H32V7H33V13H36V7H39V5H36V3H40V1ZM6 1H10V13H1V12H0V6H1V5H6ZM13 1H17V4H13ZM23 1H29V3H27V4H26V5H29V7H26V13H22V7H21V5H22V2H23ZM11 5H17V11H19V13H11V11H13V7H11ZM5 7H4V11H6V7ZM31 15H41V16H31Z"
+      />
     </g>
   </g>
 </svg>
