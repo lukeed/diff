@@ -1,3 +1,5 @@
+import * as tokens from "./tokens";
+
 type Env = {
   needMin: boolean;
   mxcost: number;
@@ -528,15 +530,30 @@ export function greedyChars(
       x += lo;
       let y = x - k;
       // Most diagonals fail immediately. Only probe blocks once a run looks long.
-      let probe = x + 24;
-      while (x < endA && y < endB && a.charCodeAt(x) === b.charCodeAt(y)) {
-        x++;
-        y++;
-        if (x === probe && x + 512 <= endA && y + 512 <= endB) {
-          let skip = blocks(a, b, x, y, Math.min(endA - x, endB - y));
-          x += skip;
-          y += skip;
+      if (x < endA && y < endB && a.charCodeAt(x) === b.charCodeAt(y)) {
+        if (
+          tokens.isLow(a.charCodeAt(x)) &&
+          (tokens.isHigh(a.charCodeAt(x - 1)) ||
+            tokens.isHigh(b.charCodeAt(y - 1)))
+        ) {
+          trace[base + p] = x - lo;
+          continue;
         }
+        let probe = x + 24;
+        do {
+          x++;
+          y++;
+          if (x === probe && x + 512 <= endA && y + 512 <= endB) {
+            let skip = blocks(a, b, x, y, Math.min(endA - x, endB - y));
+            x += skip;
+            y += skip;
+          }
+        } while (x < endA && y < endB && a.charCodeAt(x) === b.charCodeAt(y));
+        if (
+          tokens.isHigh(a.charCodeAt(x - 1)) &&
+          (tokens.isLow(a.charCodeAt(x)) || tokens.isLow(b.charCodeAt(y)))
+        )
+          (x--, y--);
       }
       trace[base + p] = x - lo;
       if (x === endA && y === endB)

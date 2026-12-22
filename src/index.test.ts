@@ -31,14 +31,14 @@ function wellFormed(changes: Change[]): void {
   }
 }
 
-function lcs(a: string[], b: string[]): number {
+function lcs(a: string[], b: string[], weighted = false): number {
   let prev = new Int32Array(b.length + 1);
   let curr = new Int32Array(b.length + 1);
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
       curr[j] =
         a[i - 1] === b[j - 1]
-          ? prev[j - 1]! + 1
+          ? prev[j - 1]! + (weighted ? a[i - 1]!.length : 1)
           : Math.max(prev[j]!, curr[j - 1]!);
     }
     [prev, curr] = [curr, prev];
@@ -136,18 +136,78 @@ describe("chars", () => {
     }
   });
 
-  test("random surrogate pairs stay whole", () => {
+  test("counts both units of a matching pair", () => {
+    for (let minimal of MODES) {
+      for (let [a, b] of [
+        ["😀😁", "😁😀"],
+        ["🐀𐀀", "𐀀🐀"],
+      ] as const) {
+        let out = diff.chars(a, b, { minimal });
+        expect(cost(out, charsOf)).toBe(4);
+        expect(source(out)).toBe(a);
+        expect(target(out)).toBe(b);
+      }
+      expect(diff.chars("a😀", "😀a", { minimal })).toEqual([
+        [-1, "a"],
+        [0, "😀"],
+        [1, "a"],
+      ]);
+    }
+  });
+
+  test("never matches a lone surrogate inside a pair", () => {
+    for (let half of ["\ud83d", "\ude00"]) {
+      expect(diff.chars(half, "😀")).toEqual([
+        [-1, half],
+        [1, "😀"],
+      ]);
+      expect(diff.chars("😀", half)).toEqual([
+        [-1, "😀"],
+        [1, half],
+      ]);
+      expect(diff.chars(half, "😀" + half + "!")).toEqual([
+        [1, "😀"],
+        [0, half],
+        [1, "!"],
+      ]);
+    }
+  });
+
+  test("random surrogate pairs stay whole and minimal", () => {
     let rand = rng(9);
     let alphabet = ["a", "b", "\u{1F600}", "\u{1F601}", "\u{20000}", "\u00e9"];
     for (let round = 0; round < 2000; round++) {
       let a = sample(rand, alphabet, Math.floor(rand() * 40));
       let b = mutate(rand, a, alphabet, Math.floor(rand() * 12));
+      let best = a.join("").length + b.join("").length - 2 * lcs(a, b, true);
       for (let minimal of MODES) {
         let out = diff.chars(a.join(""), b.join(""), { minimal });
         wellFormed(out);
         expect(source(out)).toBe(a.join(""));
         expect(target(out)).toBe(b.join(""));
+        expect(cost(out, charsOf)).toBe(best);
         for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
+      }
+    }
+  });
+
+  test("matches whole pairs past the greedy limit", () => {
+    let rand = rng(17);
+    let alphabet = ["😀", "😁", "🐀", "𐀀", "a", "b"];
+    for (let i = 0; i < 30; i++) {
+      let a = sample(rand, alphabet, 120);
+      let b = sample(rand, alphabet, 140);
+      let left = a.join(""),
+        right = b.join("");
+      let best = left.length + right.length - 2 * lcs(a, b, true);
+      expect(best).toBeGreaterThan(64);
+      for (let minimal of MODES) {
+        let out = diff.chars(left, right, { minimal });
+        wellFormed(out);
+        expect(source(out)).toBe(left);
+        expect(target(out)).toBe(right);
+        for (let [, text] of out) expect(text.isWellFormed()).toBe(true);
+        if (minimal) expect(cost(out, charsOf)).toBe(best);
       }
     }
   });

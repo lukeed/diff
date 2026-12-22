@@ -49,8 +49,9 @@ function suffix(a: string, b: string, max: number): number {
 }
 
 type Source<T> = {
+  readonly length: number;
   slice(start: number, end?: number): T;
-} & (string | readonly unknown[]);
+};
 
 /** The entire trimmed span is an edit. No sequence or change flags needed. */
 function replace<T>(
@@ -135,8 +136,7 @@ function sequence(
 /**
  * Emit straight from the greedy edits, without per-token flags or another full
  * scan. Character edits use absolute positions; token edits have an offset
- * table per side. Only the character path needs to grow hunks around surrogate
- * pairs.
+ * table per side. The character search already keeps surrogate pairs whole.
  */
 function hunks<T>(
   a: Source<T>,
@@ -147,7 +147,6 @@ function hunks<T>(
   tb?: Int32Array,
 ): Change<T>[] {
   let out: Change<T>[] = [];
-  let chars = !ta && typeof a === "string" ? a : undefined;
   let eq = 0;
   let i = lo,
     j = lo;
@@ -158,27 +157,16 @@ function hunks<T>(
     j += skip;
     let i0 = i,
       j0 = j;
-    if (chars && tokens.isHigh(chars.charCodeAt(i0 - 1))) (i0--, j0--);
-    for (;;) {
-      for (; k < steps.length; k++) {
-        let s = steps[k]!;
-        let at = lo + (s >> 1);
-        if (s & 1) {
-          if (at !== j) break;
-          j++;
-        } else {
-          if (at !== i) break;
-          i++;
-        }
+    for (; k < steps.length; k++) {
+      let s = steps[k]!;
+      let at = lo + (s >> 1);
+      if (s & 1) {
+        if (at !== j) break;
+        j++;
+      } else {
+        if (at !== i) break;
+        i++;
       }
-      if (!chars) break;
-      if (tokens.isLow(chars.charCodeAt(i))) (i++, j++);
-      let next = steps[k];
-      if (next === undefined) break;
-      let at = lo + (next >> 1),
-        gap = at - (next & 1 ? j : i);
-      if (gap > 1 || (gap === 1 && !tokens.isHigh(chars.charCodeAt(i)))) break;
-      ((i += gap), (j += gap));
     }
     let start = ta ? ta[i0]! : i0;
     if (start > eq) out.push([EQUAL, a.slice(eq, start)]);
@@ -389,6 +377,8 @@ export function chars(a: string, b: string, options?: Options): Change[] {
   return charEdits(a, b, lo, n, m, options);
 }
 
+const PAIR = /[\ud800-\udbff][\udc00-\udfff]/;
+
 /** Keep search and fallback off the cold path for simple edits. */
 function charEdits(
   a: string,
@@ -403,7 +393,12 @@ function charEdits(
       short = n < m ? a : b;
     let len = Math.min(n, m);
     let at = long.indexOf(short.slice(lo, lo + len), lo);
-    if (at >= lo && at <= lo + Math.abs(n - m)) {
+    if (at < 0 || at > lo + Math.abs(n - m)) {
+      if (len === 1) return replace(a, b, lo, lo + n, lo + m);
+    } else if (
+      unitCut(long.charCodeAt(at - 1), long.charCodeAt(at)) &&
+      unitCut(long.charCodeAt(at + len - 1), long.charCodeAt(at + len))
+    ) {
       let out: Change[] = [];
       let op: Op = n < m ? INSERT : DELETE;
       add(out, EQUAL, a.slice(0, lo));
@@ -413,7 +408,6 @@ function charEdits(
       add(out, EQUAL, a.slice(lo + n));
       return slide(out, unitCut);
     }
-    if (len === 1) return replace(a, b, lo, lo + n, lo + m);
   }
 
   let steps = core.greedyChars(a, b, lo, n, m, core.limit(n + m));
@@ -421,6 +415,10 @@ function charEdits(
 
   if (n + m >= 1024 && disjoint(a, b, lo, n, m))
     return replace(a, b, lo, lo + n, lo + m);
+
+  let minimal = !!options?.minimal;
+  if (PAIR.test(a.slice(lo, lo + n)) || PAIR.test(b.slice(lo, lo + m)))
+    return paired(a, b, lo, n, m, minimal);
 
   let xa = new Int32Array(n);
   let xb = new Int32Array(m);
@@ -436,23 +434,49 @@ function charEdits(
     max = Math.max(max, unit);
   }
 
-  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal, max + 1);
+  let [ca, cb] = core.compare(xa, xb, 0, minimal, max + 1);
+  return slide(emit(a, b, lo, ca, cb), unitCut);
+}
 
-  for (let i = 0, j = 0; i < n && j < m;) {
-    if (ca[i]) i++;
-    else if (cb[j]) j++;
-    else {
-      let c = xa[i]!;
-      if (
-        (tokens.isLow(c) && (i === 0 || j === 0 || ca[i - 1] || cb[j - 1])) ||
-        (tokens.isHigh(c) &&
-          (i + 1 === n || j + 1 === m || ca[i + 1] || cb[j + 1]))
-      )
-        ca[i] = cb[j] = 1;
-      (i++, j++);
+function paired(
+  a: string,
+  b: string,
+  lo: number,
+  n: number,
+  m: number,
+  minimal: boolean,
+): Change[] {
+  let ids = new Map<number, number>();
+  let size = 0;
+  function encode(text: string, length: number): Int32Array {
+    let list = new Int32Array(length);
+    for (let i = 0; i < length; i++) {
+      let cp = text.codePointAt(lo + i)!;
+      let id = ids.get(cp);
+      if (id === undefined) {
+        ids.set(cp, (id = size));
+        size += cp > 0xffff ? 2 : 1;
+      }
+      list[i] = id;
+      if (cp > 0xffff) list[++i] = id + 1;
+    }
+    return list;
+  }
+
+  function align(text: string, flags: Uint8Array): void {
+    for (let i = 0; i < flags.length; i++) {
+      if (text.codePointAt(lo + i)! > 0xffff) {
+        flags[i + 1] = flags[i]!;
+        i++;
+      }
     }
   }
 
+  let xa = encode(a, n);
+  let xb = encode(b, m);
+  let [ca, cb] = core.compare(xa, xb, size, minimal);
+  align(a, ca);
+  align(b, cb);
   return slide(emit(a, b, lo, ca, cb), unitCut);
 }
 
