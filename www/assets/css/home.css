@@ -760,3 +760,19 @@
     overflow-wrap: anywhere;
   }
 }
+
+@media (max-width: 360px) {
+  .lane .count svg {
+    width: auto;
+    height: 28px;
+  }
+
+  .race-foot .verdict {
+    gap: 12px;
+  }
+
+  .race-foot .verdict svg {
+    width: auto;
+    height: 35px;
+  }
+}
