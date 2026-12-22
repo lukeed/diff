@@ -413,10 +413,19 @@ function charEdits(
 
   let xa = new Int32Array(n);
   let xb = new Int32Array(m);
-  for (let i = 0; i < n; i++) xa[i] = a.charCodeAt(lo + i);
-  for (let i = 0; i < m; i++) xb[i] = b.charCodeAt(lo + i);
+  let max = 0;
+  for (let i = 0; i < n; i++) {
+    let unit = a.charCodeAt(lo + i);
+    xa[i] = unit;
+    max = Math.max(max, unit);
+  }
+  for (let i = 0; i < m; i++) {
+    let unit = b.charCodeAt(lo + i);
+    xb[i] = unit;
+    max = Math.max(max, unit);
+  }
 
-  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal);
+  let [ca, cb] = core.compare(xa, xb, 0, !!options?.minimal, max + 1);
 
   for (let i = 0, j = 0; i < n && j < m;) {
     if (ca[i]) i++;

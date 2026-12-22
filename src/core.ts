@@ -684,6 +684,7 @@ export function compare(
   b: Int32Array,
   size: number,
   minimal: boolean,
+  alphabet = size,
 ): [Uint8Array, Uint8Array] {
   let n = a.length,
     m = b.length;
@@ -737,7 +738,7 @@ export function compare(
     let ndiags = n1 + n2 + 3;
     let kvdf = new Int32Array(ndiags);
     let kvdb = new Int32Array(ndiags);
-    let env = environment(minimal, ndiags, size);
+    let env = environment(minimal, ndiags, alphabet);
     recurse(
       ha1,
       rc1,

@@ -49,6 +49,14 @@ for (let kind of ["chars", "words", "lines"] as const) {
   }
 }
 
+let prose = inputs.chars.at(-1)!;
+let short = {
+  name: "64B unrelated",
+  a: prose.a.slice(0, 64),
+  b: prose.b.slice(0, 64),
+};
+compare("chars", short, (build) => build.chars(short.a, short.b));
+
 let checker = inputs.lines[4]!;
 let local = insertion(checker);
 for (let kind of ["chars", "words", "lines", "file"] as const) {
