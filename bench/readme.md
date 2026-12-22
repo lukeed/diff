@@ -19,7 +19,7 @@ bun bench all     # verify, build, run, memory, report
 
 ## Comparing two builds
 
-`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, and one localized edit in `checker.ts` with all four text diff methods. It also checks unrelated text at 2,048 and 2,049 UTF-16 units, emoji, and sparse and dense array edits.
+`bun bench compare` checks that the builds return identical results before timing them with mitata. It covers both `minimal` settings, `file`, and one localized edit in `checker.ts` with all four text diff methods. It also checks unrelated text at 2,048 and 2,049 UTF-16 units, emoji, sparse and dense array edits, and changes at both ends of repeated sequences.
 
 The patch cases cover creation, parsing and application, including moved and missing hunks on repeated lines. Both builds parse and apply the same prebuilt patch. This comparison doesn't need the other libraries or overwrite `results/`.
 
@@ -54,7 +54,7 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 
 | library                  | import                                                                                |    min | min+gz |
 | ------------------------ | ------------------------------------------------------------------------------------- | -----: | -----: |
-| @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 | 14.9KB |  6.2KB |
+| @lukeed/diff             | `export { chars, words, lines } from "@lukeed/diff";`                                 | 15.0KB |  6.2KB |
 | diff                     | `export { diffChars, diffWords, diffLines } from "diff";`                             |  7.2KB |  2.7KB |
 | fast-diff                | `export { default } from "fast-diff";`                                                |  8.4KB |  3.3KB |
 | diff-match-patch         | `export { default } from "diff-match-patch";`                                         | 19.9KB |  6.5KB |
@@ -68,8 +68,8 @@ Each speed cell shows operations per second (1 / mean time per call). The number
 | @jsonjoy.com/diff        | `export { str, word, line } from "@jsonjoy.com/diff";`                                | 48.6KB | 17.8KB |
 | difflib                  | `export { SequenceMatcher } from "difflib";`                                          | 92.0KB | 29.3KB |
 | @vscode/diff             | `export { createDiffComputer } from "@vscode/diff";`                                  | 38.8KB | 11.6KB |
-| @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               | 11.3KB |  4.8KB |
-| @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  9.3KB |  4.1KB |
+| @lukeed/diff: chars only | `export { chars } from "@lukeed/diff";`                                               | 11.4KB |  4.8KB |
+| @lukeed/diff: lines only | `export { lines } from "@lukeed/diff";`                                               |  9.4KB |  4.1KB |
 
 `@vscode/diff` also loads a 117.5KB `.wasm` file for its WASM backend.
 

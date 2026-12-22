@@ -98,6 +98,13 @@ for (let c of [local, checker, inputs.lines[5]!]) {
 }
 
 let repeated = "a\n".repeat(256);
+let block = repeated.repeat(64);
+let a = "x\n" + block + "x\n";
+let b = "y\n" + block + "y\n";
+for (let kind of ["words", "lines"] as const) {
+  compare(`${kind}: edits around repeated lines`, (build) => build[kind](a, b));
+}
+
 let patch = before.create(repeated + "x\n", "y\n");
 let missing = repeated.repeat(8);
 let moved = missing + "x\n";
