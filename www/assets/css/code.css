@@ -1,0 +1,159 @@
+.code {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-panel);
+  background: var(--bg-2);
+}
+
+.prose .code {
+  margin-top: 18px;
+  margin-bottom: 22px;
+}
+
+.code .bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-faint);
+}
+
+.code .bar span:first-child {
+  color: var(--ink-soft);
+}
+
+.code .lang {
+  margin-left: auto;
+}
+
+.code .bar .copy {
+  margin-left: auto;
+}
+
+.code .copy {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-ctl);
+  background: none;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-faint);
+  cursor: pointer;
+}
+
+.code .lang + .copy {
+  margin-left: 0;
+}
+
+.code .copy:hover {
+  color: var(--ink);
+}
+
+.code .copy.done {
+  color: var(--ins);
+}
+
+.twinkleplop {
+  margin: 0;
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.75;
+  tab-size: 2;
+}
+
+.twinkleplop code {
+  font: inherit;
+}
+
+.twinkleplop .l:empty::before {
+  content: " ";
+}
+
+.tok.comment {
+  color: var(--syn-dim);
+}
+
+.tok.string {
+  color: var(--syn-str);
+}
+
+.tok.number,
+.tok.boolean,
+.tok.null {
+  color: var(--syn-num);
+}
+
+.tok.property,
+.tok.key,
+.tok.attr-name {
+  color: var(--ink);
+}
+
+.tok.keyword,
+.tok.builtin {
+  color: var(--syn-key);
+}
+
+.tok.function {
+  color: var(--syn-fn);
+}
+
+.tok.punctuation,
+.tok.operator {
+  color: var(--ink-soft);
+}
+
+.twinkleplop .hunk {
+  color: var(--syn-key);
+}
+
+.twinkleplop .file {
+  color: var(--ink-faint);
+}
+
+.twinkleplop .l.del,
+.twinkleplop .l.ins {
+  display: inline-block;
+  min-width: calc(100% + 40px);
+  margin: 0 -20px;
+  padding: 0 20px;
+}
+
+.twinkleplop .del {
+  background: color-mix(in srgb, var(--del) 16%, transparent);
+  color: var(--del);
+}
+
+.twinkleplop .ins {
+  background: color-mix(in srgb, var(--ins) 16%, transparent);
+  color: var(--ins);
+}
+
+.tok .del,
+.tok .ins {
+  background: none;
+}
+
+.code.one .twinkleplop {
+  padding: 13px 76px 13px 20px;
+}
+
+.code.one .copy {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+}

@@ -1,0 +1,150 @@
+---
+title: Playground
+summary: Diff your own text with @lukeed/diff and diff side by side, by chars, words, lines, or as a patch, and compare their speed and their edits.
+---
+
+<main class="play" data-play>
+  <template data-worker><bongo:script src="play-worker.ts" /></template>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Playground</h1>
+      <p>Diff the same text with
+        <span class="pkg">@lukeed/diff</span>
+        and
+        <span class="pkg">diff</span>
+        9.0.0, side by side. Both run in a worker in this tab. Nothing you type
+        leaves the page.</p>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="radiogroup" aria-label="Mode">
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-mode="chars"
+        >chars</button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="true"
+          data-mode="words"
+        >words</button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-mode="lines"
+        >lines</button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked="false"
+          data-mode="patch"
+        >patch</button>
+      </div>
+      <div class="presets">
+        <span>Examples</span>
+        <button
+          type="button"
+          aria-pressed="false"
+          data-preset="sentence"
+        >Sentence</button>
+        <button type="button" aria-pressed="true" data-preset="code">Code file</button>
+        <button type="button" aria-pressed="false" data-preset="big">2,000 lines</button>
+      </div>
+    </div>
+
+    <div class="inputs">
+      <label class="pane">
+        <span class="ph"><span class="sign del" aria-hidden="true">−</span><b
+          >Old</b><span class="size" data-size="old"></span></span>
+        <textarea
+          data-old
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        ></textarea>
+      </label>
+      <label class="pane">
+        <span class="ph"><span class="sign ins" aria-hidden="true">+</span><b
+          >New</b><span class="size" data-size="new"></span></span>
+        <textarea
+          data-new
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+        ></textarea>
+      </label>
+    </div>
+
+    <section class="score" aria-labelledby="verdict">
+      <p class="sr" aria-live="polite" data-announce></p>
+      <div class="verdict" id="verdict">
+        <span class="big wait" data-big>—</span>
+        <p data-line>Timing both libraries.</p>
+      </div>
+      <div class="track">
+        <div data-lane="lukeed">
+          <span class="who"><span
+              class="sign ins"
+              aria-hidden="true"
+            >+</span>@lukeed/diff</span>
+          <span class="cells" data-cells></span>
+          <span class="t" data-t>…</span>
+        </div>
+        <div data-lane="jsdiff">
+          <span class="who"><span
+              class="sign del"
+              aria-hidden="true"
+            >−</span>diff</span>
+          <span class="cells" data-cells></span>
+          <span class="t" data-t>…</span>
+        </div>
+      </div>
+      <p class="same" data-same>Waiting for both results.</p>
+    </section>
+
+    <div class="results">
+      {{#each [
+        ["lukeed", "@lukeed/diff", "ins", "+"],
+        ["jsdiff", "diff", "del", "−"],
+      ] as lib}}
+        <article class="col" data-col="{{ lib[0] }}">
+          <div class="ch">
+            <h2><span
+                class="sign {{ lib[2] }}"
+                aria-hidden="true"
+              >{{ lib[3] }}</span>{{ lib[1] }}</h2>
+            {{#if lib[0] === "lukeed"}}
+              <label class="opt" data-opt><input
+                  type="checkbox"
+                  data-minimal
+                /><span>Minimal</span></label>
+            {{#else}}
+              <span class="opt off" aria-hidden="true">Minimal</span>
+            {{/if}}
+            <code class="call" data-call></code>
+          </div>
+          <dl class="stats">
+            <div><dt data-label="changes">Changes</dt><dd
+                data-stat="changes"
+              >…</dd></div>
+            <div><dt>Marked as changed</dt><dd data-stat="units">…</dd></div>
+            <div><dt data-label="check">Rebuilds</dt><dd
+                data-stat="check"
+              >…</dd></div>
+          </dl>
+          <div
+            class="out"
+            tabindex="0"
+            aria-label="{{ lib[1] }} result"
+            data-out
+          ></div>
+        </article>
+      {{/each}}
+    </div>
+
+    <p class="fine" data-note></p>
+  </div>
+</main>

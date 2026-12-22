@@ -6,7 +6,7 @@ on:
       - "bench/**"
       - "*.md"
     branches:
-      - "**"
+      - main
     tags:
       - "v*"
   pull_request:
@@ -16,13 +16,27 @@ on:
     branches:
       - main
 
+# A release must finish, so a newer run waits rather than cancels it.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   test:
     name: Bun
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The workflow publishes on tags, so it restores no cache.
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
 
       - name: Install
         run: bun install
@@ -39,19 +53,33 @@ jobs:
       - name: Build
         run: bun run build
 
+      - name: (www) Build
+        run: bun run --cwd www build
+
+      - name: (www) Check
+        run: bun run --cwd www types
+
+      - name: (www) Lint
+        run: bun run --cwd www lint --format ci
+
   # https://docs.npmjs.com/trusted-publishers
   publish:
     name: publish to npm
     needs: test
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       id-token: write # -> npm trusted publishing, with provenance
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          no-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: "https://registry.npmjs.org"

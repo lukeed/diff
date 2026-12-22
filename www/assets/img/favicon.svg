@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" role="img">
+  <title>diff</title>
+  <rect x="3" y="0" width="10" height="14" fill="#17132B"/>
+  <path fill="#69F29D" d="M3 0H13V14H3ZM4 5H5V2H6V1H12V3H8V5H11V7H8V13H5V7H4Z" fill-rule="evenodd"/>
+  <rect x="3" y="15" width="10" height="1" fill="#FF5563"/>
+</svg>
