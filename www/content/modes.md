@@ -83,6 +83,6 @@ diff.file("a\nfoo bar\nc\n", "a\nfoo baz\nc\n");
 - Changes never cross into lines that did not change.
 - Blocks over 16,384 UTF-16 units, or with over 40,000 candidate line pairs, stay as whole lines.
 
-For the `checker.ts` 5.8 to 5.9 pair in the [benchmarks](/benchmarks/), `file` marked 77,343 UTF-16 units as changed, compared with 115,503 for `lines` alone.
+For the `checker.ts` 5.8 to 5.9 pair in the [benchmarks](/benchmarks/), `file` marked 77,417 UTF-16 units as changed, compared with 115,503 for `lines` alone.
 
 `file` takes no options.

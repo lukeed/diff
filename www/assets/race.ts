@@ -175,6 +175,7 @@ export function mount(root: HTMLElement): { dispose(): void } {
   let tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-case]")];
   let label = root.querySelector<HTMLElement>("[data-label]")!;
   let src = root.querySelector<HTMLElement>("[data-src]")!;
+  let source = src.textContent;
   let ratio = root.querySelector<HTMLElement>("[data-ratio]")!;
   let words = root.querySelector<HTMLElement>("[data-ratio-text]")!;
   let go = root.querySelector<HTMLButtonElement>("[data-go]")!;
@@ -268,7 +269,7 @@ export function mount(root: HTMLElement): { dispose(): void } {
     paint(lanes.theirs, theirs, lanes.theirs.share);
     slide(1, theirs / ours);
     verdict(ours, theirs);
-    src.textContent = live ? "Live in this tab" : "Recorded in Bun 1.4.5";
+    src.textContent = live ? "Live in this tab" : source;
     go.textContent = live ? "Race again" : "Race in this tab";
   };
 
