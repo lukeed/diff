@@ -314,7 +314,7 @@
 
 .boards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 48px;
 }
 
@@ -623,11 +623,6 @@
 }
 
 @media (max-width: 1100px) {
-  .boards {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-  }
-
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 40px 32px;
@@ -659,6 +654,13 @@
   }
 }
 
+@media (max-width: 760px) {
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+
 @media (max-width: 560px) {
   .hero {
     padding-top: 36px;
@@ -683,6 +685,15 @@
 
   .race {
     margin-top: 36px;
+  }
+
+  .race-top .seg {
+    width: 100%;
+  }
+
+  .race-top .seg button {
+    flex: 1;
+    padding: 0;
   }
 
   .race-top .src {

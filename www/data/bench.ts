@@ -12,7 +12,7 @@ type Row = {
 };
 
 type Board = {
-  kind: "chars" | "words" | "lines";
+  kind: "chars" | "words" | "lines" | "arrays";
   label: string;
   rows: Row[];
 };
@@ -73,6 +73,20 @@ const boards: Board[] = [
       { name: "diff-match-patch-es", bun: 1.2e3, node: 1.6e3 },
     ],
   },
+  {
+    kind: "arrays",
+    label: "10K integers, 50 edits",
+    rows: [
+      { name: "@lukeed/diff", bun: 11_647, node: 16_274, role: "us" },
+      { name: "fast-myers-diff", bun: 2773, node: 4870 },
+      { name: "@jest/diff-sequences", bun: 2616, node: 2806 },
+      { name: "Bun.diff", bun: 2075, native: true },
+      { name: "diff", bun: 1949, node: 1992, role: "them" },
+      { name: "mdiff", bun: 1837, node: 2895 },
+      { name: "difflib", bun: 34, node: 64 },
+      { name: "fast-array-diff", bun: 1.75, node: 1.9 },
+    ],
+  },
 ];
 
 // 32.0 MB in units of 37 KB, for the drawing on the home page.
@@ -89,5 +103,6 @@ export default {
     { label: "chars, 256KB, 50 edits", us: "37 KB", them: "32.0 MB" },
     { label: "words, 256KB, 50 edits", us: "896 KB", them: "46.3 MB" },
     { label: "lines, checker.ts (53k lines)", us: "6.55 MB", them: "137.8 MB" },
+    { label: "arrays, 10K integers, 50 edits", us: "100 KB", them: "808 KB" },
   ],
 };
