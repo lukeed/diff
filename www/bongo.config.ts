@@ -11,7 +11,8 @@ export default {
     lang: "en",
     title: "@lukeed/diff",
     url: "https://diff.lukeed.com/",
-    description: "Fast, small text diff for chars, words, and lines.",
+    description:
+      "Fast text diffs & patches for chars, words, lines, and files.",
   },
   $utils: { ...utils },
   $hooks: {

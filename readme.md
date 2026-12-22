@@ -9,9 +9,9 @@
 
 # @lukeed/diff
 
-Fast, small text diff for chars, words, and lines.
+Fast text diffs & patches for chars, words, lines, and files.
 
-5.4KB min+gz for `chars`, `words`, and `lines`. No dependencies, ESM only.
+5.9KB min+gz for `chars`, `words`, and `lines`. No dependencies, ESM only.
 
 ## Install
 
@@ -60,7 +60,7 @@ N is the input size and D is the number of changed tokens. Small diffs are alway
 1. Skip the common prefix and suffix, comparing long runs in blocks. Back off to a token boundary.
 2. Run greedy forward Myers on the input strings. `words` and `lines` use token offsets. When D is small, build the result directly from the edits, without hashing or marking every token.
 3. If the search exceeds its budget (about √N), intern word or line tokens as integer IDs. Discard tokens that occur on one side only: they must be edits. Retry the greedy search if that shortened the inputs.
-4. For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. `chars` only copies the remaining span to integer arrays when it needs this search.
+4. For larger diffs, switch to linear-space Myers. Unless `minimal` is set, git's xdiff heuristics limit the search. Parts that still have many edits are finished with a bit-parallel table, 32 cells at a time, which finds their smallest edit script. `chars` only copies the remaining span to integer arrays when it needs this search.
 
 ### Patches
 
@@ -127,7 +127,7 @@ The default aims for speed on heavy edits. In the 32KB `chars` case it marked 10
 
 "–" means the library has no such mode. The figures estimate allocation per warm call, not peak or retained memory. `chars` reads the strings directly on the greedy path. The packed trace is reused across calls, with at most 1 MiB retained. `words` caches non-ASCII character classes in lazily allocated pages.
 
-**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 5.4KB for `chars`, `words`, and `lines`, or 3.9KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
+**Size** (min+gz, measured with `bun build --minify`): `@lukeed/diff` 5.9KB for `chars`, `words`, and `lines`, or 4.4KB for `chars` only. `diff` is 2.7KB, `fast-diff` 3.3KB, `diff-match-patch` 6.5KB, and `@jest/diff-sequences` 2.1KB.
 
 ## License
 

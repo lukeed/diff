@@ -1,7 +1,7 @@
 {
   "name": "@lukeed/diff",
   "version": "0.0.0",
-  "description": "Fast, small text diff for chars, words, and lines",
+  "description": "Fast text diffs & patches for chars, words, lines, and files",
   "author": "Luke Edwards",
   "sideEffects": false,
   "license": "MIT",
