@@ -12,7 +12,10 @@ export namespace Patch {
     oldLines: number;
     newStart: number;
     newLines: number;
-    /** Each line keeps its `" "`, `"-"`, or `"+"` prefix and its own `\n`, if it had one. */
+    /**
+     * Each line keeps its `" "`, `"-"`, or `"+"` prefix and its own `\n`, if it
+     * had one.
+     */
     lines: string[];
   };
 
@@ -23,6 +26,7 @@ export namespace Patch {
     to?: string;
     /**
      * Unchanged lines around each change.
+     *
      * @default 3
      */
     context?: number;
@@ -37,15 +41,16 @@ function range(start: number, count: number): string {
 }
 
 /**
- * Creates a unified diff that turns `a` into `b`. Returns `""` when they are equal.
+ * Creates a unified diff that turns `a` into `b`. Returns `""` when they are
+ * equal.
  *
  * @example
- * ```ts
- * import * as patch from "@lukeed/diff/patch";
+ *   ```ts
+ *   import * as patch from "@lukeed/diff/patch";
  *
- * patch.create("a\nb\n", "a\nc\n", { from: "old.txt", to: "new.txt" });
- * //=> "--- old.txt\n+++ new.txt\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n"
- * ```
+ *   patch.create("a\nb\n", "a\nc\n", { from: "old.txt", to: "new.txt" });
+ *   //=> "--- old.txt\n+++ new.txt\n@@ -1,2 +1,2 @@\n a\n-b\n+c\n"
+ *   ```
  */
 export function create(a: string, b: string, options?: Patch.Options): string {
   let context = options?.context ?? 3;
@@ -137,12 +142,12 @@ export function create(a: string, b: string, options?: Patch.Options): string {
  * Parses a single-file unified diff. Returns `undefined` when it is malformed.
  *
  * @example
- * ```ts
- * import * as patch from "@lukeed/diff/patch";
+ *   ```ts
+ *   import * as patch from "@lukeed/diff/patch";
  *
- * patch.parse("--- a\n+++ b\n@@ -1 +1 @@\n-x\n+y\n");
- * //=> { from: "a", to: "b", hunks: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ["-x\n", "+y\n"] }] }
- * ```
+ *   patch.parse("--- a\n+++ b\n@@ -1 +1 @@\n-x\n+y\n");
+ *   //=> { from: "a", to: "b", hunks: [{ oldStart: 1, oldLines: 1, newStart: 1, newLines: 1, lines: ["-x\n", "+y\n"] }] }
+ *   ```
  */
 export function parse(text: string): Patch | undefined {
   let pos = 0;
@@ -237,17 +242,18 @@ function fit(source: string, pos: number, rows: string[]): number {
 }
 
 /**
- * Applies a unified diff to `source`. A hunk may have moved; it must still match exactly.
- * An empty diff, as `create` returns for equal inputs, leaves `source` as is.
- * Returns `undefined` when the patch is malformed or a hunk does not fit.
+ * Applies a unified diff to `source`. A hunk may have moved; it must still
+ * match exactly. An empty diff, as `create` returns for equal inputs, leaves
+ * `source` as is. Returns `undefined` when the patch is malformed or a hunk
+ * does not fit.
  *
  * @example
- * ```ts
- * import * as patch from "@lukeed/diff/patch";
+ *   ```ts
+ *   import * as patch from "@lukeed/diff/patch";
  *
- * let diff = patch.create("a\nb\n", "a\nc\n");
- * patch.apply("a\nb\n", diff); //=> "a\nc\n"
- * ```
+ *   let diff = patch.create("a\nb\n", "a\nc\n");
+ *   patch.apply("a\nb\n", diff); //=> "a\nc\n"
+ *   ```
  */
 export function apply(
   source: string,

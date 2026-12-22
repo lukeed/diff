@@ -1,46 +1,23 @@
 {
-  "name": "@lukeed/diff",
-  "version": "0.0.0",
-  "description": "Fast text diffs & patches for chars, words, lines, and files",
-  "author": "Luke Edwards",
-  "sideEffects": false,
-  "license": "MIT",
+  "name": "diff-dev",
+  "private": true,
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./patch": {
-      "types": "./dist/patch.d.ts",
-      "default": "./dist/patch.js"
-    },
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "dist"
-  ],
-  "keywords": [
-    "diff",
-    "text",
-    "myers",
-    "lcs",
-    "patch"
-  ],
-  "scripts": {
-    "build": "bun build.ts",
-    "test": "bun test",
-    "typecheck": "tsc",
-    "bench": "bun run --cwd bench"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.4.4",
-    "typescript": "^7.0.2"
-  },
   "workspaces": [
+    "src",
     "bench",
     "www"
   ],
-  "repository": "lukeed/diff",
-  "homepage": "https://diff.lukeed.com"
+  "scripts": {
+    "bench": "bun run --cwd bench",
+    "build": "bun scripts/build.ts",
+    "format": "tidy up",
+    "release": "bun scripts/release.ts",
+    "test": "bun test src scripts",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.4",
+    "bump": "^1.2.0",
+    "typescript": "^7.1.2"
+  }
 }

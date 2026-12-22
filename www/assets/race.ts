@@ -160,8 +160,8 @@ function time(fn: Run, a: string, b: string, ms: number, max: number) {
 const frame = () => new Promise((r) => requestAnimationFrame(r));
 
 /**
- * Wire up the home page race: show the recorded numbers per case, and race
- * both libraries in this tab on demand. Returns a disposer.
+ * Wire up the home page race: show the recorded numbers per case, and race both
+ * libraries in this tab on demand. Returns a disposer.
  *
  * @example
  *   let race = mount(document.querySelector("[data-race]"));

@@ -8,7 +8,7 @@
     "build": "bun build scripts/run.ts scripts/memory.ts --outdir out --target node --packages external",
     "run": "bun out/run.js && node out/run.js",
     "report": "bun scripts/report.ts",
-    "size": "bun run --cwd .. build && bun scripts/size.ts",
+    "size": "bun scripts/size.ts",
     "all": "bun run verify && bun run build && bun run run && bun run memory && bun run report",
     "memory": "node --expose-gc --min-semi-space-size=256 --max-semi-space-size=256 out/memory.js"
   },

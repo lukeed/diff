@@ -439,8 +439,8 @@ function unified(out: HTMLElement, text: string): void {
 }
 
 /**
- * Wire up the playground: diff both texts with both libraries in a worker,
- * time each one, and compare their edits. Returns a disposer.
+ * Wire up the playground: diff both texts with both libraries in a worker, time
+ * each one, and compare their edits. Returns a disposer.
  *
  * @example
  *   let play = mount(document.querySelector("[data-play]"));

@@ -14,5 +14,5 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
   },
-  "exclude": ["node_modules", "dist", "bench/out", "www"]
+  "exclude": ["node_modules", "npm", "bench/out", "www"]
 }

@@ -8,7 +8,10 @@ import * as registry from "../libs";
 import type { Kind } from "../fixtures";
 import type { Check } from "./verify";
 
-/** Bytes one warm call allocates, result included: the median of several calls, or why it was skipped. */
+/**
+ * Bytes one warm call allocates, result included: the median of several calls,
+ * or why it was skipped.
+ */
 export type Memory = {
   kind: Kind;
   case: string;
@@ -29,9 +32,11 @@ const KINDS: Kind[] = ["chars", "words", "lines"];
 let kept: unknown;
 
 /**
- * Node only. Runs with `--expose-gc` and a fixed 256MB young space, so no GC runs during a measured call.
- * Each library and case gets its own process, so JIT state and leftovers never leak between them.
- * The measuring code is warmed up too, then the cost of measuring an empty call (about 240 bytes) is subtracted.
+ * Node only. Runs with `--expose-gc` and a fixed 256MB young space, so no GC
+ * runs during a measured call. Each library and case gets its own process, so
+ * JIT state and leftovers never leak between them. The measuring code is warmed
+ * up too, then the cost of measuring an empty call (about 240 bytes) is
+ * subtracted.
  */
 function measure(fn: () => unknown): number {
   gc();

@@ -86,7 +86,10 @@ function sliceLines(text: string, start: number, count: number): string {
   );
 }
 
-/** Builds every benchmark case. Deterministic, so all runtimes diff the same inputs. */
+/**
+ * Builds every benchmark case. Deterministic, so all runtimes diff the same
+ * inputs.
+ */
 export async function cases(): Promise<Record<Kind, Case[]>> {
   let book = await load("book.txt");
   let older = await load("checker-5.8.3.ts");

@@ -94,7 +94,9 @@ export function source(path: string): string {
  * crowne.io paths.
  *
  * @example
+ *   ```hbs
  *   {{#if $utils.production()}}<script defer src="/x/script.js" data-endpoint="/x"></script>{{/if}}
+ *   ```
  */
 export function production(): boolean {
   return process.env.NODE_ENV === "production";
@@ -104,7 +106,9 @@ export function production(): boolean {
  * Source code as highlighted HTML, as the Markdown fences render it.
  *
  * @example
+ *   ```hbs
  *   {{{ $utils.highlight($data.usage.core, 'ts') }}}
+ *   ```
  */
 export function highlight(text: string, lang: string): string {
   return code.highlight(text, lang);
